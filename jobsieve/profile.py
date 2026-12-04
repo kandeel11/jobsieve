@@ -87,13 +87,31 @@ def _string_list(raw: Dict[str, Any], key: str) -> List[str]:
     return [str(item).strip() for item in value if str(item).strip()]
 
 
+def _stack_or_role(raw: Dict[str, Any], catalog: Catalog) -> Stack:
+    """`stack: dotnet` for a developer, `role: qa` for any other tech job. One of the two."""
+    stacks = [key for key, s in catalog.stacks.items() if not s.is_role]
+    roles = [key for key, s in catalog.stacks.items() if s.is_role]
+    help_text = f"Use stack: one of {', '.join(stacks)}; or role: one of {', '.join(roles)}"
+    stack_key = str(raw.get("stack") or "").strip().lower()
+    role_key = str(raw.get("role") or "").strip().lower()
+    if stack_key and role_key:
+        raise ProfileError(f"stack: and role: are both set. Keep one. {help_text}")
+    if role_key:
+        if role_key in roles:
+            return catalog.stacks[role_key]
+        hint = f" ('{role_key}' is a stack: write stack: {role_key})" if role_key in stacks else ""
+        raise ProfileError(f"role: '{role_key}' is not supported{hint}. {help_text}")
+    if stack_key in stacks:
+        return catalog.stacks[stack_key]
+    hint = f" ('{stack_key}' is a role: write role: {stack_key})" if stack_key in roles else ""
+    raise ProfileError(f"stack: '{stack_key}' is not supported{hint}. {help_text}")
+
+
 def parse_profile(raw: Dict[str, Any], catalog: Catalog) -> Profile:
     if not isinstance(raw, dict):
         raise ProfileError("profile.yml is empty or is not a list of 'key: value' lines")
 
-    stack_key = str(raw.get("stack", "")).strip().lower()
-    if stack_key not in catalog.stacks:
-        raise ProfileError(f"stack: '{stack_key}' is not supported. Use one of: {', '.join(catalog.stacks)}")
+    stack = _stack_or_role(raw, catalog)
 
     level = str(raw.get("level", "junior")).strip().lower()
     if level not in LEVELS:
@@ -114,7 +132,6 @@ def parse_profile(raw: Dict[str, Any], catalog: Catalog) -> Profile:
     relocate_to = [_country(catalog, code, "relocate_to") for code in _string_list(raw, "relocate_to")]
     relocate_to = [c for c in relocate_to if c.code != home.code]
 
-    stack = catalog.stacks[stack_key]
     skill_names = {name.lower(): name for name, _ in stack.skills}
     highlight = []
     for name in _string_list(raw, "highlight_skills"):
@@ -126,7 +143,8 @@ def parse_profile(raw: Dict[str, Any], catalog: Catalog) -> Profile:
     also_accept = [s.lower() for s in _string_list(raw, "also_accept_stacks")]
     for key in also_accept:
         if key not in catalog.stacks:
-            raise ProfileError(f"also_accept_stacks: '{key}' is not a stack jobsieve knows")
+            raise ProfileError(f"also_accept_stacks: '{key}' is not a stack or role jobsieve knows. "
+                               f"Use one of: {', '.join(catalog.stacks)}")
 
     companies_raw = raw.get("companies") or {}
     if not isinstance(companies_raw, dict):

@@ -1,0 +1,267 @@
+{
+  "project_manager": {
+    "label": "Project Manager",
+    "families": {
+      "project_manager": "\\b(?:it |technical |software |digital )?project manag(?:er|ement)\\b",
+      "delivery_manager": "\\bdelivery manager\\b",
+      "scrum_master": "\\bscrum master\\b|\\bagile coach\\b",
+      "pmo": "\\bpmo\\b|\\bproject coordinator\\b"
+    },
+    "unblock": ["manager", "pm", "pmo"],
+    "excluded_title_words": [
+      "construction", "civil", "mep", "site", "fit-out", "fit out", "electrical", "mechanical", "hvac",
+      "real estate", "property", "marketing", "event", "events", "clinical", "oil", "gas", "manufacturing",
+      "interior", "architecture", "infrastructure", "solar", "energy", "hospitality", "hotel", "logistics",
+      "warehouse", "facilities", "retail", "pharma", "medical", "healthcare", "landscape", "power plant"
+    ],
+    "context_patterns": [
+      "\\bsoftware\\b", "\\bagile\\b", "\\bscrum\\b", "\\bjira\\b", "\\bsprints?\\b", "\\bsaas\\b",
+      "\\bit projects?\\b", "\\bdigital\\b", "\\bweb\\b", "\\bmobile app", "\\bdevelopment teams?\\b",
+      "\\bengineering teams?\\b", "\\bsdlc\\b", "\\bkanban\\b", "\\bdevelopers\\b"
+    ],
+    "skills": [
+      ["Agile", "\\bagile\\b"],
+      ["Scrum", "\\bscrum\\b"],
+      ["Kanban", "\\bkanban\\b"],
+      ["Jira", "\\bjira\\b"],
+      ["Confluence", "\\bconfluence\\b"],
+      ["PMP", "\\bpmp\\b"],
+      ["PRINCE2", "\\bprince ?2\\b"],
+      ["MS Project", "\\b(?:ms|microsoft) project\\b"],
+      ["Risk management", "\\brisk management\\b"],
+      ["Stakeholder management", "\\bstakeholders?\\b"],
+      ["Budgeting", "\\bbudget(?:s|ing)?\\b"],
+      ["SDLC", "\\bsdlc\\b"]
+    ],
+    "search": {
+      "linkedin": ["IT Project Manager", "Technical Project Manager", "Scrum Master", "Software Project Manager"],
+      "short": ["project manager", "scrum master"],
+      "talent": ["it project manager", "scrum master"],
+      "remotive": "",
+      "remotive_category": "project-management",
+      "remoteok_tag": "project-manager",
+      "wwr": ["remote-management-and-finance-jobs"]
+    }
+  },
+  "product_manager": {
+    "label": "Product Manager",
+    "families": {
+      "product_manager": "\\b(?:technical |digital )?product manag(?:er|ement)\\b",
+      "product_owner": "\\bproduct owner\\b",
+      "associate_pm": "\\b(?:associate|junior) pm\\b"
+    },
+    "unblock": ["manager", "pm"],
+    "excluded_title_words": [
+      "pharma", "pharmaceutical", "medical", "brand", "fmcg", "marketing", "food", "beverage",
+      "cosmetics", "retail", "banking products", "insurance", "manufacturing", "construction"
+    ],
+    "context_patterns": [
+      "\\bsoftware\\b", "\\bsaas\\b", "\\bplatform\\b", "\\bdigital\\b", "\\bapps?\\b", "\\bagile\\b",
+      "\\bscrum\\b", "\\bjira\\b", "\\broadmaps?\\b", "\\bengineering\\b", "\\bux\\b", "\\bfintech\\b",
+      "\\be-?commerce\\b", "\\bonline\\b", "\\bweb\\b", "\\bmobile\\b", "\\bdevelopers\\b"
+    ],
+    "skills": [
+      ["Roadmapping", "\\broadmaps?\\b"],
+      ["Agile", "\\bagile\\b"],
+      ["Scrum", "\\bscrum\\b"],
+      ["Jira", "\\bjira\\b"],
+      ["User research", "\\buser (?:research|interviews?)\\b"],
+      ["A/B testing", "\\ba/b test(?:s|ing)?\\b|\\bexperiments?\\b"],
+      ["Analytics", "\\b(?:analytics|mixpanel|amplitude|google analytics)\\b"],
+      ["SQL", "\\bsql\\b"],
+      ["Figma", "\\bfigma\\b"],
+      ["User stories", "\\buser stories\\b"],
+      ["Product discovery", "\\bdiscovery\\b"],
+      ["KPIs / OKRs", "\\b(?:kpis?|okrs?)\\b"]
+    ],
+    "search": {
+      "linkedin": ["Product Manager", "Product Owner", "Associate Product Manager", "Technical Product Manager"],
+      "short": ["product manager", "product owner"],
+      "talent": ["product manager", "product owner"],
+      "remotive": "",
+      "remotive_category": "product",
+      "remoteok_tag": "product",
+      "wwr": ["remote-product-jobs"]
+    }
+  },
+  "qa": {
+    "label": "QA / Testing",
+    "families": {
+      "qa": "\\bqa\\b|\\bquality assurance\\b|\\bquality engineer\\b",
+      "tester": "\\b(?:software |manual |automation )?testers?\\b",
+      "test": "\\btest(?:ing)? (?:automation|engineer|analyst|specialist)\\b|\\b(?:automation|software) test(?:ing)?\\b",
+      "sdet": "\\bsdet\\b"
+    },
+    "unblock": ["qa", "tester", "test engineer", "test automation"],
+    "excluded_title_words": [
+      "food", "pharma", "pharmaceutical", "production", "qc", "quality control", "textile", "construction",
+      "civil", "mep", "manufacturing", "laboratory", "lab", "chemical", "garment", "factory", "welding",
+      "medical device", "clinical", "hse", "iso", "supplier", "plant", "packaging", "steel"
+    ],
+    "context_patterns": [
+      "\\bsoftware\\b", "\\bselenium\\b", "\\bcypress\\b", "\\bplaywright\\b", "\\bpostman\\b", "\\bapi\\b",
+      "\\bapis\\b", "\\bweb\\b", "\\bmobile\\b", "\\bapps?\\b", "\\bjira\\b", "\\bagile\\b", "\\bscrum\\b",
+      "\\btest cases?\\b", "\\bbugs?\\b", "\\bistqb\\b", "\\bsdlc\\b", "\\bstlc\\b", "\\bautomation\\b"
+    ],
+    "skills": [
+      ["Selenium", "\\bselenium\\b"],
+      ["Cypress", "\\bcypress\\b"],
+      ["Playwright", "\\bplaywright\\b"],
+      ["Appium", "\\bappium\\b"],
+      ["Postman", "\\bpostman\\b"],
+      ["API testing", "\\bapi testing\\b|\\brest assured\\b"],
+      ["JMeter", "\\b(?:jmeter|k6|performance testing|load testing)\\b"],
+      ["ISTQB", "\\bistqb\\b"],
+      ["SQL", "\\bsql\\b"],
+      ["Jira", "\\bjira\\b"],
+      ["Test cases", "\\btest (?:cases?|plans?|scenarios?)\\b"],
+      ["CI/CD", "\\b(?:ci/cd|github actions|jenkins|azure devops)\\b"]
+    ],
+    "search": {
+      "linkedin": ["QA Engineer", "Software Tester", "Test Automation Engineer", "Quality Assurance Engineer"],
+      "short": ["qa engineer", "software tester"],
+      "talent": ["qa engineer", "software tester"],
+      "remotive": "",
+      "remotive_category": "qa",
+      "remoteok_tag": "qa",
+      "wwr": ["all-other-remote-jobs"]
+    }
+  },
+  "devops": {
+    "label": "DevOps",
+    "families": {
+      "devops": "\\bdevops\\b|\\bdevsecops\\b",
+      "sre": "\\bsre\\b|\\bsite reliability\\b",
+      "platform": "\\b(?:platform|cloud|infrastructure|build and release|release) engineer\\b",
+      "cloud": "\\bcloud (?:ops|operations|devops)\\b"
+    },
+    "unblock": ["devops", "devsecops", "sre"],
+    "excluded_title_words": [],
+    "context_patterns": [],
+    "skills": [
+      ["Docker", "\\bdocker\\b"],
+      ["Kubernetes", "\\b(?:kubernetes|k8s|openshift)\\b"],
+      ["Terraform", "\\bterraform\\b"],
+      ["Ansible", "\\bansible\\b"],
+      ["AWS", "\\baws\\b"],
+      ["Azure", "\\bazure\\b"],
+      ["GCP", "\\b(?:gcp|google cloud)\\b"],
+      ["CI/CD", "\\b(?:ci/cd|github actions|gitlab ci|jenkins|azure devops|argocd)\\b"],
+      ["Linux", "\\blinux\\b"],
+      ["Monitoring", "\\b(?:prometheus|grafana|datadog|elk)\\b"],
+      ["Bash", "\\b(?:bash|shell scripting)\\b"],
+      ["Python", "\\bpython\\b"]
+    ],
+    "search": {
+      "linkedin": ["DevOps Engineer", "Cloud Engineer", "Site Reliability Engineer", "Platform Engineer"],
+      "short": ["devops", "cloud engineer"],
+      "talent": ["devops engineer", "cloud engineer"],
+      "remotive": "",
+      "remotive_category": "devops",
+      "remoteok_tag": "devops",
+      "wwr": ["remote-devops-sysadmin-jobs"]
+    }
+  },
+  "data_analyst": {
+    "label": "Data Analyst",
+    "families": {
+      "data_analyst": "\\bdata analy(?:st|tics)\\b",
+      "bi": "\\b(?:bi|business intelligence|power bi|tableau) (?:analyst|developer|specialist|engineer)\\b",
+      "reporting": "\\breporting analyst\\b|\\banalytics engineer\\b"
+    },
+    "unblock": ["analyst", "data analyst"],
+    "excluded_title_words": [],
+    "context_patterns": [],
+    "skills": [
+      ["SQL", "\\bsql\\b"],
+      ["Excel", "\\bexcel\\b"],
+      ["Power BI", "\\bpower ?bi\\b"],
+      ["Tableau", "\\btableau\\b"],
+      ["Python", "\\bpython\\b"],
+      ["DAX", "\\bdax\\b"],
+      ["Looker", "\\blooker\\b"],
+      ["Statistics", "\\bstatistic(?:s|al)\\b"],
+      ["ETL", "\\b(?:etl|ssis|data pipelines?)\\b"],
+      ["Dashboards", "\\bdashboards?\\b"],
+      ["Data modeling", "\\bdata model(?:l)?ing\\b"]
+    ],
+    "search": {
+      "linkedin": ["Data Analyst", "BI Analyst", "Power BI Developer", "Business Intelligence Analyst"],
+      "short": ["data analyst", "power bi"],
+      "talent": ["data analyst", "power bi"],
+      "remotive": "analyst",
+      "remotive_category": "data",
+      "remoteok_tag": "analyst",
+      "wwr": ["all-other-remote-jobs"]
+    }
+  },
+  "business_analyst": {
+    "label": "Business Analyst",
+    "families": {
+      "business_analyst": "\\bbusiness (?:systems )?analyst\\b",
+      "systems_analyst": "\\bsystems? analyst\\b",
+      "requirements": "\\brequirements? (?:analyst|engineer)\\b"
+    },
+    "unblock": ["analyst", "business analyst"],
+    "excluded_title_words": ["financial", "finance", "credit", "investment", "accounting", "treasury", "sales"],
+    "context_patterns": [
+      "\\bsoftware\\b", "\\bsystems?\\b", "\\brequirements?\\b", "\\buser stories\\b", "\\bagile\\b",
+      "\\bscrum\\b", "\\bjira\\b", "\\bbpmn\\b", "\\buml\\b", "\\bdigital\\b", "\\bit\\b", "\\bapplications?\\b"
+    ],
+    "skills": [
+      ["Requirements", "\\brequirements? (?:gathering|elicitation|analysis)\\b|\\bbrd\\b|\\bfrd\\b"],
+      ["User stories", "\\buser stories\\b"],
+      ["BPMN", "\\bbpmn\\b|\\bprocess model(?:l)?ing\\b"],
+      ["UML", "\\buml\\b"],
+      ["SQL", "\\bsql\\b"],
+      ["Jira", "\\bjira\\b"],
+      ["Agile", "\\b(?:agile|scrum)\\b"],
+      ["Power BI", "\\bpower ?bi\\b"],
+      ["Visio", "\\bvisio\\b"],
+      ["Wireframes", "\\bwireframes?\\b|\\bmock-?ups?\\b"],
+      ["CBAP", "\\b(?:cbap|ccba|iiba)\\b"]
+    ],
+    "search": {
+      "linkedin": ["Business Analyst", "IT Business Analyst", "Systems Analyst"],
+      "short": ["business analyst", "systems analyst"],
+      "talent": ["business analyst", "systems analyst"],
+      "remotive": "business analyst",
+      "remotive_category": "all-others",
+      "remoteok_tag": "analyst",
+      "wwr": ["all-other-remote-jobs"]
+    }
+  },
+  "designer": {
+    "label": "UI/UX Designer",
+    "families": {
+      "ui_ux": "\\bui ?(?:/|and|&) ?ux\\b|\\bux ?(?:/|and|&) ?ui\\b",
+      "ux": "\\bux (?:designer|researcher|writer)\\b|\\buser experience\\b",
+      "product_designer": "\\b(?:product|interaction|ui|visual|web|app) designer\\b"
+    },
+    "unblock": ["designer"],
+    "excluded_title_words": ["interior", "fashion", "landscape", "jewelry", "furniture", "packaging", "textile"],
+    "context_patterns": [],
+    "skills": [
+      ["Figma", "\\bfigma\\b"],
+      ["Adobe XD", "\\b(?:adobe )?xd\\b"],
+      ["Sketch", "\\bsketch\\b"],
+      ["Prototyping", "\\bprototyp(?:e|es|ing)\\b"],
+      ["Wireframing", "\\bwireframes?\\b|\\bwireframing\\b"],
+      ["User research", "\\buser (?:research|testing|interviews?)\\b|\\busability\\b"],
+      ["Design systems", "\\bdesign systems?\\b"],
+      ["Accessibility", "\\b(?:accessibility|wcag|a11y)\\b"],
+      ["Illustrator / Photoshop", "\\b(?:illustrator|photoshop)\\b"],
+      ["HTML / CSS", "\\b(?:html|css)\\b"],
+      ["Mobile design", "\\b(?:ios|android|mobile app)\\b"]
+    ],
+    "search": {
+      "linkedin": ["UI/UX Designer", "Product Designer", "UX Designer"],
+      "short": ["ui/ux designer", "product designer"],
+      "talent": ["ui ux designer", "product designer"],
+      "remotive": "",
+      "remotive_category": "design",
+      "remoteok_tag": "design",
+      "wwr": ["remote-design-jobs"]
+    }
+  }
+}
