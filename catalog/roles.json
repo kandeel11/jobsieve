@@ -53,7 +53,9 @@
     "unblock": ["manager", "pm"],
     "excluded_title_words": [
       "pharma", "pharmaceutical", "medical", "brand", "fmcg", "marketing", "food", "beverage",
-      "cosmetics", "retail", "banking products", "insurance", "manufacturing", "construction"
+      "cosmetics", "retail", "banking products", "insurance", "manufacturing", "construction",
+      "fixed income", "finance", "mortgage", "mortgages", "loan", "loans", "credit card", "credit cards",
+      "wealth", "treasury", "deposits", "liabilities"
     ],
     "context_patterns": [
       "\\bsoftware\\b", "\\bsaas\\b", "\\bplatform\\b", "\\bdigital\\b", "\\bapps?\\b", "\\bagile\\b",

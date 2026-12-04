@@ -127,6 +127,10 @@ def test_a_qa_ad_about_a_factory_line_is_rejected():
     ("product_manager", "Associate Product Manager", True),
     ("product_manager", "Product Owner", True),
     ("product_manager", "Product Manager - Pharma", False),
+    # Live run: a bank's financial products are not tech products.
+    ("product_manager", "Product Manager - Fixed Income", False),
+    ("product_manager", "Product Manager - Home Finance", False),
+    ("product_manager", "Product Manager - Fintech", True),
     ("product_manager", "Principle Product Manager, Casino", False),  # live run, Talent.com UAE
     ("product_manager", "Project Manager", False),
 ])
