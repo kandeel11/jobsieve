@@ -1,0 +1,80 @@
+name: jobsieve
+
+on:
+  schedule:
+    # Every three hours from 05:17 to 20:17 UTC. GitHub runs scheduled jobs late, and on
+    # quiet repositories it drops some, so six a day still covers the day. Not on the hour:
+    # :00 is when GitHub is busiest. Repeats cost nothing: a job is never sent twice.
+    # Change the hours to suit your time zone (cron here is always UTC).
+    - cron: '17 5-20/3 * * *'
+  workflow_dispatch: # run it by hand from the Actions tab
+    inputs:
+      skip_google_jobs:
+        description: 'Skip Google Jobs (saves the monthly JSearch quota)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write # to commit data/seen_jobs.json, so a job is never sent twice
+
+# Two runs at once would both push seen_jobs.json and one would fail.
+concurrency:
+  group: jobsieve
+  cancel-in-progress: false
+
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # The template itself has no profile.yml: do nothing there instead of failing.
+      - name: Check for profile.yml
+        id: profile
+        run: |
+          if [ -f profile.yml ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No profile.yml yet. Create one with the setup page or from profile.example.yml."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.profile.outputs.found == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        if: steps.profile.outputs.found == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Find jobs and send the email
+        id: hunt
+        if: steps.profile.outputs.found == 'true'
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+          JSEARCH_RAPIDAPI_KEY: ${{ secrets.JSEARCH_RAPIDAPI_KEY }}
+        # A run started by hand skips Google Jobs unless you untick the box, to save the quota.
+        run: python -m jobsieve --lookback-hours 24 ${{ inputs.skip_google_jobs && '--skip-google-jobs' || '' }}
+
+      # Runs even when the step above failed, so jobs already judged are not fetched again.
+      - name: Save seen_jobs.json
+        if: always() && steps.hunt.conclusion != 'skipped' && hashFiles('data/seen_jobs.json') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/seen_jobs.json
+          if git diff --staged --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "chore: update seen_jobs.json [skip ci]"
+            git pull --rebase
+            git push
+          fi
