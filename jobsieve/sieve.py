@@ -31,9 +31,24 @@ def normalize_text(text: str) -> str:
     return re.sub(r"\s+", " ", (text or "")).strip()
 
 
+# Words a company name may or may not carry from one site to the next.
+_COMPANY_SUFFIXES = {
+    "fze", "fzco", "fz", "llc", "ltd", "limited", "inc", "corp", "corporation", "gmbh", "ag", "bv", "sa",
+    "sae", "spa", "plc", "co", "company", "technologies", "technology", "tech", "group", "holding",
+}
+
+
+def _company_key(company: str) -> str:
+    """"Smart Hatch Technologies FZE" and "Smart Hatch" give the same key."""
+    words = re.findall(r"[a-z0-9؀-ۿ]+", company.lower())
+    while len(words) > 1 and words[-1] in _COMPANY_SUFFIXES:
+        words.pop()
+    return "".join(words)
+
+
 def make_job_signature(company: str, title: str) -> str:
     """Hash of company + title, so the same job reposted or listed on two sites is sent once."""
-    clean_company = re.sub(r"[^a-z0-9؀-ۿ]+", "", company.lower())
+    clean_company = _company_key(company)
     clean_title = re.sub(r"[^a-z0-9؀-ۿ]+", "", title.lower())
     return hashlib.sha1(f"{clean_company}|{clean_title}".encode("utf-8")).hexdigest()[:16]
 

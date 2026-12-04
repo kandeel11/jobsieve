@@ -289,6 +289,26 @@ def test_signature_ignores_punctuation_and_case():
         make_job_signature("ADVANSYS ", "Junior  .Net  Developer")
 
 
+def test_signature_ignores_company_legal_suffixes():
+    # Real pair from Talent.com (Dubai, 2026-12-04): the same job under two company names.
+    assert make_job_signature("Smart Hatch Technologies FZE", ".NET Full Stack Engineer") == \
+        make_job_signature("Smart Hatch", ".NET Full Stack Engineer")
+    assert make_job_signature("Tech", "Developer") != make_job_signature("Group", "Developer")
+
+
+def test_uaen_only_title_is_nationals_only():
+    # Real listing (Talent.com, Abu Dhabi, 2026-12-04).
+    result = SIEVE.evaluate(".NET Developer (UAEN only)", "Core42",
+                            "Abu Dhabi, Abu Dhabi Emirate, United Arab Emirates", DOTNET_DESC)
+    assert not result.accepted and "Nationals only" in result.reason
+
+
+def test_test_automation_title_is_another_kind_of_role():
+    # Real listing (LinkedIn, Cairo, 2026-12-04): kept as an entry-level lead with no stack.
+    ok, reason = SIEVE.is_title_acceptable("Software Engineer - Test Automation, POWER")
+    assert not ok and "test automation" in reason
+
+
 # ------------------------------------------------------------------ entry-level roles without a named stack
 
 GRADUATE_DESC = (

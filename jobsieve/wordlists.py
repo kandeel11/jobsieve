@@ -27,7 +27,7 @@ EXCLUDED_ROLES = [
     "dynamics", "d365", "crm", "erp", "sharepoint", "sitecore", "power platform",
     "power apps", "rpa", "uipath", "salesforce", "sap", "odoo", "servicenow",
     "administrator", "admin", "support", "helpdesk", "data scientist", "data engineer",
-    "data analyst", "business analyst", "analyst", "qa", "tester", "test engineer",
+    "data analyst", "business analyst", "analyst", "qa", "tester", "test engineer", "test automation",
     "devops", "devsecops", "security engineer", "sre", "designer", "instructor", "trainer",
     "ai training", "sales", "recruiter", "consultant", "gis", "unity", "game", "bpm", "baw",
     "mainframe",
@@ -109,6 +109,7 @@ RESTRICTABLE_PLACES = [
 # Jobs reserved for citizens of the country they are in (mostly the Gulf).
 NATIONALS_ONLY_PATTERNS = [
     r"(?:uae|saudi|emirati|kuwaiti|qatari|omani|bahraini|gcc) nationals?",
+    r"\buaen\b",  # "UAEN only": UAE nationals
     r"nationals? only", r"saudization", r"emiratization", r"emiratisation",
     r"للسعوديين فقط", r"سعودي الجنسية", r"للمواطنين فقط",
 ]
