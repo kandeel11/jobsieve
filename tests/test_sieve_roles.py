@@ -127,6 +127,7 @@ def test_a_qa_ad_about_a_factory_line_is_rejected():
     ("product_manager", "Associate Product Manager", True),
     ("product_manager", "Product Owner", True),
     ("product_manager", "Product Manager - Pharma", False),
+    ("product_manager", "Principle Product Manager, Casino", False),  # live run, Talent.com UAE
     ("product_manager", "Project Manager", False),
 ])
 def test_each_role_knows_its_titles(role, title, accepted):
