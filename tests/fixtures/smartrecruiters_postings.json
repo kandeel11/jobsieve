@@ -1,0 +1,443 @@
+{
+ "offset": 0,
+ "limit": 100,
+ "totalFound": 4,
+ "content": [
+  {
+   "id": "744000162723199",
+   "name": "Software Engineer l - Backend (DMarts Network Management)",
+   "uuid": "7293286d-a49d-40cb-9e9e-0cc8a221ab8d",
+   "jobAdId": "624123de-a3f0-4394-87d8-818012f680c2",
+   "defaultJobAd": true,
+   "refNumber": "REF19393G",
+   "company": {
+    "identifier": "DeliveryHero",
+    "name": "Delivery Hero"
+   },
+   "releasedDate": "2026-11-20T12:26:19.795Z",
+   "location": {
+    "city": "Dubai",
+    "region": "Dubai",
+    "country": "ae",
+    "remote": false,
+    "hybrid": false,
+    "latitude": "25.2048493",
+    "longitude": "55.2707828",
+    "fullLocation": "Dubai, Dubai, United Arab Emirates"
+   },
+   "industry": {
+    "id": "it_and_services",
+    "label": "Information Technology And Services"
+   },
+   "department": {},
+   "function": {
+    "id": "engineering",
+    "label": "Engineering"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "entry_level",
+    "label": "Entry Level"
+   },
+   "customField": [
+    {
+     "fieldId": "6564ae9ddd552072c3a97453",
+     "fieldLabel": "Time Type",
+     "valueId": "421938a4e1d40118e396324490147300",
+     "valueLabel": "Full time"
+    },
+    {
+     "fieldId": "655ce69d695b8c5663cf1f55",
+     "fieldLabel": "Brands",
+     "valueId": "talabat",
+     "valueLabel": "talabat"
+    },
+    {
+     "fieldId": "6564ad6b1cf48c421e22419d",
+     "fieldLabel": "Job Family",
+     "valueId": "b475b918a29901e7cf4c4b344e011c05",
+     "valueLabel": "Software Engineering"
+    },
+    {
+     "fieldId": "6564ad3fee5f2f5b84045448",
+     "fieldLabel": "Job Family Group",
+     "valueId": "ef2e8d3982de01cea74d59c3d1160900",
+     "valueLabel": "Tech"
+    },
+    {
+     "fieldId": "6564aa853d74d30a33089d2a",
+     "fieldLabel": "Supervisory Organization",
+     "valueId": "dacb09813cc21000fcd702fc37c10000",
+     "valueLabel": "Eng-QC Hub 01 - HIE17225"
+    },
+    {
+     "fieldId": "COUNTRY",
+     "fieldLabel": "Country/Region",
+     "valueId": "ae",
+     "valueLabel": "United Arab Emirates"
+    },
+    {
+     "fieldId": "6564ad09560ccd2ba9e90d24",
+     "fieldLabel": "Management Level",
+     "valueId": "ef2e8d3982de01acdf1d1c45d2163900",
+     "valueLabel": "IC1"
+    },
+    {
+     "fieldId": "6564ae71dd552072c3a97452",
+     "fieldLabel": "Worker Sub-Type",
+     "valueId": "ef2e8d3982de0123e1696445d2164400",
+     "valueLabel": "Permanent"
+    },
+    {
+     "fieldId": "6564abc0d641ff6fc90ebd6d",
+     "fieldLabel": "Primary Location",
+     "valueId": "4faa89393039100195574e5890ec0000",
+     "valueLabel": "Citywalk"
+    },
+    {
+     "fieldId": "6564ada8e5ee8c3d9bec3405",
+     "fieldLabel": "Job Profile",
+     "valueId": "0b9bd6d5dac7100094ab022c3b630000",
+     "valueLabel": "Software Engineer - IC1"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/deliveryhero/postings/744000162723199",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000162445255",
+   "name": "Software Engineer ll - Backend (DMarts Network Management)",
+   "uuid": "ade4a7b3-95e0-4a5e-a4a8-58cb05d59242",
+   "jobAdId": "1430d2a8-d63d-4745-943a-98c943f4b3a2",
+   "defaultJobAd": true,
+   "refNumber": "REF19391E",
+   "company": {
+    "identifier": "DeliveryHero",
+    "name": "Delivery Hero"
+   },
+   "releasedDate": "2026-11-19T06:46:51.288Z",
+   "location": {
+    "city": "Dubai",
+    "region": "Dubai",
+    "country": "ae",
+    "remote": false,
+    "hybrid": false,
+    "latitude": "25.2048493",
+    "longitude": "55.2707828",
+    "fullLocation": "Dubai, Dubai, United Arab Emirates"
+   },
+   "industry": {
+    "id": "it_and_services",
+    "label": "Information Technology And Services"
+   },
+   "department": {},
+   "function": {
+    "id": "engineering",
+    "label": "Engineering"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "mid_senior_level",
+    "label": "Mid-Senior Level"
+   },
+   "customField": [
+    {
+     "fieldId": "6564ae9ddd552072c3a97453",
+     "fieldLabel": "Time Type",
+     "valueId": "421938a4e1d40118e396324490147300",
+     "valueLabel": "Full time"
+    },
+    {
+     "fieldId": "655ce69d695b8c5663cf1f55",
+     "fieldLabel": "Brands",
+     "valueId": "talabat",
+     "valueLabel": "talabat"
+    },
+    {
+     "fieldId": "6564ad6b1cf48c421e22419d",
+     "fieldLabel": "Job Family",
+     "valueId": "b475b918a29901e7cf4c4b344e011c05",
+     "valueLabel": "Software Engineering"
+    },
+    {
+     "fieldId": "6564ad3fee5f2f5b84045448",
+     "fieldLabel": "Job Family Group",
+     "valueId": "ef2e8d3982de01cea74d59c3d1160900",
+     "valueLabel": "Tech"
+    },
+    {
+     "fieldId": "6564aa853d74d30a33089d2a",
+     "fieldLabel": "Supervisory Organization",
+     "valueId": "dacb09813cc21000fcd702fc37c10000",
+     "valueLabel": "Eng-QC Hub 01 - HIE17225"
+    },
+    {
+     "fieldId": "COUNTRY",
+     "fieldLabel": "Country/Region",
+     "valueId": "ae",
+     "valueLabel": "United Arab Emirates"
+    },
+    {
+     "fieldId": "6564ad09560ccd2ba9e90d24",
+     "fieldLabel": "Management Level",
+     "valueId": "ef2e8d3982de01df9ed10f45d2163700",
+     "valueLabel": "IC2"
+    },
+    {
+     "fieldId": "6564ae71dd552072c3a97452",
+     "fieldLabel": "Worker Sub-Type",
+     "valueId": "ef2e8d3982de0123e1696445d2164400",
+     "valueLabel": "Permanent"
+    },
+    {
+     "fieldId": "6564abc0d641ff6fc90ebd6d",
+     "fieldLabel": "Primary Location",
+     "valueId": "e8ceac9423040136e46bf15a105dbb78",
+     "valueLabel": "Dubai - City Walk (Talabat HQ)"
+    },
+    {
+     "fieldId": "6564ada8e5ee8c3d9bec3405",
+     "fieldLabel": "Job Profile",
+     "valueId": "c886a6071cb210009d8e97ea78fe0000",
+     "valueLabel": "Back-End Software Engineer - IC2"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/deliveryhero/postings/744000162445255",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000162445239",
+   "name": "Senior Software Engineer - Backend (DMarts Network Management)",
+   "uuid": "17ca5953-20a1-40d7-aca9-d4afdab01dda",
+   "jobAdId": "86044360-8404-43d0-ada2-4e1623aea6fb",
+   "defaultJobAd": true,
+   "refNumber": "REF19392J",
+   "company": {
+    "identifier": "DeliveryHero",
+    "name": "Delivery Hero"
+   },
+   "releasedDate": "2026-11-19T06:46:22.614Z",
+   "location": {
+    "city": "Dubai",
+    "region": "Dubai",
+    "country": "ae",
+    "remote": false,
+    "hybrid": false,
+    "latitude": "25.2048493",
+    "longitude": "55.2707828",
+    "fullLocation": "Dubai, Dubai, United Arab Emirates"
+   },
+   "industry": {
+    "id": "it_and_services",
+    "label": "Information Technology And Services"
+   },
+   "department": {},
+   "function": {
+    "id": "engineering",
+    "label": "Engineering"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "mid_senior_level",
+    "label": "Mid-Senior Level"
+   },
+   "customField": [
+    {
+     "fieldId": "6564ae9ddd552072c3a97453",
+     "fieldLabel": "Time Type",
+     "valueId": "421938a4e1d40118e396324490147300",
+     "valueLabel": "Full time"
+    },
+    {
+     "fieldId": "655ce69d695b8c5663cf1f55",
+     "fieldLabel": "Brands",
+     "valueId": "talabat",
+     "valueLabel": "talabat"
+    },
+    {
+     "fieldId": "6564ad6b1cf48c421e22419d",
+     "fieldLabel": "Job Family",
+     "valueId": "b475b918a29901e7cf4c4b344e011c05",
+     "valueLabel": "Software Engineering"
+    },
+    {
+     "fieldId": "6564ad3fee5f2f5b84045448",
+     "fieldLabel": "Job Family Group",
+     "valueId": "ef2e8d3982de01cea74d59c3d1160900",
+     "valueLabel": "Tech"
+    },
+    {
+     "fieldId": "6564aa853d74d30a33089d2a",
+     "fieldLabel": "Supervisory Organization",
+     "valueId": "dacb09813cc21000fcd702fc37c10000",
+     "valueLabel": "Eng-QC Hub 01 - HIE17225"
+    },
+    {
+     "fieldId": "COUNTRY",
+     "fieldLabel": "Country/Region",
+     "valueId": "ae",
+     "valueLabel": "United Arab Emirates"
+    },
+    {
+     "fieldId": "6564ad09560ccd2ba9e90d24",
+     "fieldLabel": "Management Level",
+     "valueId": "ef2e8d3982de0186768e0345d2163500",
+     "valueLabel": "IC3"
+    },
+    {
+     "fieldId": "6564ae71dd552072c3a97452",
+     "fieldLabel": "Worker Sub-Type",
+     "valueId": "ef2e8d3982de0123e1696445d2164400",
+     "valueLabel": "Permanent"
+    },
+    {
+     "fieldId": "6564abc0d641ff6fc90ebd6d",
+     "fieldLabel": "Primary Location",
+     "valueId": "e8ceac9423040136e46bf15a105dbb78",
+     "valueLabel": "Dubai - City Walk (Talabat HQ)"
+    },
+    {
+     "fieldId": "6564ada8e5ee8c3d9bec3405",
+     "fieldLabel": "Job Profile",
+     "valueId": "00305256b34510009d5c7c6052360000",
+     "valueLabel": "Back-End Software Engineer - IC3"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/deliveryhero/postings/744000162445239",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000165175169",
+   "name": "Director Product Manager",
+   "uuid": "dd977318-7039-4a55-b3e7-a7624a51c70e",
+   "jobAdId": "8f8d75b5-f389-400a-bd0d-971e4eb7ef2b",
+   "defaultJobAd": true,
+   "refNumber": "REF15081C",
+   "company": {
+    "identifier": "DeliveryHero",
+    "name": "Delivery Hero"
+   },
+   "releasedDate": "2026-12-04T07:07:17.693Z",
+   "location": {
+    "city": "Dubai",
+    "region": "Dubai",
+    "country": "ae",
+    "remote": false,
+    "hybrid": false,
+    "latitude": "25.2048493",
+    "longitude": "55.2707828",
+    "fullLocation": "Dubai, Dubai, United Arab Emirates"
+   },
+   "industry": {
+    "id": "internet",
+    "label": "Internet"
+   },
+   "department": {},
+   "function": {
+    "id": "information_technology",
+    "label": "Information Technology"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "associate",
+    "label": "Associate"
+   },
+   "customField": [
+    {
+     "fieldId": "6564ae9ddd552072c3a97453",
+     "fieldLabel": "Time Type",
+     "valueId": "421938a4e1d40118e396324490147300",
+     "valueLabel": "Full time"
+    },
+    {
+     "fieldId": "655ce69d695b8c5663cf1f55",
+     "fieldLabel": "Brands",
+     "valueId": "talabat",
+     "valueLabel": "talabat"
+    },
+    {
+     "fieldId": "6564ad6b1cf48c421e22419d",
+     "fieldLabel": "Job Family",
+     "valueId": "b475b918a2990129ea2552344e014205",
+     "valueLabel": "Product Management"
+    },
+    {
+     "fieldId": "6564ad3fee5f2f5b84045448",
+     "fieldLabel": "Job Family Group",
+     "valueId": "74446f87526f01f6255af7080e243d13",
+     "valueLabel": "Product"
+    },
+    {
+     "fieldId": "6564aa853d74d30a33089d2a",
+     "fieldLabel": "Supervisory Organization",
+     "valueId": "145bd622659b0100e25f188c03210000",
+     "valueLabel": "Product-Manager-Shopping-01C - HIE07498"
+    },
+    {
+     "fieldId": "COUNTRY",
+     "fieldLabel": "Country/Region",
+     "valueId": "ae",
+     "valueLabel": "United Arab Emirates"
+    },
+    {
+     "fieldId": "6564ad09560ccd2ba9e90d24",
+     "fieldLabel": "Management Level",
+     "valueId": "ef2e8d3982de01107cabc544d2162b00",
+     "valueLabel": "M2"
+    },
+    {
+     "fieldId": "6564ae71dd552072c3a97452",
+     "fieldLabel": "Worker Sub-Type",
+     "valueId": "ef2e8d3982de01ee8bc85045d2164100",
+     "valueLabel": "Fixed Term (Fixed Term)"
+    },
+    {
+     "fieldId": "6564abc0d641ff6fc90ebd6d",
+     "fieldLabel": "Primary Location",
+     "valueId": "e8ceac9423040136e46bf15a105dbb78",
+     "valueLabel": "Dubai - City Walk (Talabat HQ)"
+    },
+    {
+     "fieldId": "6564ada8e5ee8c3d9bec3405",
+     "fieldLabel": "Job Profile",
+     "valueId": "0b9bd6d5dac71000949a44d4c4820000",
+     "valueLabel": "Product Management - M2"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/deliveryhero/postings/744000165175169",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  }
+ ]
+}

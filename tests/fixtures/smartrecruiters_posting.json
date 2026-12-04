@@ -1,0 +1,132 @@
+{
+ "id": "744000162723199",
+ "name": "Software Engineer l - Backend (DMarts Network Management)",
+ "uuid": "7293286d-a49d-40cb-9e9e-0cc8a221ab8d",
+ "jobId": "7ccae8e1-ef71-4cdc-8e82-8a86439768f5",
+ "jobAdId": "624123de-a3f0-4394-87d8-818012f680c2",
+ "defaultJobAd": true,
+ "refNumber": "REF19393G",
+ "company": {
+  "name": "Delivery Hero",
+  "identifier": "DeliveryHero"
+ },
+ "location": {
+  "city": "Dubai",
+  "region": "Dubai",
+  "country": "ae",
+  "remote": false,
+  "hybrid": false,
+  "latitude": "25.2048493",
+  "longitude": "55.2707828",
+  "fullLocation": "Dubai, Dubai, United Arab Emirates"
+ },
+ "customField": [
+  {
+   "fieldId": "6564ad3fee5f2f5b84045448",
+   "fieldLabel": "Job Family Group",
+   "valueId": "ef2e8d3982de01cea74d59c3d1160900",
+   "valueLabel": "Tech"
+  },
+  {
+   "fieldId": "6564ae9ddd552072c3a97453",
+   "fieldLabel": "Time Type",
+   "valueId": "421938a4e1d40118e396324490147300",
+   "valueLabel": "Full time"
+  },
+  {
+   "fieldId": "6564aa853d74d30a33089d2a",
+   "fieldLabel": "Supervisory Organization",
+   "valueId": "dacb09813cc21000fcd702fc37c10000",
+   "valueLabel": "Eng-QC Hub 01 - HIE17225"
+  },
+  {
+   "fieldId": "COUNTRY",
+   "fieldLabel": "Country/Region",
+   "valueId": "ae",
+   "valueLabel": "United Arab Emirates"
+  },
+  {
+   "fieldId": "6564ad09560ccd2ba9e90d24",
+   "fieldLabel": "Management Level",
+   "valueId": "ef2e8d3982de01acdf1d1c45d2163900",
+   "valueLabel": "IC1"
+  },
+  {
+   "fieldId": "6564ae71dd552072c3a97452",
+   "fieldLabel": "Worker Sub-Type",
+   "valueId": "ef2e8d3982de0123e1696445d2164400",
+   "valueLabel": "Permanent"
+  },
+  {
+   "fieldId": "655ce69d695b8c5663cf1f55",
+   "fieldLabel": "Brands",
+   "valueId": "talabat",
+   "valueLabel": "talabat"
+  },
+  {
+   "fieldId": "6564ad6b1cf48c421e22419d",
+   "fieldLabel": "Job Family",
+   "valueId": "b475b918a29901e7cf4c4b344e011c05",
+   "valueLabel": "Software Engineering"
+  },
+  {
+   "fieldId": "6564abc0d641ff6fc90ebd6d",
+   "fieldLabel": "Primary Location",
+   "valueId": "4faa89393039100195574e5890ec0000",
+   "valueLabel": "Citywalk"
+  },
+  {
+   "fieldId": "6564ada8e5ee8c3d9bec3405",
+   "fieldLabel": "Job Profile",
+   "valueId": "0b9bd6d5dac7100094ab022c3b630000",
+   "valueLabel": "Software Engineer - IC1"
+  }
+ ],
+ "releasedDate": "2026-11-20T12:26:19.795Z",
+ "postingUrl": "https://jobs.smartrecruiters.com/DeliveryHero/744000162723199-software-engineer-l-backend-dmarts-network-management-",
+ "applyUrl": "https://jobs.smartrecruiters.com/DeliveryHero/744000162723199-software-engineer-l-backend-dmarts-network-management-?oga=true",
+ "referralUrl": "https://jobs.smartrecruiters.com/external-referrals/company/DeliveryHero/publication/7293286d-a49d-40cb-9e9e-0cc8a221ab8d?dcr_ci=DeliveryHero",
+ "jobAd": {
+  "sections": {
+   "companyDescription": {
+    "title": "Company Description",
+    "text": "<p><strong>Who are we?&#xa0;</strong><br>\nSince launching in Kuwait in 2004, talabat, the leading on-demand food and<br>\nQ-commerce app for everyday deliveries, has been offering convenience and reliability<br>\nto its customers. talabat’s local roots run deep, offering a real understanding of the needs of the communities we serve in eight countries across the region. We harness innovative technology and knowledge to simplify everyday life for our customers, optimize operations for our restaurants and local shops, and provide our<br>\nriders with reliable earning opportunities daily. Here at talabat, we are building a high performance culture through engaged workforce and growing talent density. We're all about keeping it real and making a difference. Our<br>\n6,000+ strong talabaty are on an awesome mission to spread positive vibes. We are proud to be a multi great place to work award winner.<br>\n&#xa0;</p><p><strong>About the team</strong></p><p>talabat’s DMart network spans 860+ dark stores and 31 distribution centres across eight MENA markets. We are launching a new domain out of our Dubai Global Tech Hub to bring intelligence to how that network operates: predicting demand, optimising stock movement, and catching problems before they surface.<br>\n<br>\n<strong>A little bit about our engineering culture</strong><br>\nShorten Feedback Loops: we optimize for flow of value in small batches so that we can learn faster and minimize waste. This applies to how we build systems, communicate with each other, etc<br>\nQuality enables Speed: we adhere to XP, Lean, and Continuous Delivery practices to deliver value with the highest quality/security in a sustainable way<br>\nProduct-minded Engineers: we all have a good understanding of our business &amp; customer problems to minimize costly hand-overs and ensure we solve problems more effectively, and faster</p>"
+   },
+   "jobDescription": {
+    "title": "Job Description",
+    "text": "<p><strong>Role summary</strong></p><ul><li>Alongside other engineers and members of your team (product, data), participate in continuous discovery of your customer/business needs/desires/problems to drive desired outcomes</li><li>With guidance from other engineers, design, write and release software as a solution to an end-to-end problem in your business domain and deliver value in small batches in accordance with our engineering standards</li><li>Understand scalability &amp; complexity of your services</li><li>Participate in optimization of your team’s practices to develop it into a self-organized, continuously improving unit</li><li>Seek mentorship to become a product engineer capable of solving a business problem, end-to-end</li></ul>"
+   },
+   "qualifications": {
+    "title": "Qualifications",
+    "text": "<ul><li>Empathetic and able to easily build relationships with other engineers</li><li>Good verbal and written communication skills</li><li>Humble, curious, and open-minded with a growth mindset, thriving on continuous feedback</li><li>Good knowledge of foundational software engineering with some software development experience, preferably with .NET, Golang or C# programming languages</li><li>Exposed to testing with focus on automated end to end quality</li><li>Understands basics of Distributed Systems Architecture (Microservices, Event-Driven, and RESTful Services)</li><li>Understands basics of relational and nonrelational databases as well as cloud platforms (e.g.AWS, Google Cloud, Azure)</li><li>Preferred: Bachelor's Degree in Computer Science or other related technical field</li></ul>"
+   },
+   "additionalInformation": {
+    "title": "Additional Information",
+    "text": ""
+   }
+  }
+ },
+ "active": true,
+ "visibility": "PUBLIC",
+ "industry": {
+  "id": "it_and_services",
+  "label": "Information Technology And Services"
+ },
+ "function": {
+  "id": "engineering",
+  "label": "Engineering"
+ },
+ "experienceLevel": {
+  "id": "entry_level",
+  "label": "Entry Level"
+ },
+ "typeOfEmployment": {
+  "id": "permanent",
+  "label": "Full-time"
+ },
+ "language": {
+  "code": "en",
+  "label": "English",
+  "labelNative": "English (US)"
+ }
+}
