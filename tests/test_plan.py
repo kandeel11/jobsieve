@@ -32,6 +32,14 @@ def test_extra_search_terms_are_searched_at_home():
     assert ("Blazor", "Egypt") in [(s.keywords, s.location) for s in searches]
 
 
+def test_a_role_has_no_catch_all_software_engineer_search():
+    profile = make_profile(stack=None, role="project_manager", highlight_skills=[])
+    keywords = [s.keywords for s in plan.linkedin_searches(profile)]
+    assert keywords[0] == "IT Project Manager" and "Junior Software Engineer" not in keywords
+    assert "Junior IT Project Manager" in keywords  # the worldwide remote search
+    assert "software engineer" not in [s.keywords for s in plan.workable_searches(profile)]
+
+
 def test_talent_searches_use_the_country_sites():
     searches = plan.talent_searches(EGYPT)
     assert [s.country.talent_site for s in searches] == ["eg", "eg", "sa", "ae", "qa", "kw", "bh", "om"]
@@ -71,9 +79,10 @@ def test_google_queries():
 
 def test_every_country_and_stack_makes_a_plan():
     from tests.helpers import CATALOG
-    for stack in CATALOG.stacks:
+    for key, stack in CATALOG.stacks.items():
+        kind = {"stack": None, "role": key} if stack.is_role else {"stack": key}
         for code in CATALOG.countries:
-            profile = make_profile(stack=stack, home_country=code, relocate_to=[], highlight_skills=[])
+            profile = make_profile(**kind, home_country=code, relocate_to=[], highlight_skills=[])
             assert plan.linkedin_searches(profile)
             assert plan.workable_searches(profile)
             assert plan.google_queries(profile)

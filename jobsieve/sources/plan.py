@@ -57,12 +57,18 @@ def _junior(profile: Profile) -> bool:
     return profile.level == "junior"
 
 
+def _junior_developer(profile: Profile) -> bool:
+    """Juniors also get a plain "software engineer" search: entry-level ads often name no stack.
+    A role has no such catch-all."""
+    return _junior(profile) and not profile.stack.is_role
+
+
 def linkedin_searches(profile: Profile) -> List[LinkedInSearch]:
     terms = _search_terms(profile, "linkedin")
     first = terms[0]
     home = profile.home
     searches = [LinkedInSearch(term, home.name, pages=2 if i < 2 else 1) for i, term in enumerate(terms)]
-    if _junior(profile):
+    if _junior_developer(profile):
         searches.append(LinkedInSearch("Junior Software Engineer", home.name))
     if profile.remote:
         if home.linkedin_remote_region:
@@ -84,7 +90,7 @@ def talent_searches(profile: Profile) -> List[CountrySearch]:
 def workable_searches(profile: Profile) -> List[CountrySearch]:
     terms = _search_terms(profile, "short")
     searches = [CountrySearch(term, profile.home) for term in terms]
-    if _junior(profile):
+    if _junior_developer(profile):
         searches.append(CountrySearch("software engineer", profile.home))
     searches += [CountrySearch(terms[0], country) for country in profile.relocate_to]
     return searches[:MAX_WORKABLE_SEARCHES]

@@ -44,7 +44,11 @@ def parse_remotive(data: Dict[str, Any], cutoff: datetime.datetime) -> List[Job]
 
 
 def scrape_remotive(ctx: Context) -> List[Job]:
-    query = urlencode({"category": "software-dev", "search": ctx.profile.stack.search["remotive"]})
+    search = ctx.profile.stack.search
+    params = {"category": search.get("remotive_category", "software-development")}
+    if search.get("remotive"):
+        params["search"] = search["remotive"]
+    query = urlencode(params)
     data = _read_json(ctx, "Remotive", f"https://remotive.com/api/remote-jobs?{query}")
     if data is None:
         return []
