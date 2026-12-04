@@ -205,6 +205,8 @@ legend, .legend { display: block; font-weight: 600; margin-bottom: .55rem; paddi
 
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; max-width: 34rem; }
 .tile { position: relative; }
+/* Each label takes its direction from its own first letter: ".NET" stays ".NET" in Arabic. */
+.tile span, .chip span { unicode-bidi: plaintext; }
 .tile-group { margin: 0 0 .4rem; font-size: var(--step--1); color: var(--ink-2); }
 .tiles + .tile-group { margin-top: 1rem; }
 .tile input, .segmented input, .chip input { position: absolute; opacity: 0; pointer-events: none; }
