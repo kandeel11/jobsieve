@@ -29,6 +29,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -45,6 +46,13 @@ body {
 }
 
 a { color: var(--ink); text-underline-offset: 3px; }
+::selection { background: var(--pass); color: var(--ink); }
+input, select { caret-color: var(--focus); accent-color: var(--ink); }
+button, a, label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+.stepper input, .yaml { font-variant-numeric: tabular-nums; }
+#setup, .step h3 { scroll-margin-top: 1.25rem; }
 strong { font-weight: 600; }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
@@ -102,7 +110,7 @@ h1 {
 .button:hover { background: var(--ink); color: var(--paper); }
 .button.primary { background: var(--ink); color: var(--paper); font-size: var(--step-0); padding: .85rem 1.6rem; }
 .button.primary:hover { background: var(--focus); border-color: var(--focus); }
-.button[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+.button[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 
 /* The sieve: listings on top, a band of wire mesh, your email below. */
 .sieve {
@@ -154,17 +162,27 @@ h1 {
 @keyframes arrive { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .slip, .slip-why { transition: none; }
+  .slip, .slip-why, .path-card, .track, .track::after { transition: none; }
   .inbox li { animation: none; }
 }
 
 /* ------------------------------------------------------------------ setup */
 
+/* The steps fill the first column in reading order (1, 2, preview, 3); the preview is placed
+   beside them on wide screens and stays in view while you change the choices. */
 .setup {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: clamp(1.5rem, 4vw, 3.5rem);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  column-gap: clamp(1.5rem, 4vw, 3.5rem); row-gap: 1.5rem;
   align-items: start; max-width: 1200px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 4rem;
 }
-.setup-form { display: grid; gap: 1.5rem; }
+.setup-form { display: contents; }
+.setup-form > .step { grid-column: 1; }
+/* Before a way in is chosen only step 1 shows. */
+.setup.choosing { grid-template-columns: minmax(0, 880px); }
+.load-error {
+  grid-column: 1 / -1; display: grid; gap: .3rem; margin: 0; padding: 1rem 1.2rem; border-radius: var(--r-m);
+  background: #f6ecf2; border: 1.5px solid var(--caught); color: #5b2f4c; font-weight: 500;
+}
 
 .step { background: var(--paper-2); border: 1.5px solid var(--line); border-radius: var(--r-l); padding: clamp(1.25rem, 3vw, 2rem); }
 .step h3, .preview h3 {
@@ -175,7 +193,44 @@ h1 {
   display: inline-grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem; border-radius: 50%;
   background: var(--ink); color: var(--paper); font-size: 1rem; font-weight: 600;
 }
-.optional { font-size: var(--step--1); font-weight: 400; color: var(--ink-2); }
+
+/* Step 1: two ways in. The marker fills with saffron, the colour of what gets through. */
+.paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.path { position: relative; display: grid; }
+.path input { position: absolute; opacity: 0; pointer-events: none; }
+.path-card {
+  position: relative; display: grid; align-content: start; gap: .3rem; cursor: pointer;
+  padding: 1.1rem 1.2rem 1.2rem; padding-inline-end: 3rem; border-radius: var(--r-m);
+  border: 1.5px solid var(--line); background: #fff; transition: border-color .15s, box-shadow .15s;
+}
+.path-card svg { width: 28px; height: 28px; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; margin-bottom: .35rem; }
+.path-card strong { font-size: var(--step-1); line-height: 1.25; }
+.path-card > span { font-size: var(--step--1); color: var(--ink-2); }
+.path-card::after {
+  content: ""; position: absolute; top: 1.1rem; inset-inline-end: 1.1rem; width: 20px; height: 20px;
+  border-radius: 50%; border: 1.5px solid var(--mesh); background: #fff;
+}
+.path-card:hover { border-color: var(--ink); }
+.path input:checked + .path-card { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.path input:checked + .path-card::after { background: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 4px #fff; }
+.path input:focus-visible + .path-card { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cv-panel { margin-top: 1rem; }
+.start-over {
+  margin-top: 1rem; font: inherit; font-size: var(--step--1); color: var(--ink-2); background: none; border: 0;
+  padding: .25rem 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.start-over:hover { color: var(--ink); }
+
+/* Step 2 has three parts: the work, the places, the email. */
+.group + .group { border-top: 1.5px solid var(--line); margin-top: 1.75rem; padding-top: 1.5rem; }
+.group-title { margin: 0 0 1.1rem; font-size: var(--step-1); font-weight: 600; line-height: 1.3; }
+.from-cv {
+  display: inline-block; margin-inline-start: .6rem; padding: .05rem .55rem; border-radius: 999px;
+  border: 1px solid var(--mesh); background: var(--paper); color: var(--ink-2);
+  font-size: .78rem; font-weight: 500; vertical-align: .1em;
+}
+.reveal { margin-top: .9rem; }
+.reveal .hint { margin: 0 0 .7rem; }
 
 .drop {
   position: relative; display: grid; justify-items: center; gap: .35rem; text-align: center; cursor: pointer;
@@ -185,14 +240,22 @@ h1 {
 .drop:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .drop svg { width: 34px; height: 34px; fill: none; stroke: var(--ink); stroke-width: 1.4; margin-bottom: .25rem; }
+/* After a CV is read the drop zone becomes one line: the file's name and a way to choose again. */
+.drop.done {
+  grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: start; gap: 0 .75rem;
+  padding: .8rem 1rem; border-style: solid; border-color: var(--line); background: #fff;
+}
+.drop.done svg { grid-row: span 2; width: 26px; height: 26px; margin: 0; align-self: center; }
+.drop.done .drop-note { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
 .drop-main { font-weight: 500; }
 .drop-note { font-size: var(--step--1); color: var(--ink-2); }
 
 .found {
   margin-top: 1rem; padding: .9rem 1.1rem; border-radius: var(--r-m); background: #fff8dc;
-  border-inline-start: 4px solid var(--pass); font-size: var(--step--1); color: var(--pass-ink);
+  border: 1.5px solid #ecd27a; font-size: var(--step--1); color: var(--pass-ink);
 }
-.found.error { background: #f6ecf2; border-color: var(--caught); color: #5b2f4c; }
+.found.error { background: #f6ecf2; border-color: #d9bccd; color: #5b2f4c; }
+.found.reading { background: var(--paper); border-color: var(--mesh); color: var(--ink-2); }
 .found p { margin: 0; }
 .found p + p { margin-top: .35rem; }
 
@@ -233,15 +296,25 @@ legend, .legend { display: block; font-weight: 600; margin-bottom: .55rem; paddi
   border: 1.5px solid var(--line); background: #fff; font-size: var(--step--1); cursor: pointer;
 }
 .chip span:hover { border-color: var(--ink); }
-.chip input:checked + span { background: var(--pass); border-color: var(--pass); color: var(--ink); font-weight: 500; }
+.chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 500; }
 .chip.detected span::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+.chip.detected input:checked + span::after { background: var(--paper); }
+.chip-set + .chip-set { margin-top: .9rem; }
+.chip-set-title { margin: 0 0 .4rem; font-size: var(--step--1); color: var(--ink-2); }
+.chip-all {
+  font: inherit; font-size: var(--step--1); padding: .32rem .8rem; border-radius: 999px; cursor: pointer;
+  border: 1.5px dashed var(--ink-2); background: transparent; color: var(--ink);
+}
+.chip-all:hover { border-style: solid; border-color: var(--ink); }
+.empty { margin: 0; font-size: var(--step--1); color: var(--ink-2); }
+.hint.after { margin: .6rem 0 0; }
 
 select, input[type="text"], input[type="number"] {
   font: inherit; color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: var(--r-m);
   padding: .6rem .8rem; width: 100%; max-width: 26rem;
 }
 select:hover, input[type="text"]:hover { border-color: var(--ink-2); }
-input::placeholder { color: #8aa198; }
+input::placeholder { color: #5f766d; }
 
 .stepper { display: inline-flex; align-items: stretch; border: 1.5px solid var(--ink); border-radius: var(--r-m); overflow: hidden; }
 .stepper button { font: inherit; font-size: 1.2rem; width: 2.6rem; border: 0; background: #fff; color: var(--ink); cursor: pointer; }
@@ -258,10 +331,11 @@ input::placeholder { color: #8aa198; }
 }
 .track::after {
   content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%;
-  background: #fff; transition: inset-inline-start .2s;
+  background: #fff; transition: transform .2s cubic-bezier(.3, .7, .3, 1);
 }
 .switch input:checked + .track { background: var(--ink); }
-.switch input:checked + .track::after { inset-inline-start: 23px; }
+.switch input:checked + .track::after { transform: translateX(20px); }
+[dir="rtl"] .switch input:checked + .track::after { transform: translateX(-20px); }
 .switch input:focus-visible + .track { outline: 3px solid var(--focus); outline-offset: 2px; }
 .switch-field { align-self: center; }
 
@@ -283,13 +357,32 @@ input::placeholder { color: #8aa198; }
 .actions input { margin-top: .6rem; }
 .actions .button { margin-top: .1rem; }
 .links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
-.error { color: var(--caught); font-weight: 500; }
+.error { color: var(--caught); font-weight: 500; margin: .5rem 0 0; font-size: var(--step--1); }
+.wait { margin: .6rem 0 0; font-size: var(--step--1); color: var(--ink-2); }
+.needs { margin: -.4rem 0 1.25rem; color: var(--ink-2); max-width: 60ch; }
+.secrets { margin: .8rem 0 0; display: grid; gap: .4rem; }
+.secrets div {
+  display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); align-items: center; gap: .25rem 1rem;
+  padding: .45rem .5rem .45rem .8rem; border-radius: var(--r-s); background: var(--paper); border: 1px solid var(--line);
+}
+.secrets dt { display: flex; align-items: center; gap: .3rem; }
+.secrets code { font-family: var(--mono); font-size: .85rem; font-weight: 600; }
+.secrets dd { margin: 0; font-size: var(--step--1); color: var(--ink-2); }
+.copy-name {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-s);
+  border: 0; background: transparent; color: var(--ink-2); cursor: pointer;
+}
+.copy-name svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.copy-name:hover { background: #fff; color: var(--ink); }
+.copy-name.done { color: var(--focus); background: #fff; }
+.help { margin-top: 1.25rem; border-top: 1.5px solid var(--line); padding-top: 1rem; }
+.help summary { cursor: pointer; font-weight: 600; }
+.help ul { margin: .75rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: .4rem; font-size: var(--step--1); color: var(--ink-2); max-width: 60ch; }
 
-/* Step 3: the preview stays in view while you change the choices. */
-.preview { position: sticky; top: 1.25rem; }
+.preview { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 1.25rem; }
 .preview-inner { background: var(--ink); color: var(--paper); border-radius: var(--r-l); padding: 1.5rem; }
-.preview h3 { color: var(--paper); font-size: var(--step-1); }
-.preview .step-no { background: var(--pass); color: var(--ink); }
+.preview h3 { color: var(--paper); font-size: var(--step-1); margin-bottom: 1rem; }
+.preview-note { margin: .8rem 0 0; font-size: var(--step--1); color: var(--mesh); }
 .yaml {
   margin: 0; padding: 1rem; border-radius: var(--r-m); background: #0b2520; overflow: auto; max-height: 62vh;
   font-family: var(--mono); font-size: .8rem; line-height: 1.65; text-align: left;
@@ -314,15 +407,22 @@ input::placeholder { color: #8aa198; }
 /* ------------------------------------------------------------------ small screens */
 
 @media (max-width: 900px) {
-  .hero, .setup { grid-template-columns: minmax(0, 1fr); }
+  .hero, .setup, .setup.choosing { grid-template-columns: minmax(0, 1fr); }
   .sieve { min-height: 0; }
-  .preview { position: static; order: 2; }
-  .setup-form { display: contents; }
-  .setup-form > .step:last-child { order: 3; }
+  .preview { grid-column: 1; grid-row: auto; position: static; }
+}
+/* Fingers need bigger targets than a mouse. */
+@media (pointer: coarse) {
+  .chip span, .chip-all, .lang-toggle { min-height: 44px; }
+  .segmented span { padding-block: .65rem; }
+  .copy-name { width: 44px; height: 44px; }
 }
 @media (max-width: 560px) {
+  .secrets div { grid-template-columns: minmax(0, 1fr); }
   .bar-links .repo-link { display: none; }
   .actions li { grid-template-columns: 1.2rem minmax(0, 1fr); }
   .actions .button { grid-column: 2; justify-self: start; }
+  .paths { grid-template-columns: minmax(0, 1fr); }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .slip-why { font-size: .68rem; }
 }

@@ -9,24 +9,34 @@ const I18N = {
     skip: "Skip to the setup",
     source: "Source on GitHub",
     heroTitle: "Only the jobs that fit you get through.",
-    heroLede: "jobsieve reads a dozen job boards every three hours and emails you the few that match your stack or role, your level and the places you can work from. It runs free in your own GitHub repository.",
+    heroLede: "Every day, jobsieve reads a dozen job boards and emails you the few that match your stack or role, your level and the places you can work from. It runs free in your own GitHub repository.",
     heroCta: "Make my profile",
     inbox: "Your email",
     sieveCaption: "Seven job listings fall onto a sieve. Five are caught with the reason: too senior, another stack, not open to your country, nationals only, another role. Two fall through into your email.",
     setupTitle: "Set up jobsieve",
-    s1Title: "Start from your CV",
-    optional: "optional",
+    s1Title: "How do you want to start?",
+    pathCvTitle: "Read my CV",
+    pathCvText: "Choose a PDF and the choices are filled in from it. You check them after.",
+    pathManualTitle: "Fill it in myself",
+    pathManualText: "Pick each choice by hand. It takes about a minute.",
     dropMain: "Choose your CV (PDF) or drop it here",
     dropNote: "It is read inside this page. Nothing is uploaded.",
     s2Title: "Check your choices",
+    groupWork: "Your work",
+    groupPlace: "Where you can work",
+    groupEmail: "The email",
+    fromCv: "from your CV",
     stackLabel: "What you do",
     devGroup: "Developer, by stack",
     roleGroup: "Other tech roles",
     levelLabel: "Your level",
     yearsLabel: "Most years a job may ask for",
     homeLabel: "Where you live",
-    relocLabel: "Countries you would move to",
-    relocHint: "On-site jobs there are sent too, unless they are for nationals or residents only.",
+    relocLabel: "Would you move to another country for a job?",
+    relocHint: "Pick the countries. On-site jobs there are sent too, unless they are for nationals or residents only.",
+    yesNo: { yes: "Yes", no: "No" },
+    fewerYears: "Fewer years",
+    moreYears: "More years",
     remoteLabel: "Remote jobs",
     skillsLabel: "Skills to highlight",
     skillsHint: "Jobs that ask for these get extra points.",
@@ -52,16 +62,42 @@ const I18N = {
     a3Text: "GitHub opens a new file with your profile in it. Press Commit changes.",
     a3Button: "Create profile.yml",
     a4Title: "Add your Gmail secrets",
-    a4Text: "Turn on 2-Step Verification, create an App Password, then add two secrets: GMAIL_USER (your address) and GMAIL_APP_PASSWORD (the 16 letters).",
+    a4Text: "Turn on 2-Step Verification, then create an App Password. Then add these two secrets to your repository, one at a time.",
     a4TwoStep: "2-Step Verification",
     a4AppPw: "App Passwords",
     a4Button: "Add a secret",
     a5Title: "Run it once",
-    a5Text: "On the Actions page press Run workflow. The first email arrives a few minutes later, then every three hours by itself.",
+    a5Text: "On the Actions page press Run workflow. The first email arrives a few minutes later. After that it checks by itself every day.",
     a5Button: "Open Actions",
     footWarn: "For personal use only. jobsieve reads LinkedIn's public job search without an account, which LinkedIn's User Agreement does not allow. You run it at your own risk.",
     footLicense: "Free and open source under the MIT license.",
     footReadme: "Read the README",
+    previewNote: "Step 3 puts this file in your repository for you. Download keeps a copy.",
+    needs: "You need a free GitHub account and a Gmail address. The emails are sent to that Gmail address.",
+    linksWait: "The buttons below open once your repository's name is written above.",
+    linksWaitStack: "Pick what you do in step 2 first.",
+    secretUser: "your Gmail address",
+    secretPw: "the 16-letter App Password, without spaces",
+    copyName: (name) => `Copy ${name}`,
+    helpTitle: "No email after ten minutes?",
+    help1: "Open Actions and then the latest run. A red run names the step that failed.",
+    help2: "Look in Spam, and mark the first email as not spam.",
+    help3: "Changed your Google password? That cancels every App Password. Create a new one and put it in the GMAIL_APP_PASSWORD secret again.",
+    startOver: "Start over",
+    noStackSkills: "Pick what you do above and its skills show here.",
+    detectedHint: "The dot marks skills found in your CV.",
+    relocNone: "Pick at least one country, or choose No.",
+    gulfGroup: "Gulf",
+    menaGroup: "Middle East and North Africa",
+    otherGroup: "Everywhere else",
+    allGulf: "All Gulf countries",
+    dropMainTouch: "Choose your CV (PDF)",
+    cvRead: (name) => `${name} was read.`,
+    chooseAnother: "Choose another file",
+    phaseManual: "Step 2 is below.",
+    phaseCv: "Choose your CV below.",
+    copyFailed: "Copying was blocked. The text is selected: press Ctrl+C.",
+    foundMore: (n) => ` and ${n} more`,
     levels: { junior: "Junior", mid: "Mid", senior: "Senior" },
     langs: { en: "English", ar: "العربية" },
     yearsHint: (n) => `Jobs asking for more than ${n} ${n === 1 ? "year" : "years"} are skipped.`,
@@ -69,7 +105,7 @@ const I18N = {
     repoError: "Write it as owner/name, for example sara-dev/jobsieve.",
     reading: "Reading your CV…",
     foundStack: (s, skills) => `Your CV reads as ${s}${skills ? `, with ${skills}` : ""}.`,
-    foundYears: (n) => `It mentions about ${n} ${n === 1 ? "year" : "years"} of experience, so the level is set to match.`,
+    foundYears: (n, quote) => `It says “${quote}”, so the level is set to match.`,
     foundHome: (c) => `It names ${c}, so that is set as where you live.`,
     foundCheck: "Check the choices below; you can change any of them.",
     foundNothing: "No stack or role from the list was found in this CV. Pick yours below.",
@@ -80,24 +116,34 @@ const I18N = {
     skip: "انتقل إلى الإعداد",
     source: "الكود على GitHub",
     heroTitle: "لا يصلك إلا ما يناسبك من وظائف.",
-    heroLede: "يقرأ jobsieve أكثر من عشرة مواقع وظائف كل ثلاث ساعات، ويرسل لك بالبريد القليل الذي يناسب تقنيتك أو دورك ومستواك والأماكن التي يمكنك العمل منها. ويعمل مجانًا في مستودع GitHub خاص بك.",
+    heroLede: "يقرأ jobsieve كل يوم أكثر من عشرة مواقع وظائف، ويرسل لك بالبريد القليل الذي يناسب تقنيتك أو دورك ومستواك والأماكن التي يمكنك العمل منها. ويعمل مجانًا في مستودع GitHub خاص بك.",
     heroCta: "أنشئ ملفي",
     inbox: "بريدك",
     sieveCaption: "سبعة إعلانات وظائف تسقط على منخل. يُمسك خمسة منها مع السبب: مستوى أعلى، تقنية أخرى، غير متاحة من بلدك، للمواطنين فقط، دور آخر. ويعبر اثنان إلى بريدك.",
     setupTitle: "إعداد jobsieve",
-    s1Title: "ابدأ من سيرتك الذاتية",
-    optional: "اختياري",
+    s1Title: "كيف تريد أن تبدأ؟",
+    pathCvTitle: "اقرأ سيرتي الذاتية",
+    pathCvText: "اختر ملف PDF فتُملأ الاختيارات منه، ثم تراجعها أنت.",
+    pathManualTitle: "سأملؤها بنفسي",
+    pathManualText: "اختر كل شيء بيدك. يأخذ دقيقة تقريبًا.",
     dropMain: "اختر سيرتك الذاتية (PDF) أو أفلتها هنا",
     dropNote: "تُقرأ داخل هذه الصفحة، ولا يُرفع أي شيء.",
     s2Title: "راجع اختياراتك",
+    groupWork: "عملك",
+    groupPlace: "أين يمكنك العمل",
+    groupEmail: "البريد",
+    fromCv: "من سيرتك",
     stackLabel: "مجال عملك",
     devGroup: "مطوّر، حسب التقنية",
     roleGroup: "أدوار تقنية أخرى",
     levelLabel: "مستواك",
     yearsLabel: "أقصى عدد سنوات خبرة تقبله",
     homeLabel: "أين تعيش",
-    relocLabel: "بلاد تقبل الانتقال إليها",
-    relocHint: "تصلك وظائفها في المكتب أيضًا، ما لم تكن للمواطنين أو المقيمين فقط.",
+    relocLabel: "هل تقبل الانتقال إلى بلد آخر من أجل وظيفة؟",
+    relocHint: "اختر البلاد. تصلك وظائفها في المكتب أيضًا، ما لم تكن للمواطنين أو المقيمين فقط.",
+    yesNo: { yes: "نعم", no: "لا" },
+    fewerYears: "سنوات أقل",
+    moreYears: "سنوات أكثر",
     remoteLabel: "وظائف عن بُعد",
     skillsLabel: "مهارات تريد إبرازها",
     skillsHint: "الوظائف التي تطلبها تحصل على نقاط إضافية.",
@@ -109,7 +155,7 @@ const I18N = {
     excludeLabel: "شركات تريد تجاهلها",
     commaHint: "افصل بينها بفواصل.",
     alsoLabel: "اقبل أيضًا عناوين وظائف",
-    s3Title: "ملف profile.yml",
+    s3Title: "ملفك profile.yml",
     copy: "نسخ",
     download: "تنزيل",
     copiedMsg: "تم النسخ",
@@ -123,24 +169,50 @@ const I18N = {
     a3Text: "يفتح GitHub ملفًا جديدًا فيه ملفك. اضغط Commit changes.",
     a3Button: "أنشئ profile.yml",
     a4Title: "أضف أسرار Gmail",
-    a4Text: "فعّل التحقق بخطوتين، وأنشئ كلمة مرور تطبيق، ثم أضف سرّين: GMAIL_USER (عنوانك) و GMAIL_APP_PASSWORD (الحروف الستة عشر).",
+    a4Text: "فعّل التحقق بخطوتين، ثم أنشئ كلمة مرور تطبيق. بعدها أضف هذين السرّين إلى مستودعك، واحدًا تلو الآخر.",
     a4TwoStep: "التحقق بخطوتين",
     a4AppPw: "كلمات مرور التطبيقات",
     a4Button: "أضف سرًّا",
     a5Title: "شغّله مرة",
-    a5Text: "في صفحة Actions اضغط Run workflow. يصل أول بريد بعد دقائق، ثم كل ثلاث ساعات وحده.",
+    a5Text: "في صفحة Actions اضغط Run workflow. يصل أول بريد بعد دقائق، وبعدها يتابع وحده كل يوم.",
     a5Button: "افتح Actions",
     footWarn: "للاستخدام الشخصي فقط. يقرأ jobsieve بحث الوظائف العام في LinkedIn دون حساب، وهذا لا تسمح به اتفاقية مستخدم LinkedIn. تشغّله على مسؤوليتك.",
     footLicense: "مجاني ومفتوح المصدر بترخيص MIT.",
     footReadme: "اقرأ الشرح",
+    previewNote: "الخطوة 3 تضع هذا الملف في مستودعك بدلًا منك. التنزيل يحفظ نسخة عندك.",
+    needs: "تحتاج حسابًا مجانيًا على GitHub وعنوان Gmail. تصلك الرسائل على عنوان Gmail هذا.",
+    linksWait: "تعمل الأزرار التالية بعد كتابة اسم مستودعك بالأعلى.",
+    linksWaitStack: "اختر مجال عملك في الخطوة 2 أولًا.",
+    secretUser: "عنوان Gmail الخاص بك",
+    secretPw: "كلمة مرور التطبيق ذات الستة عشر حرفًا، دون مسافات",
+    copyName: (name) => `انسخ ${name}`,
+    helpTitle: "لم يصل بريد بعد عشر دقائق؟",
+    help1: "افتح Actions ثم آخر تشغيل. التشغيل الأحمر يذكر الخطوة التي فشلت.",
+    help2: "انظر في الرسائل غير المرغوب فيها (Spam)، وعلّم أول رسالة بأنها ليست كذلك.",
+    help3: "غيّرت كلمة مرور Google؟ هذا يلغي كل كلمات مرور التطبيقات. أنشئ واحدة جديدة وضعها في سر GMAIL_APP_PASSWORD من جديد.",
+    startOver: "ابدأ من جديد",
+    noStackSkills: "اختر مجال عملك بالأعلى فتظهر مهاراته هنا.",
+    detectedHint: "النقطة تعني أن المهارة موجودة في سيرتك.",
+    relocNone: "اختر بلدًا واحدًا على الأقل، أو اختر لا.",
+    gulfGroup: "الخليج",
+    menaGroup: "الشرق الأوسط وشمال أفريقيا",
+    otherGroup: "بقية العالم",
+    allGulf: "كل دول الخليج",
+    dropMainTouch: "اختر سيرتك الذاتية (PDF)",
+    cvRead: (name) => `قُرئ الملف \u2066${name}\u2069.`,
+    chooseAnother: "اختر ملفًا آخر",
+    phaseManual: "الخطوة 2 بالأسفل.",
+    phaseCv: "اختر سيرتك الذاتية بالأسفل.",
+    copyFailed: "تعذّر النسخ. النص محدد: اضغط Ctrl+C.",
+    foundMore: (n) => ` و${n} غيرها`,
     levels: { junior: "مبتدئ", mid: "متوسط", senior: "خبير" },
     langs: { en: "English", ar: "العربية" },
-    yearsHint: (n) => `تُستبعد الوظائف التي تطلب أكثر من ${n} ${n === 1 ? "سنة" : n === 2 ? "سنتين" : "سنوات"}.`,
+    yearsHint: (n) => `تُستبعد الوظائف التي تطلب أكثر من ${arYears(n)}.`,
     remoteHint: (c) => `تصلك فقط إذا قال الإعلان إنها متاحة لمن يعيش في ${c}.`,
     repoError: "اكتبه بالشكل owner/name، مثل sara-dev/jobsieve.",
     reading: "جارٍ قراءة سيرتك…",
-    foundStack: (s, skills) => `سيرتك تخص ${s}${skills ? `، مع ${skills}` : ""}.`,
-    foundYears: (n) => `تذكر حوالي ${n} ${n === 1 ? "سنة" : n === 2 ? "سنتين" : "سنوات"} خبرة، فضُبط المستوى على ذلك.`,
+    foundStack: (s, skills) => `سيرتك تخص \u2068${s}\u2069${skills ? `، مع \u2066${skills}\u2069` : ""}.`,
+    foundYears: (n, quote) => `فيها “\u2066${quote}\u2069”، فضُبط المستوى على ذلك.`,
     foundHome: (c) => `تذكر ${c}، فاختيرت مكانًا لإقامتك.`,
     foundCheck: "راجع الاختيارات بالأسفل؛ يمكنك تغيير أي منها.",
     foundNothing: "لم نجد في السيرة تقنية أو دورًا من القائمة. اختر مجالك بالأسفل.",
@@ -148,6 +220,13 @@ const I18N = {
     reasons: { senior: "مستوى أعلى", stack: "تقنية أخرى", remote: "غير متاحة لك", nationals: "للمواطنين فقط", role: "دور آخر" },
   },
 };
+
+// Arabic counts: سنة واحدة، سنتين، 3 سنوات ... 10 سنوات، 11 سنة.
+function arYears(n) {
+  if (n === 1) return "سنة واحدة";
+  if (n === 2) return "سنتين";
+  return n >= 3 && n <= 10 ? `${n} سنوات` : `${n} سنة`;
+}
 
 // The hero: listings that fall onto the sieve. Titles stay in English, as on the boards.
 const SLIPS = [
@@ -162,9 +241,14 @@ const SLIPS = [
 
 const state = {
   ui: "en",
-  stack: "dotnet",
+  start: null, // "cv" or "manual": the rest of the setup shows once one is chosen
+  relocateOn: false,
+  cvRead: false, // a CV has been read (or failed to read) at least once
+  formShown: false, // once shown, the form stays: switching paths must not hide work
+  stack: null, // nothing is picked for you
   level: "junior",
   years: 3,
+  yearsTouched: false, // until the stepper is used, the level suggests the years
   home: "EG",
   relocate: new Set(),
   remote: true,
@@ -178,6 +262,10 @@ const state = {
   found: null, // what the CV reading found, kept so it can be shown again in the other language
   detected: { skills: new Set() },
 };
+
+const SUGGESTED_YEARS = { junior: 3, mid: 6, senior: 15 };
+const GULF = "gulf";
+const STORE = "jobsieve-setup";
 
 let catalog = { stacks: {}, countries: {} };
 const $ = (id) => document.getElementById(id);
@@ -214,6 +302,45 @@ function templateRepo() {
   return "kandeel11/jobsieve";
 }
 
+// ------------------------------------------------------------------ saving
+// The setup sends you to GitHub and Google several times; a phone may drop this tab meanwhile.
+
+const SAVED = ["start", "relocateOn", "cvRead", "formShown", "stack", "level", "years", "yearsTouched", "home",
+  "remote", "emailLang", "daily", "extraTerms", "exclude", "repo", "found"];
+const SAVED_SETS = ["relocate", "skills", "also"];
+
+function save() {
+  const data = Object.fromEntries(SAVED.map((k) => [k, state[k]]));
+  for (const k of SAVED_SETS) data[k] = [...state[k]];
+  data.detected = [...state.detected.skills];
+  try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (_) { /* private mode */ }
+}
+
+function restore() {
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (_) { /* ignore */ }
+  if (!data) return;
+  for (const k of SAVED) if (k in data) state[k] = data[k];
+  for (const k of SAVED_SETS) if (Array.isArray(data[k])) state[k] = new Set(data[k]);
+  if (Array.isArray(data.detected)) state.detected.skills = new Set(data.detected);
+  if (state.stack && !catalog.stacks[state.stack]) state.stack = null;
+  if (!catalog.countries[state.home]) state.home = "EG";
+  if (state.found?.kind === "reading") state.found = null;
+  const radio = document.querySelector(`input[name="start"][value="${state.start}"]`);
+  if (radio) radio.checked = true;
+  $("years").value = state.years;
+  for (const [id, key, prop] of [["remote", "remote", "checked"], ["daily", "daily", "checked"],
+    ["extraTerms", "extraTerms", "value"], ["excludeCompanies", "exclude", "value"], ["repo", "repo", "value"]]) {
+    $(id)[prop] = state[key];
+  }
+}
+
+function startOver() {
+  try { localStorage.removeItem(STORE); } catch (_) { /* private mode */ }
+  window.location.hash = "#setup";
+  window.location.reload();
+}
+
 // ------------------------------------------------------------------ form
 
 function radioGroup(container, name, options, current, onChange, className) {
@@ -234,7 +361,11 @@ function radioGroup(container, name, options, current, onChange, className) {
 }
 
 function chipGroup(container, options, selected, onToggle, detected = new Set()) {
-  container.replaceChildren(...options.map(([value, label]) => {
+  container.replaceChildren(...chipElements(options, selected, onToggle, detected));
+}
+
+function chipElements(options, selected, onToggle, detected = new Set()) {
+  return options.map(([value, label]) => {
     const wrap = document.createElement("label");
     wrap.className = "chip" + (detected.has(value) ? " detected" : "");
     const input = document.createElement("input");
@@ -245,6 +376,51 @@ function chipGroup(container, options, selected, onToggle, detected = new Set())
     span.textContent = label;
     wrap.append(input, span);
     return wrap;
+  });
+}
+
+function stackLabel(stack) {
+  return state.ui === "ar" && stack.label_ar ? stack.label_ar : stack.label;
+}
+
+// Countries you would move to, the Gulf first: it is where most people here look.
+function renderRelocation(codes) {
+  const others = codes.filter((c) => c !== state.home);
+  const inRegion = (c, r) => catalog.countries[c].regions.includes(r);
+  const groups = [
+    ["gulfGroup", others.filter((c) => inRegion(c, GULF))],
+    ["menaGroup", others.filter((c) => !inRegion(c, GULF) && inRegion(c, "mena"))],
+    ["otherGroup", others.filter((c) => !inRegion(c, "mena"))],
+  ].filter(([, list]) => list.length);
+  const box = $("relocChips");
+  box.replaceChildren(...groups.map(([key, list]) => {
+    const group = document.createElement("div");
+    group.className = "chip-set";
+    group.setAttribute("role", "group");
+    const head = document.createElement("p");
+    head.className = "chip-set-title";
+    head.id = `reloc-${key}`;
+    head.textContent = t(key);
+    group.setAttribute("aria-labelledby", head.id);
+    const chips = document.createElement("div");
+    chips.className = "chips";
+    chips.append(...chipElements(list.map((c) => [c, countryName(c)]), state.relocate,
+      (v, on) => toggleIn(state.relocate, v, on)));
+    if (key === "gulfGroup" && list.length > 1) {
+      const all = document.createElement("button");
+      all.type = "button";
+      all.className = "chip-all";
+      all.textContent = t("allGulf");
+      all.addEventListener("click", () => {
+        const every = list.every((c) => state.relocate.has(c));
+        list.forEach((c) => (every ? state.relocate.delete(c) : state.relocate.add(c)));
+        renderForm();
+        update();
+      });
+      chips.append(all);
+    }
+    group.append(head, chips);
+    return group;
   }));
 }
 
@@ -264,29 +440,45 @@ function renderForm() {
   };
   // One radio name across both groups, so the browser keeps a single choice.
   for (const [id, isRole] of [["stackTiles", false], ["roleTiles", true]]) {
-    radioGroup($(id), "stack", stacks.filter(([, s]) => s.isRole === isRole).map(([k, s]) => [k, s.label]),
+    radioGroup($(id), "stack", stacks.filter(([, s]) => s.isRole === isRole).map(([k, s]) => [k, stackLabel(s)]),
       state.stack, pick, "tile");
   }
 
-  radioGroup($("levelSeg"), "level", Object.entries(t("levels")), state.level, (v) => { state.level = v; update(); });
+  radioGroup($("levelSeg"), "level", Object.entries(t("levels")), state.level, (v) => {
+    state.level = v;
+    if (!state.yearsTouched) state.years = SUGGESTED_YEARS[v];
+    update();
+  });
   radioGroup($("emailLangSeg"), "emailLang", Object.entries(t("langs")), emailLang(), (v) => { state.emailLang = v; update(); });
 
-  const codes = Object.keys(catalog.countries).sort((a, b) => countryName(a).localeCompare(countryName(b), state.ui));
+  // Flags are left out: Windows shows them as two letters.
+  const codes = Object.keys(catalog.countries);
+  const sorted = [...codes].sort((a, b) => countryName(a).localeCompare(countryName(b), state.ui));
   const home = $("home");
-  home.replaceChildren(...codes.map((code) => {
+  home.replaceChildren(...sorted.map((code) => {
     const opt = document.createElement("option");
     opt.value = code;
-    opt.textContent = `${catalog.countries[code].flag} ${countryName(code)}`;
+    opt.textContent = countryName(code);
     opt.selected = code === state.home;
     return opt;
   }));
 
-  chipGroup($("relocChips"), codes.filter((c) => c !== state.home).map((c) => [c, `${catalog.countries[c].flag} ${countryName(c)}`]),
-    state.relocate, (v, on) => toggleIn(state.relocate, v, on));
-  chipGroup($("skillChips"), skillNames(state.stack).map((s) => [s, s]), state.skills,
-    (v, on) => toggleIn(state.skills, v, on), state.detected.skills);
-  chipGroup($("alsoChips"), stacks.filter(([k]) => k !== state.stack).map(([k, s]) => [k, s.label]), state.also,
+  radioGroup($("relocSeg"), "relocateOn", Object.entries(t("yesNo")), state.relocateOn ? "yes" : "no",
+    (v) => { state.relocateOn = v === "yes"; update(); });
+  renderRelocation(codes);
+  const skills = skillNames(state.stack);
+  if (skills.length) {
+    chipGroup($("skillChips"), skills.map((s) => [s, s]), state.skills,
+      (v, on) => toggleIn(state.skills, v, on), state.detected.skills);
+  } else {
+    $("skillChips").replaceChildren(Object.assign(document.createElement("p"), { className: "empty", textContent: t("noStackSkills") }));
+  }
+  $("detectedHint").hidden = !skills.some((s) => state.detected.skills.has(s));
+  $("detectedHint").textContent = t("detectedHint");
+  chipGroup($("alsoChips"), stacks.filter(([k]) => k !== state.stack).map(([k, s]) => [k, stackLabel(s)]), state.also,
     (v, on) => toggleIn(state.also, v, on));
+  // An example drawn from the chosen stack, not always .NET's.
+  $("extraTerms").placeholder = skills.length >= 2 ? `${skills.slice(-2).join(", ")}…` : "";
 }
 
 function skillNames(stackKey) {
@@ -307,13 +499,14 @@ function profileYaml() {
   const list = (items) => `[${items.map((s) => JSON.stringify(s)).join(", ")}]`;
   const codes = (items) => `[${items.join(", ")}]`;
   const order = Object.keys(catalog.countries);
-  const relocate = [...state.relocate].filter((c) => c !== state.home).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const relocate = [...(state.relocateOn ? state.relocate : [])].filter((c) => c !== state.home).sort((a, b) => order.indexOf(a) - order.indexOf(b));
   const skills = skillNames(state.stack).filter((s) => state.skills.has(s));
   const lines = [
     "# jobsieve profile, made with the setup page.",
     "# Every field is explained in profile.example.yml.",
     "",
-    `${catalog.stacks[state.stack]?.isRole ? "role" : "stack"}: ${state.stack}`,
+    state.stack ? `${catalog.stacks[state.stack].isRole ? "role" : "stack"}: ${state.stack}`
+      : "stack:  # pick what you do in step 2",
     `level: ${state.level}`,
     `max_years_experience: ${state.years}`,
     `home_country: ${state.home}`,
@@ -356,8 +549,14 @@ function updateLinks(yaml) {
 
   const repo = parseRepo(state.repo);
   const error = $("repoError");
-  error.hidden = !state.repo.trim() || Boolean(repo);
+  // Only once the name could be complete: not on the first letter.
+  const showError = Boolean(state.repo.trim()) && !repo && (state.repo.includes("/") || state.repoBlurred);
+  error.hidden = !showError;
   error.textContent = t("repoError");
+  $("repo").setAttribute("aria-invalid", showError ? "true" : "false");
+  const wait = $("linksWait");
+  wait.hidden = Boolean(repo && state.stack);
+  wait.textContent = repo ? t("linksWaitStack") : t("linksWait");
   const targets = {
     newFileLink: `https://github.com/${repo}/new/main?filename=profile.yml&value=${encodeURIComponent(yaml)}`,
     secretsLink: `https://github.com/${repo}/settings/secrets/actions/new`,
@@ -365,21 +564,54 @@ function updateLinks(yaml) {
   };
   for (const [id, href] of Object.entries(targets)) {
     const link = $(id);
-    if (repo) {
+    // Off links stay in the tab order, with the reason read out (aria-describedby="linksWait").
+    if (repo && (id !== "newFileLink" || state.stack)) {
       link.href = href;
       link.removeAttribute("aria-disabled");
-      link.removeAttribute("tabindex");
     } else {
       link.href = "#";
       link.setAttribute("aria-disabled", "true");
-      link.setAttribute("tabindex", "-1");
     }
   }
 }
 
 // ------------------------------------------------------------------ everything that follows a change
 
+// The form, the preview and the repository step wait until a way in is chosen; with a CV,
+// until it has been read.
+function formReady() {
+  return state.formShown || state.start === "manual" || (state.start === "cv" && state.cvRead);
+}
+
+function updatePhase() {
+  const ready = formReady();
+  if (ready) state.formShown = true;
+  $("cvPanel").hidden = state.start !== "cv";
+  $("startOver").hidden = !state.start;
+  for (const id of ["stepForm", "stepPreview", "stepRepo"]) $(id).hidden = !ready;
+  $("setup").classList.toggle("choosing", !ready);
+  $("relocMore").hidden = !state.relocateOn;
+  const noneYet = state.relocateOn && ![...state.relocate].some((c) => c !== state.home);
+  $("relocNone").hidden = !noneYet;
+  $("relocNone").textContent = t("relocNone");
+
+  // "from your CV" next to what the CV set, while it still holds the CV's value.
+  const f = state.start === "cv" && state.found?.kind === "ok" ? state.found : null;
+  const shown = {
+    stack: Boolean(f?.stack) && state.stack === f.stack,
+    level: f?.years != null && state.years === f.suggestedYears,
+    skills: Boolean(f?.skills?.length) && state.stack === f.stack,
+    home: Boolean(f?.home) && state.home === f.home,
+  };
+  document.querySelectorAll("[data-from]").forEach((el) => {
+    el.hidden = !shown[el.dataset.from];
+    el.textContent = t("fromCv");
+  });
+}
+
 function update() {
+  updatePhase();
+  save();
   $("years").value = state.years;
   $("yearsHint").textContent = t("yearsHint")(state.years);
   $("remoteHint").textContent = t("remoteHint")(countryName(state.home));
@@ -396,11 +628,14 @@ function applyLanguage() {
     const value = t(el.dataset.i18n);
     if (typeof value === "string") el.textContent = value;
   });
+  document.querySelectorAll("[data-i18n-label]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nLabel)));
+  document.querySelectorAll("[data-copy]").forEach((el) => el.setAttribute("aria-label", t("copyName")(el.dataset.copy)));
   const toggle = $("langToggle");
   toggle.textContent = ar ? "English" : "العربية";
   toggle.lang = ar ? "en" : "ar";
   renderForm();
   renderFound();
+  renderDrop();
   renderSlipsFinal();
   update();
 }
@@ -419,10 +654,15 @@ async function pdfText(file) {
   return pages.join("\n");
 }
 
-function hasWord(text, word) {
-  if (!/^[\x00-\x7f]+$/.test(word)) return text.includes(word);
+function wordIndex(text, word) {
+  if (!/^[\x00-\x7f]+$/.test(word)) return text.indexOf(word);
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?:^|[^a-z0-9])${escaped}(?![a-z0-9])`).test(text);
+  const match = new RegExp(`(?:^|[^a-z0-9])${escaped}(?![a-z0-9])`).exec(text);
+  return match ? match.index : -1;
+}
+
+function hasWord(text, word) {
+  return wordIndex(text, word) >= 0;
 }
 
 function detect(raw) {
@@ -438,24 +678,33 @@ function detect(raw) {
   if (result.stack) {
     result.skills = catalog.stacks[result.stack].skills.filter(([, p]) => regex(p)?.test(text)).map(([name]) => name);
   }
-  const years = [];
+  // Years: the first "N years of (some) experience", as a CV's summary comes first. Taking the
+  // largest number anywhere made a fresh graduate senior ("10 years of experience records").
   const patterns = [
-    /(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b[^.\n]{0,30}?experience/g,
-    /experience[^.\n]{0,30}?(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b/g,
+    /(\d{1,2})\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:[a-z.#+/-]+\s+){0,3}?experience(?!\s+(?:records?|data|management))/,
+    /experience\s*(?:of|:)\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b/,
   ];
-  for (const pattern of patterns) {
-    for (const match of text.matchAll(pattern)) {
-      const n = Number(match[1]);
-      if (n <= 30) years.push(n);
+  const hits = patterns.map((p) => p.exec(text)).filter(Boolean).sort((a, b) => a.index - b.index);
+  if (hits.length && Number(hits[0][1]) <= 30) {
+    result.years = Number(hits[0][1]);
+    result.yearsQuote = raw.slice(hits[0].index, hits[0].index + hits[0][0].length).replace(/\s+/g, " ").trim();
+  }
+  // Home: the first country in the contact lines at the top; clients and employers abroad come
+  // later in a CV. With none there, the country named most often.
+  const terms = (country) => country.terms.filter((term) => term.length > 3);
+  const head = text.slice(0, 300);
+  let home = null;
+  for (const [code, country] of Object.entries(catalog.countries)) {
+    const at = Math.min(...terms(country).map((term) => wordIndex(head, term)).filter((i) => i >= 0));
+    if (Number.isFinite(at) && (!home || at < home.at)) home = { code, at };
+  }
+  if (!home) {
+    for (const [code, country] of Object.entries(catalog.countries)) {
+      const n = terms(country).filter((term) => hasWord(text, term)).length;
+      if (n && (!home || n > home.n)) home = { code, n };
     }
   }
-  if (years.length) result.years = Math.max(...years);
-  let homeBest = null;
-  for (const [code, country] of Object.entries(catalog.countries)) {
-    const hits = country.terms.filter((term) => term.length > 3 && hasWord(text, term)).length;
-    if (hits && (!homeBest || hits > homeBest.hits)) homeBest = { code, hits };
-  }
-  result.home = homeBest?.code || null;
+  result.home = home?.code || null;
   return result;
 }
 
@@ -469,6 +718,8 @@ function applyDetection(found) {
   if (found.years !== null) {
     state.level = found.years < 2 ? "junior" : found.years < 5 ? "mid" : "senior";
     state.years = Math.min(30, Math.max(2, found.years + 2));
+    state.yearsTouched = false;
+    found.suggestedYears = state.years;
   }
   if (found.home) {
     state.home = found.home;
@@ -481,12 +732,14 @@ function renderFound() {
   const f = state.found;
   if (!f) { box.hidden = true; return; }
   box.hidden = false;
-  box.classList.toggle("error", f.kind !== "ok");
+  box.classList.toggle("error", f.kind === "failed" || (f.kind === "ok" && !f.stack));
+  box.classList.toggle("reading", f.kind === "reading");
   if (f.kind === "reading") { box.replaceChildren(para(t("reading"))); return; }
   if (f.kind === "failed") { box.replaceChildren(para(t("readFailed"))); return; }
   if (!f.stack) { box.replaceChildren(para(t("foundNothing"))); return; }
-  const lines = [t("foundStack")(catalog.stacks[f.stack].label, f.skills.slice(0, 4).join(", "))];
-  if (f.years !== null) lines.push(t("foundYears")(f.years));
+  const more = f.skills.length > 4 ? t("foundMore")(f.skills.length - 4) : "";
+  const lines = [t("foundStack")(stackLabel(catalog.stacks[f.stack]), f.skills.slice(0, 4).join(", ") + more)];
+  if (f.years !== null) lines.push(t("foundYears")(f.years, f.yearsQuote || ""));
   if (f.home) lines.push(t("foundHome")(countryName(f.home)));
   lines.push(t("foundCheck"));
   box.replaceChildren(...lines.map(para));
@@ -498,22 +751,33 @@ function para(text) {
   return p;
 }
 
+function renderDrop() {
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  const name = state.found?.fileName;
+  const done = state.cvRead && name;
+  $("drop").classList.toggle("done", Boolean(done));
+  $("dropMain").textContent = done ? t("cvRead")(name) : t(touch ? "dropMainTouch" : "dropMain");
+  $("dropNote").textContent = done ? t("chooseAnother") : t("dropNote");
+}
+
 async function readCv(file) {
   if (!file) return;
-  state.found = { kind: "reading" };
+  state.found = { kind: "reading", fileName: file.name };
   renderFound();
   try {
     const text = await pdfText(file);
     if (text.replace(/\s/g, "").length < 40) throw new Error("no text");
     const found = detect(text);
-    state.found = { kind: "ok", ...found };
     applyDetection(found);
+    state.found = { kind: "ok", fileName: file.name, ...found };
   } catch (err) {
     console.warn("CV not read:", err);
-    state.found = { kind: "failed" };
+    state.found = { kind: "failed", fileName: file.name };
   }
+  state.cvRead = true;
   renderForm();
   renderFound();
+  renderDrop();
   update();
 }
 
@@ -608,10 +872,11 @@ function bindInputs() {
   });
   $("years").addEventListener("input", (e) => {
     const n = Number.parseInt(e.target.value, 10);
-    if (!Number.isNaN(n)) { state.years = Math.min(30, Math.max(0, n)); update(); }
+    if (!Number.isNaN(n)) { state.years = Math.min(30, Math.max(0, n)); state.yearsTouched = true; update(); }
   });
   document.querySelectorAll(".stepper button").forEach((b) => b.addEventListener("click", () => {
     state.years = Math.min(30, Math.max(0, state.years + Number(b.dataset.step)));
+    state.yearsTouched = true;
     update();
   }));
   $("remote").addEventListener("change", (e) => { state.remote = e.target.checked; update(); });
@@ -619,8 +884,32 @@ function bindInputs() {
   $("extraTerms").addEventListener("input", (e) => { state.extraTerms = e.target.value; update(); });
   $("excludeCompanies").addEventListener("input", (e) => { state.exclude = e.target.value; update(); });
   $("repo").addEventListener("input", (e) => { state.repo = e.target.value; update(); });
+  $("repo").addEventListener("blur", () => { state.repoBlurred = true; update(); });
+  document.querySelectorAll(".needs-repo").forEach((link) => link.addEventListener("click", (e) => {
+    if (link.getAttribute("aria-disabled") === "true") e.preventDefault();
+  }));
+  document.querySelectorAll("[data-copy]").forEach((button) => button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy);
+      button.classList.add("done");
+      setTimeout(() => button.classList.remove("done"), 1500);
+    } catch (_) { /* the name is plain text and can be selected */ }
+  }));
+  $("startOver").addEventListener("click", startOver);
 
-  $("cvFile").addEventListener("change", (e) => readCv(e.target.files[0]));
+  document.querySelectorAll('input[name="start"]').forEach((radio) => radio.addEventListener("change", () => {
+    state.start = radio.value;
+    // The email language is fixed when the setup starts, so turning the page to the other
+    // language later does not change it behind your back.
+    if (!state.emailLang) state.emailLang = state.ui;
+    $("phaseStatus").textContent = radio.value === "cv" ? t("phaseCv") : t("phaseManual");
+    renderForm();
+    update();
+  }));
+  $("cvFile").addEventListener("change", (e) => {
+    readCv(e.target.files[0]);
+    e.target.value = ""; // so choosing the same file again reads it again
+  });
   const drop = $("drop");
   ["dragenter", "dragover"].forEach((type) => drop.addEventListener(type, (e) => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((type) => drop.addEventListener(type, () => drop.classList.remove("over")));
@@ -637,7 +926,13 @@ function bindInputs() {
       await navigator.clipboard.writeText(profileYaml());
       $("copied").textContent = t("copiedMsg");
       setTimeout(() => { $("copied").textContent = ""; }, 2000);
-    } catch (_) { /* clipboard blocked: the text can still be selected by hand */ }
+    } catch (_) {
+      const range = document.createRange();
+      range.selectNodeContents($("yaml"));
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      $("copied").textContent = t("copyFailed");
+    }
   });
   $("downloadBtn").addEventListener("click", () => {
     const url = URL.createObjectURL(new Blob([profileYaml()], { type: "text/yaml" }));
@@ -658,6 +953,7 @@ async function start() {
   for (const role of Object.values(roles)) role.isRole = true;
   for (const stack of Object.values(stacks)) stack.isRole = false;
   catalog = { stacks: { ...stacks, ...roles }, countries };
+  restore();
   bindInputs();
   applyLanguage();
   runSieve();
@@ -665,8 +961,7 @@ async function start() {
 
 start().catch((err) => {
   console.error(err);
-  const box = $("found");
-  box.hidden = false;
-  box.classList.add("error");
-  box.textContent = "The catalog could not be loaded. Reload the page.";
+  // Shown in both languages: the language strings may not have been applied yet.
+  $("loadError").hidden = false;
+  document.querySelectorAll('input[name="start"]').forEach((radio) => { radio.disabled = true; });
 });

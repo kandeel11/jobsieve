@@ -1,7 +1,7 @@
 # jobsieve
 
-**Your own job alert, running free on GitHub Actions.** Every three hours jobsieve reads a
-dozen job boards, throws away what does not fit you (wrong stack or role, too senior, too many
+**Your own job alert, running free on GitHub Actions.** Every day jobsieve reads a dozen
+job boards, throws away what does not fit you (wrong stack or role, too senior, too many
 years asked, a remote job that is not open to your country, nationals only...) and emails
 you the rest, scored and grouped.
 
@@ -54,7 +54,7 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
 
 4. **Start it.** Open the **Actions** tab, enable workflows if GitHub asks, pick
    **jobsieve → Run workflow**. The first email arrives a few minutes later. After that it
-   runs by itself every three hours.
+   checks by itself every day.
 
 If you change your Google password, Google revokes every App Password: create a new one
 and update `GMAIL_APP_PASSWORD`.

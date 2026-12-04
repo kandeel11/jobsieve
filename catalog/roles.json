@@ -1,6 +1,7 @@
 {
   "project_manager": {
     "label": "Project Manager",
+    "label_ar": "مدير مشاريع",
     "families": {
       "project_manager": "\\b(?:it |technical |software |digital )?project manag(?:er|ement)\\b",
       "delivery_manager": "\\bdelivery manager\\b",
@@ -45,6 +46,7 @@
   },
   "product_manager": {
     "label": "Product Manager",
+    "label_ar": "مدير منتج",
     "families": {
       "product_manager": "\\b(?:technical |digital )?product manag(?:er|ement)\\b",
       "product_owner": "\\bproduct owner\\b",
@@ -88,6 +90,7 @@
   },
   "qa": {
     "label": "QA / Testing",
+    "label_ar": "اختبار البرمجيات (QA)",
     "families": {
       "qa": "\\bqa\\b|\\bquality assurance\\b|\\bquality engineer\\b",
       "tester": "\\b(?:software |manual |automation )?testers?\\b",
@@ -133,6 +136,7 @@
   },
   "devops": {
     "label": "DevOps",
+    "label_ar": "DevOps",
     "families": {
       "devops": "\\bdevops\\b|\\bdevsecops\\b",
       "sre": "\\bsre\\b|\\bsite reliability\\b",
@@ -168,6 +172,7 @@
   },
   "data_analyst": {
     "label": "Data Analyst",
+    "label_ar": "محلل بيانات",
     "families": {
       "data_analyst": "\\bdata analy(?:st|tics)\\b",
       "bi": "\\b(?:bi|business intelligence|power bi|tableau) (?:analyst|developer|specialist|engineer)\\b",
@@ -201,6 +206,7 @@
   },
   "business_analyst": {
     "label": "Business Analyst",
+    "label_ar": "محلل أعمال",
     "families": {
       "business_analyst": "\\bbusiness (?:systems )?analyst\\b",
       "systems_analyst": "\\bsystems? analyst\\b",
@@ -237,6 +243,7 @@
   },
   "designer": {
     "label": "UI/UX Designer",
+    "label_ar": "مصمم UI/UX",
     "families": {
       "ui_ux": "\\bui ?(?:/|and|&) ?ux\\b|\\bux ?(?:/|and|&) ?ui\\b",
       "ux": "\\bux (?:designer|researcher|writer)\\b|\\buser experience\\b",
