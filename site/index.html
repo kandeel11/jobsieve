@@ -68,8 +68,11 @@
           <h3 id="s2"><span class="step-no">2</span><span data-i18n="s2Title">Check your choices</span></h3>
 
           <fieldset class="field">
-            <legend data-i18n="stackLabel">Your stack</legend>
-            <div class="tiles" id="stackTiles"></div>
+            <legend data-i18n="stackLabel">What you do</legend>
+            <p class="tile-group" id="devGroup" data-i18n="devGroup">Developer, by stack</p>
+            <div class="tiles" id="stackTiles" aria-labelledby="devGroup"></div>
+            <p class="tile-group" id="roleGroup" data-i18n="roleGroup">Other tech roles</p>
+            <div class="tiles" id="roleTiles" aria-labelledby="roleGroup"></div>
           </fieldset>
 
           <div class="field-row">

@@ -9,7 +9,7 @@ const I18N = {
     skip: "Skip to the setup",
     source: "Source on GitHub",
     heroTitle: "Only the jobs that fit you get through.",
-    heroLede: "jobsieve reads a dozen job boards every three hours and emails you the few that match your stack, your level and the places you can work from. It runs free in your own GitHub repository.",
+    heroLede: "jobsieve reads a dozen job boards every three hours and emails you the few that match your stack or role, your level and the places you can work from. It runs free in your own GitHub repository.",
     heroCta: "Make my profile",
     inbox: "Your email",
     sieveCaption: "Seven job listings fall onto a sieve. Five are caught with the reason: too senior, another stack, not open to your country, nationals only, another role. Two fall through into your email.",
@@ -19,7 +19,9 @@ const I18N = {
     dropMain: "Choose your CV (PDF) or drop it here",
     dropNote: "It is read inside this page. Nothing is uploaded.",
     s2Title: "Check your choices",
-    stackLabel: "Your stack",
+    stackLabel: "What you do",
+    devGroup: "Developer, by stack",
+    roleGroup: "Other tech roles",
     levelLabel: "Your level",
     yearsLabel: "Most years a job may ask for",
     homeLabel: "Where you live",
@@ -70,7 +72,7 @@ const I18N = {
     foundYears: (n) => `It mentions about ${n} ${n === 1 ? "year" : "years"} of experience, so the level is set to match.`,
     foundHome: (c) => `It names ${c}, so that is set as where you live.`,
     foundCheck: "Check the choices below; you can change any of them.",
-    foundNothing: "No stack from the list was found in this CV. Pick yours below.",
+    foundNothing: "No stack or role from the list was found in this CV. Pick yours below.",
     readFailed: "This file could not be read as a PDF with text. Pick your choices below instead.",
     reasons: { senior: "too senior", stack: "another stack", remote: "not open to you", nationals: "nationals only", role: "another role" },
   },
@@ -78,7 +80,7 @@ const I18N = {
     skip: "انتقل إلى الإعداد",
     source: "الكود على GitHub",
     heroTitle: "لا يصلك إلا ما يناسبك من وظائف.",
-    heroLede: "يقرأ jobsieve أكثر من عشرة مواقع وظائف كل ثلاث ساعات، ويرسل لك بالبريد القليل الذي يناسب تقنيتك ومستواك والأماكن التي يمكنك العمل منها. ويعمل مجانًا في مستودع GitHub خاص بك.",
+    heroLede: "يقرأ jobsieve أكثر من عشرة مواقع وظائف كل ثلاث ساعات، ويرسل لك بالبريد القليل الذي يناسب تقنيتك أو دورك ومستواك والأماكن التي يمكنك العمل منها. ويعمل مجانًا في مستودع GitHub خاص بك.",
     heroCta: "أنشئ ملفي",
     inbox: "بريدك",
     sieveCaption: "سبعة إعلانات وظائف تسقط على منخل. يُمسك خمسة منها مع السبب: مستوى أعلى، تقنية أخرى، غير متاحة من بلدك، للمواطنين فقط، دور آخر. ويعبر اثنان إلى بريدك.",
@@ -88,7 +90,9 @@ const I18N = {
     dropMain: "اختر سيرتك الذاتية (PDF) أو أفلتها هنا",
     dropNote: "تُقرأ داخل هذه الصفحة، ولا يُرفع أي شيء.",
     s2Title: "راجع اختياراتك",
-    stackLabel: "تقنيتك",
+    stackLabel: "مجال عملك",
+    devGroup: "مطوّر، حسب التقنية",
+    roleGroup: "أدوار تقنية أخرى",
     levelLabel: "مستواك",
     yearsLabel: "أقصى عدد سنوات خبرة تقبله",
     homeLabel: "أين تعيش",
@@ -139,7 +143,7 @@ const I18N = {
     foundYears: (n) => `تذكر حوالي ${n} ${n === 1 ? "سنة" : n === 2 ? "سنتين" : "سنوات"} خبرة، فضُبط المستوى على ذلك.`,
     foundHome: (c) => `تذكر ${c}، فاختيرت مكانًا لإقامتك.`,
     foundCheck: "راجع الاختيارات بالأسفل؛ يمكنك تغيير أي منها.",
-    foundNothing: "لم نجد في السيرة تقنية من القائمة. اختر تقنيتك بالأسفل.",
+    foundNothing: "لم نجد في السيرة تقنية أو دورًا من القائمة. اختر مجالك بالأسفل.",
     readFailed: "تعذّرت قراءة هذا الملف كملف PDF فيه نص. اختر اختياراتك بالأسفل.",
     reasons: { senior: "مستوى أعلى", stack: "تقنية أخرى", remote: "غير متاحة لك", nationals: "للمواطنين فقط", role: "دور آخر" },
   },
@@ -251,13 +255,18 @@ function toggleIn(set, value, on) {
 
 function renderForm() {
   const stacks = Object.entries(catalog.stacks);
-  radioGroup($("stackTiles"), "stack", stacks.map(([k, s]) => [k, s.label]), state.stack, (v) => {
+  const pick = (v) => {
     state.stack = v;
     state.skills = new Set([...state.detected.skills].filter((s) => skillNames(v).includes(s)));
     state.also.delete(v);
     renderForm();
     update();
-  }, "tile");
+  };
+  // One radio name across both groups, so the browser keeps a single choice.
+  for (const [id, isRole] of [["stackTiles", false], ["roleTiles", true]]) {
+    radioGroup($(id), "stack", stacks.filter(([, s]) => s.isRole === isRole).map(([k, s]) => [k, s.label]),
+      state.stack, pick, "tile");
+  }
 
   radioGroup($("levelSeg"), "level", Object.entries(t("levels")), state.level, (v) => { state.level = v; update(); });
   radioGroup($("emailLangSeg"), "emailLang", Object.entries(t("langs")), emailLang(), (v) => { state.emailLang = v; update(); });
@@ -304,7 +313,7 @@ function profileYaml() {
     "# jobsieve profile, made with the setup page.",
     "# Every field is explained in profile.example.yml.",
     "",
-    `stack: ${state.stack}`,
+    `${catalog.stacks[state.stack]?.isRole ? "role" : "stack"}: ${state.stack}`,
     `level: ${state.level}`,
     `max_years_experience: ${state.years}`,
     `home_country: ${state.home}`,
@@ -421,7 +430,7 @@ function detect(raw) {
   let best = null;
   for (const [key, stack] of Object.entries(catalog.stacks)) {
     const families = Object.values(stack.families).map(regex).filter((r) => r && r.test(text)).length;
-    const words = stack.title_words.filter((w) => hasWord(text, w)).length;
+    const words = (stack.title_words || []).filter((w) => hasWord(text, w)).length;
     const score = families * 2 + words;
     if (score > 0 && (!best || score > best.score)) best = { key, score };
   }
@@ -644,8 +653,11 @@ async function start() {
   let saved = null;
   try { saved = localStorage.getItem("jobsieve-ui"); } catch (_) { /* private mode */ }
   state.ui = saved || ((navigator.language || "").toLowerCase().startsWith("ar") ? "ar" : "en");
-  const [stacks, countries] = await Promise.all([fetchJson("stacks.json"), fetchJson("countries.json")]);
-  catalog = { stacks, countries };
+  const [stacks, roles, countries] = await Promise.all(
+    [fetchJson("stacks.json"), fetchJson("roles.json"), fetchJson("countries.json")]);
+  for (const role of Object.values(roles)) role.isRole = true;
+  for (const stack of Object.values(stacks)) stack.isRole = false;
+  catalog = { stacks: { ...stacks, ...roles }, countries };
   bindInputs();
   applyLanguage();
   runSieve();
