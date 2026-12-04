@@ -33,3 +33,9 @@ def fixture_json(name: str) -> Any:
 
 def fixture_text(name: str) -> str:
     return (FIXTURES / name).read_text(encoding="utf-8")
+
+
+def make_context(lookback_hours: int = 24 * 365 * 10, **overrides: Any):
+    """A run context for the source parsers. The default look-back keeps every fixture job."""
+    from jobsieve.sources.base import Context, SourceHealth
+    return Context(sieve=make_sieve(**overrides), catalog=CATALOG, health=SourceHealth(), lookback_hours=lookback_hours)
