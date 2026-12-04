@@ -9,6 +9,9 @@
 
 لا خادم، ولا حساب، ولا قاعدة بيانات. كل شيء في مستودع تملكه أنت.
 
+يناسب المطوّرين (حسب التقنية) وباقي الأدوار التقنية: مدير المشروعات، مدير المنتج، QA،
+DevOps، محلل البيانات، محلل الأعمال، ومصمم UI/UX.
+
 [English](README.md)
 
 > [!WARNING]
@@ -58,8 +61,9 @@
 
 ## الملف الشخصي
 
-`profile.yml` هو الملف الوحيد الذي تعدّله. الحقول كلها اختيارية ما عدا `stack` و
-`home_country`. الشرح الكامل لكل حقل في [README.md](README.md#your-profile) وفي
+`profile.yml` هو الملف الوحيد الذي تعدّله. الحقول كلها اختيارية ما عدا `home_country`،
+و`stack` للمطوّر أو `role` لباقي الأدوار (`project_manager`، `product_manager`، `qa`،
+`devops`، `data_analyst`، `business_analyst`، `designer`). الشرح الكامل لكل حقل في [README.md](README.md#your-profile) وفي
 [`profile.example.yml`](profile.example.yml).
 
 ## كيف تُقيَّم الوظيفة
@@ -73,6 +77,11 @@
 3. **المكان:** في بلدك؛ أو في بلد تقبل الانتقال إليه ما لم تكن للمواطنين أو المقيمين
    فقط؛ أو عن بُعد فقط إذا قال الإعلان إنها متاحة من بلدك أو منطقتك أو من أي مكان.
 4. **السنوات:** تُستبعد الوظيفة التي تطلب أكثر من `max_years_experience`.
+
+**الأدوار** تُقيَّم بالعنوان: "Scrum Master" أو "Junior QA Engineer" تمر، أما
+"Construction Project Manager" أو "QC Engineer - Food Production" أو "Product Manager"
+في شركة أدوية فلا. وإذا وُجد الوصف فلا بد أن يتكلم عن عمل تقني (برمجيات، Agile، Jira،
+حالات اختبار...).
 
 ## التشغيل على جهازك
 
