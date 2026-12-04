@@ -1,6 +1,6 @@
 {
   "EG": {
-    "name": "Egypt", "flag": "🇪🇬", "timezone": "Africa/Cairo",
+    "name": "Egypt", "name_ar": "مصر", "flag": "🇪🇬", "timezone": "Africa/Cairo",
     "terms": ["egypt", "cairo", "giza", "alexandria", "mansoura", "tanta", "maadi", "nasr city", "new cairo",
               "heliopolis", "6th of october", "sheikh zayed", "smart village", "new capital",
               "مصر", "القاهرة", "الجيزة", "الإسكندرية", "الاسكندرية", "أكتوبر", "اكتوبر", "المعادي", "مدينة نصر",
@@ -12,7 +12,7 @@
                   "smartrecruiters": ["deliveryhero", "brimore", "flextock", "homzmart"]}
   },
   "SA": {
-    "name": "Saudi Arabia", "flag": "🇸🇦", "timezone": "Asia/Riyadh",
+    "name": "Saudi Arabia", "name_ar": "السعودية", "flag": "🇸🇦", "timezone": "Asia/Riyadh",
     "terms": ["saudi", "saudi arabia", "ksa", "riyadh", "jeddah", "dammam", "khobar", "dhahran", "makkah",
               "mecca", "medina", "al qasim", "السعودية", "الرياض", "جدة", "الدمام"],
     "regions": ["emea", "mena", "middle east", "gcc", "gulf", "europe, middle east and africa"],
@@ -22,7 +22,7 @@
                   "smartrecruiters": ["deliveryhero"]}
   },
   "AE": {
-    "name": "United Arab Emirates", "flag": "🇦🇪", "timezone": "Asia/Dubai",
+    "name": "United Arab Emirates", "name_ar": "الإمارات", "flag": "🇦🇪", "timezone": "Asia/Dubai",
     "terms": ["united arab emirates", "uae", "dubai", "abu dhabi", "sharjah", "ajman", "ras al khaimah",
               "الإمارات", "الامارات", "دبي", "أبوظبي", "ابوظبي", "الشارقة"],
     "regions": ["emea", "mena", "middle east", "gcc", "gulf", "europe, middle east and africa"],
@@ -32,7 +32,7 @@
                   "smartrecruiters": ["deliveryhero"]}
   },
   "QA": {
-    "name": "Qatar", "flag": "🇶🇦", "timezone": "Asia/Qatar",
+    "name": "Qatar", "name_ar": "قطر", "flag": "🇶🇦", "timezone": "Asia/Qatar",
     "terms": ["qatar", "doha", "قطر", "الدوحة"],
     "regions": ["emea", "mena", "middle east", "gcc", "gulf", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -40,7 +40,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": ["deliveryhero"]}
   },
   "KW": {
-    "name": "Kuwait", "flag": "🇰🇼", "timezone": "Asia/Kuwait",
+    "name": "Kuwait", "name_ar": "الكويت", "flag": "🇰🇼", "timezone": "Asia/Kuwait",
     "terms": ["kuwait", "الكويت"],
     "regions": ["emea", "mena", "middle east", "gcc", "gulf", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -48,7 +48,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": ["deliveryhero"]}
   },
   "BH": {
-    "name": "Bahrain", "flag": "🇧🇭", "timezone": "Asia/Bahrain",
+    "name": "Bahrain", "name_ar": "البحرين", "flag": "🇧🇭", "timezone": "Asia/Bahrain",
     "terms": ["bahrain", "manama", "البحرين", "المنامة"],
     "regions": ["emea", "mena", "middle east", "gcc", "gulf", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -56,7 +56,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "OM": {
-    "name": "Oman", "flag": "🇴🇲", "timezone": "Asia/Muscat",
+    "name": "Oman", "name_ar": "عُمان", "flag": "🇴🇲", "timezone": "Asia/Muscat",
     "terms": ["oman", "muscat", "مسقط"],
     "regions": ["emea", "mena", "middle east", "gcc", "gulf", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -64,7 +64,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "JO": {
-    "name": "Jordan", "flag": "🇯🇴", "timezone": "Asia/Amman",
+    "name": "Jordan", "name_ar": "الأردن", "flag": "🇯🇴", "timezone": "Asia/Amman",
     "terms": ["jordan", "amman", "الأردن", "الاردن"],
     "regions": ["emea", "mena", "middle east", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -72,7 +72,7 @@
     "companies": {"greenhouse": ["careem"], "ashby": [], "smartrecruiters": []}
   },
   "LB": {
-    "name": "Lebanon", "flag": "🇱🇧", "timezone": "Asia/Beirut",
+    "name": "Lebanon", "name_ar": "لبنان", "flag": "🇱🇧", "timezone": "Asia/Beirut",
     "terms": ["lebanon", "beirut", "لبنان", "بيروت"],
     "regions": ["emea", "mena", "middle east", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -80,7 +80,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "MA": {
-    "name": "Morocco", "flag": "🇲🇦", "timezone": "Africa/Casablanca",
+    "name": "Morocco", "name_ar": "المغرب", "flag": "🇲🇦", "timezone": "Africa/Casablanca",
     "terms": ["morocco", "casablanca", "rabat", "marrakech", "tangier", "fes", "المغرب", "الدار البيضاء"],
     "regions": ["emea", "mena", "africa", "north africa", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -88,7 +88,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "TN": {
-    "name": "Tunisia", "flag": "🇹🇳", "timezone": "Africa/Tunis",
+    "name": "Tunisia", "name_ar": "تونس", "flag": "🇹🇳", "timezone": "Africa/Tunis",
     "terms": ["tunisia", "tunis", "sfax", "sousse", "تونس"],
     "regions": ["emea", "mena", "africa", "north africa", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -96,7 +96,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "DZ": {
-    "name": "Algeria", "flag": "🇩🇿", "timezone": "Africa/Algiers",
+    "name": "Algeria", "name_ar": "الجزائر", "flag": "🇩🇿", "timezone": "Africa/Algiers",
     "terms": ["algeria", "algiers", "oran", "constantine", "الجزائر"],
     "regions": ["emea", "mena", "africa", "north africa", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -104,7 +104,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "TR": {
-    "name": "Türkiye", "flag": "🇹🇷", "timezone": "Europe/Istanbul",
+    "name": "Türkiye", "name_ar": "تركيا", "flag": "🇹🇷", "timezone": "Europe/Istanbul",
     "terms": ["turkey", "türkiye", "turkiye", "istanbul", "ankara", "izmir"],
     "regions": ["emea", "europe", "middle east", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -112,7 +112,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "NG": {
-    "name": "Nigeria", "flag": "🇳🇬", "timezone": "Africa/Lagos",
+    "name": "Nigeria", "name_ar": "نيجيريا", "flag": "🇳🇬", "timezone": "Africa/Lagos",
     "terms": ["nigeria", "lagos", "abuja", "ibadan"],
     "regions": ["emea", "africa", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -120,7 +120,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "KE": {
-    "name": "Kenya", "flag": "🇰🇪", "timezone": "Africa/Nairobi",
+    "name": "Kenya", "name_ar": "كينيا", "flag": "🇰🇪", "timezone": "Africa/Nairobi",
     "terms": ["kenya", "nairobi", "mombasa"],
     "regions": ["emea", "africa", "east africa", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -128,7 +128,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "ZA": {
-    "name": "South Africa", "flag": "🇿🇦", "timezone": "Africa/Johannesburg",
+    "name": "South Africa", "name_ar": "جنوب أفريقيا", "flag": "🇿🇦", "timezone": "Africa/Johannesburg",
     "terms": ["south africa", "johannesburg", "cape town", "durban", "pretoria"],
     "regions": ["emea", "africa", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
@@ -136,7 +136,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "PK": {
-    "name": "Pakistan", "flag": "🇵🇰", "timezone": "Asia/Karachi",
+    "name": "Pakistan", "name_ar": "باكستان", "flag": "🇵🇰", "timezone": "Asia/Karachi",
     "terms": ["pakistan", "karachi", "lahore", "islamabad", "rawalpindi"],
     "regions": ["apac", "asia", "south asia"],
     "linkedin_remote_region": null,
@@ -144,7 +144,7 @@
     "companies": {"greenhouse": ["careem"], "ashby": [], "smartrecruiters": []}
   },
   "IN": {
-    "name": "India", "flag": "🇮🇳", "timezone": "Asia/Kolkata",
+    "name": "India", "name_ar": "الهند", "flag": "🇮🇳", "timezone": "Asia/Kolkata",
     "terms": ["india", "bengaluru", "bangalore", "hyderabad", "pune", "chennai", "mumbai", "delhi", "noida",
               "gurugram", "gurgaon", "kolkata"],
     "regions": ["apac", "asia", "south asia"],
@@ -153,7 +153,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "GB": {
-    "name": "United Kingdom", "flag": "🇬🇧", "timezone": "Europe/London",
+    "name": "United Kingdom", "name_ar": "المملكة المتحدة", "flag": "🇬🇧", "timezone": "Europe/London",
     "terms": ["united kingdom", "uk", "england", "scotland", "wales", "london", "manchester", "birmingham",
               "edinburgh", "leeds", "bristol", "glasgow"],
     "regions": ["emea", "europe", "europe, middle east and africa"],
@@ -162,7 +162,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "IE": {
-    "name": "Ireland", "flag": "🇮🇪", "timezone": "Europe/Dublin",
+    "name": "Ireland", "name_ar": "أيرلندا", "flag": "🇮🇪", "timezone": "Europe/Dublin",
     "terms": ["ireland", "dublin", "cork", "galway", "limerick"],
     "regions": ["emea", "europe", "eu", "european union", "europe, middle east and africa"],
     "linkedin_remote_region": "European Union",
@@ -170,7 +170,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "DE": {
-    "name": "Germany", "flag": "🇩🇪", "timezone": "Europe/Berlin",
+    "name": "Germany", "name_ar": "ألمانيا", "flag": "🇩🇪", "timezone": "Europe/Berlin",
     "terms": ["germany", "deutschland", "berlin", "munich", "münchen", "hamburg", "frankfurt", "cologne", "köln",
               "stuttgart", "düsseldorf", "dusseldorf", "leipzig"],
     "regions": ["emea", "europe", "eu", "european union", "dach", "europe, middle east and africa"],
@@ -179,7 +179,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "NL": {
-    "name": "Netherlands", "flag": "🇳🇱", "timezone": "Europe/Amsterdam",
+    "name": "Netherlands", "name_ar": "هولندا", "flag": "🇳🇱", "timezone": "Europe/Amsterdam",
     "terms": ["netherlands", "amsterdam", "rotterdam", "utrecht", "eindhoven", "the hague"],
     "regions": ["emea", "europe", "eu", "european union", "benelux", "europe, middle east and africa"],
     "linkedin_remote_region": "European Union",
@@ -187,7 +187,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "PL": {
-    "name": "Poland", "flag": "🇵🇱", "timezone": "Europe/Warsaw",
+    "name": "Poland", "name_ar": "بولندا", "flag": "🇵🇱", "timezone": "Europe/Warsaw",
     "terms": ["poland", "warsaw", "krakow", "kraków", "wroclaw", "wrocław", "gdansk", "gdańsk", "poznan", "poznań", "lodz"],
     "regions": ["emea", "europe", "eu", "european union", "cee", "europe, middle east and africa"],
     "linkedin_remote_region": "European Union",
@@ -195,7 +195,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "ES": {
-    "name": "Spain", "flag": "🇪🇸", "timezone": "Europe/Madrid",
+    "name": "Spain", "name_ar": "إسبانيا", "flag": "🇪🇸", "timezone": "Europe/Madrid",
     "terms": ["spain", "españa", "madrid", "barcelona", "valencia", "seville", "malaga", "málaga"],
     "regions": ["emea", "europe", "eu", "european union", "europe, middle east and africa"],
     "linkedin_remote_region": "European Union",
@@ -203,7 +203,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "PT": {
-    "name": "Portugal", "flag": "🇵🇹", "timezone": "Europe/Lisbon",
+    "name": "Portugal", "name_ar": "البرتغال", "flag": "🇵🇹", "timezone": "Europe/Lisbon",
     "terms": ["portugal", "lisbon", "lisboa", "porto", "braga"],
     "regions": ["emea", "europe", "eu", "european union", "europe, middle east and africa"],
     "linkedin_remote_region": "European Union",
@@ -211,7 +211,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "FR": {
-    "name": "France", "flag": "🇫🇷", "timezone": "Europe/Paris",
+    "name": "France", "name_ar": "فرنسا", "flag": "🇫🇷", "timezone": "Europe/Paris",
     "terms": ["france", "paris", "lyon", "toulouse", "marseille", "nantes", "lille", "bordeaux"],
     "regions": ["emea", "europe", "eu", "european union", "europe, middle east and africa"],
     "linkedin_remote_region": "European Union",
@@ -219,7 +219,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "IT": {
-    "name": "Italy", "flag": "🇮🇹", "timezone": "Europe/Rome",
+    "name": "Italy", "name_ar": "إيطاليا", "flag": "🇮🇹", "timezone": "Europe/Rome",
     "terms": ["italy", "italia", "milan", "milano", "rome", "roma", "turin", "torino", "bologna"],
     "regions": ["emea", "europe", "eu", "european union", "europe, middle east and africa"],
     "linkedin_remote_region": "European Union",
@@ -227,7 +227,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "US": {
-    "name": "United States", "flag": "🇺🇸", "timezone": "America/New_York",
+    "name": "United States", "name_ar": "الولايات المتحدة", "flag": "🇺🇸", "timezone": "America/New_York",
     "terms": ["united states", "usa", "u.s.", "new york", "san francisco", "seattle", "austin", "boston",
               "chicago", "los angeles", "denver", "atlanta", "dallas", "houston", "miami"],
     "location_patterns": [",\\s*(?:al|ak|az|ar|ca|co|ct|de|fl|ga|hi|id|il|in|ia|ks|ky|la|me|md|ma|mi|mn|ms|mo|mt|ne|nv|nh|nj|nm|ny|nc|nd|oh|ok|or|pa|ri|sc|sd|tn|tx|ut|vt|va|wa|wv|wi|wy|dc)\\s*(?:$|,)"],
@@ -237,7 +237,7 @@
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": []}
   },
   "CA": {
-    "name": "Canada", "flag": "🇨🇦", "timezone": "America/Toronto",
+    "name": "Canada", "name_ar": "كندا", "flag": "🇨🇦", "timezone": "America/Toronto",
     "terms": ["canada", "toronto", "vancouver", "montreal", "montréal", "ottawa", "calgary", "edmonton", "waterloo"],
     "location_patterns": [",\\s*(?:on|bc|qc|ab|mb|sk|ns|nb|nl|pe)\\s*(?:$|,)"],
     "regions": ["north america", "americas"],

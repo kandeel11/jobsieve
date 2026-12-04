@@ -31,6 +31,8 @@ class Profile:
     remote: bool
     highlight_skills: List[str] = field(default_factory=list)
     email_language: str = "en"
+    # Send a short "nothing new" email on a day with no match (at most one a day).
+    daily_report: bool = True
     extra_search_terms: List[str] = field(default_factory=list)
     exclude_companies: List[str] = field(default_factory=list)
     also_accept_stacks: List[str] = field(default_factory=list)
@@ -140,6 +142,7 @@ def parse_profile(raw: Dict[str, Any], catalog: Catalog) -> Profile:
         remote=bool(raw.get("remote", True)),
         highlight_skills=highlight,
         email_language=language,
+        daily_report=bool(raw.get("daily_report", True)),
         extra_search_terms=_string_list(raw, "extra_search_terms"),
         exclude_companies=[c.lower() for c in _string_list(raw, "exclude_companies")],
         also_accept_stacks=also_accept,

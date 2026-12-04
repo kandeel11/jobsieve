@@ -1,6 +1,6 @@
 """Every job source, run in turn. Each one reports how it went to `ctx.health`."""
 
-from typing import List
+from typing import List, Optional
 
 import requests
 
@@ -8,9 +8,10 @@ from jobsieve.sources import company_boards, google_jobs, linkedin, remote_board
 from jobsieve.sources.base import STATUS_SKIPPED, Context, Job
 
 
-def collect(ctx: Context, session: requests.Session, read_google_jobs: bool) -> List[Job]:
-    """Candidates from every source. Most have no description yet when they come from
-    LinkedIn or Talent.com: the runner reads it later, only for titles that pass."""
+def collect(ctx: Context, session: requests.Session, google_skip_reason: Optional[str] = None) -> List[Job]:
+    """Candidates from every source. Jobs from LinkedIn and Talent.com have no description
+    yet: the runner reads it later, only for titles that pass. Google Jobs is read unless
+    `google_skip_reason` says why not."""
     jobs: List[Job] = []
     jobs += linkedin.scrape(ctx, session)
     jobs += talent.scrape(ctx)
@@ -21,8 +22,8 @@ def collect(ctx: Context, session: requests.Session, read_google_jobs: bool) -> 
             ctx.health.record(name, STATUS_SKIPPED, note="remote is off in your profile")
     jobs += remote_boards.scrape_arbeitnow(ctx)
     jobs += company_boards.scrape(ctx)
-    if read_google_jobs:
-        jobs += google_jobs.scrape(ctx)
+    if google_skip_reason:
+        ctx.health.record(google_jobs.NAME, STATUS_SKIPPED, note=google_skip_reason)
     else:
-        ctx.health.record(google_jobs.NAME, STATUS_SKIPPED, note="already read today")
+        jobs += google_jobs.scrape(ctx)
     return jobs

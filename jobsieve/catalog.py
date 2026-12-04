@@ -36,6 +36,7 @@ class Country:
     timezone: str
     terms: List[str]
     regions: List[str]
+    name_ar: str = ""  # for the Arabic email and the setup page
     location_patterns: List[str] = field(default_factory=list)
     linkedin_remote_region: Optional[str] = None
     talent_site: Optional[str] = None
@@ -70,6 +71,7 @@ def load_catalog(directory: Path = CATALOG_DIR) -> Catalog:
             code=code,
             name=raw["name"],
             flag=raw.get("flag", ""),
+            name_ar=raw.get("name_ar", raw["name"]),
             timezone=raw.get("timezone", "UTC"),
             terms=raw["terms"],
             regions=raw.get("regions", []),

@@ -34,6 +34,9 @@ highlight_skills: [Angular]
 # Language of the email: en (English) or ar (Arabic).
 email_language: en
 
+# On a day with nothing new, send one short email saying the hunter ran (true or false).
+daily_report: true
+
 # Optional ---------------------------------------------------------------------------------
 
 # Extra phrases to search for, on top of the ones your stack already uses.
