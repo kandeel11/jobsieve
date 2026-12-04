@@ -1,7 +1,158 @@
 # jobsieve
 
-Your own job alerts. jobsieve searches job boards for your stack and country, sieves out
-the jobs that do not fit you, and emails you the fresh ones. It runs on GitHub Actions in
-your own copy of this repository: no server, no account, nothing stored anywhere else.
+**Your own job alert, running free on GitHub Actions.** Every three hours jobsieve reads a
+dozen job boards, throws away what does not fit you (wrong stack, too senior, too many
+years asked, a remote job that is not open to your country, nationals only...) and emails
+you the rest, scored and grouped.
 
-Work in progress.
+No server, no account, no database. It all lives in a repository you own.
+
+[العربية](README.ar.md)
+
+> [!WARNING]
+> **For personal use only.** jobsieve reads LinkedIn's public job search without an
+> account. Automated access to LinkedIn is against the
+> [LinkedIn User Agreement](https://www.linkedin.com/legal/user-agreement), and other
+> boards have terms of their own. jobsieve sends few requests and never logs in, but you
+> run it at your own risk, and LinkedIn may block it at any time. Do not use it to collect
+> or republish listings.
+
+## What you get
+
+- One email when there is something new, grouped as **your country**, **remote and open to
+  you**, and **countries you would move to**. Each job has a score out of 100, the years of
+  experience it asks for, and the skills it mentions that you have.
+- On a quiet day, one short "nothing new" email, so you know it ran (you can turn it off).
+- An alert when a source stops working, instead of silence.
+- English or Arabic emails.
+
+## Set it up (about 10 minutes)
+
+1. **Create your copy.** Press **Use this template** → **Create a new repository**. Make it
+   **private**: the list of jobs you were sent is saved in it.
+2. **Write your profile.** Open the [setup page](https://kandeel11.github.io/jobsieve/),
+   upload your CV (it is read in your browser and never uploaded), check the choices, and
+   press **Create profile.yml in my repository**. Or copy
+   [`profile.example.yml`](profile.example.yml) to `profile.yml` and edit it by hand.
+3. **Let it send email from Gmail.**
+   1. Turn on [2-Step Verification](https://myaccount.google.com/signinoptions/two-step-verification)
+      for your Google account (App Passwords need it).
+   2. Create an [App Password](https://myaccount.google.com/apppasswords). Google shows 16
+      letters.
+   3. In your repository: **Settings → Secrets and variables → Actions → New repository
+      secret**. Add:
+
+      | Secret | Value |
+      |---|---|
+      | `GMAIL_USER` | your Gmail address |
+      | `GMAIL_APP_PASSWORD` | the 16 letters (with or without the spaces) |
+      | `RECIPIENT_EMAIL` | optional: send the email to another address |
+      | `JSEARCH_RAPIDAPI_KEY` | optional: adds Google Jobs, see below |
+
+4. **Start it.** Open the **Actions** tab, enable workflows if GitHub asks, pick
+   **jobsieve → Run workflow**. The first email arrives a few minutes later. After that it
+   runs by itself every three hours.
+
+If you change your Google password, Google revokes every App Password: create a new one
+and update `GMAIL_APP_PASSWORD`.
+
+## Your profile
+
+`profile.yml` is the only file you edit. Every field but two has a default.
+
+| Field | What it does | Default |
+|---|---|---|
+| `stack` | `dotnet`, `java`, `python`, `node`, `php`, `go`, `ruby`, `frontend` or `mobile` | required |
+| `home_country` | where you live, a two-letter code | required |
+| `level` | `junior`, `mid` or `senior`: decides which titles are skipped | `junior` |
+| `max_years_experience` | jobs asking for more are skipped | `3` |
+| `relocate_to` | countries you would move to, e.g. `[SA, AE, DE]` | `[]` |
+| `remote` | also send remote jobs open to your country | `true` |
+| `highlight_skills` | skills that earn extra points (names from your stack's list) | `[]` |
+| `email_language` | `en` or `ar` | `en` |
+| `daily_report` | the short "nothing new" email on a quiet day | `true` |
+| `extra_search_terms` | more searches in your country, e.g. `["Blazor"]` | `[]` |
+| `exclude_companies` | companies you never want to see | `[]` |
+| `also_accept_stacks` | other stacks whose titles you accept, e.g. `[frontend]` | `[]` |
+| `companies` | more company hiring pages to read (Greenhouse, Ashby, SmartRecruiters) | none |
+
+**Countries:** Egypt, Saudi Arabia, UAE, Qatar, Kuwait, Bahrain, Oman, Jordan, Lebanon,
+Morocco, Tunisia, Algeria, Türkiye, Nigeria, Kenya, South Africa, Pakistan, India, United
+Kingdom, Ireland, Germany, Netherlands, Poland, Spain, Portugal, France, Italy, United
+States, Canada. The codes are in [`catalog/countries.json`](catalog/countries.json).
+
+## Where the jobs come from
+
+| Source | Notes |
+|---|---|
+| LinkedIn | public guest search; read the warning above |
+| Talent.com | one country site per country (Egypt, the Gulf, Europe, US...) |
+| Workable | one search across every company hosted on Workable |
+| Greenhouse, Ashby, SmartRecruiters | company hiring pages listed per country in the catalog, plus your own |
+| Himalayas, Remotive, RemoteOK, WeWorkRemotely | remote jobs |
+| Arbeitnow | mostly Germany |
+| Google Jobs (optional) | through [JSearch](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch) on RapidAPI. The free plan is small, so it is read once a day. It brings in boards that block servers (Indeed, Glassdoor, Wuzzuf, Bayt) |
+
+Sites that block GitHub's servers are not read directly, and jobsieve does not try to get
+around their blocks.
+
+## How a job is judged
+
+Four gates, then a score.
+
+1. **Title.** Skips titles above or below your level, other kinds of roles (QA, ERP, data,
+   DevOps, support...), other stacks, and titles written for another country's market,
+   such as `(m/w/d)` or `Entwickler` when you do not live in Germany.
+2. **Stack.** Your stack in the title, or a developer title whose description really
+   asks for it. For a junior, an entry-level developer job in your country that names no
+   stack is kept as a low-score "possible" lead.
+3. **Location.** In your country; in a country you would move to, unless it is for
+   nationals or people already living there; remote only when the text says it is open
+   to your country, your region or anywhere. "Remote, US only" and "anywhere in Brazil"
+   do not count.
+4. **Years.** A job asking for more than `max_years_experience` is skipped.
+
+The score (0-100) goes up when your stack is in the title, the job is entry level (for
+juniors), it is in your country, and it mentions your highlight skills. There is no
+minimum: everything that passes the gates is sent.
+
+## Run it on your computer
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt     # Windows: .venv\Scripts\pip
+cp profile.example.yml profile.yml                # then edit it
+.venv/bin/python -m jobsieve --dry-run            # nothing is sent
+```
+
+`--dry-run` writes the email to `data/latest_digest.html` so you can open it in a browser.
+Other options: `--lookback-hours 72`, `--recheck` (judge again the jobs turned down
+before), `--skip-google-jobs`. For a real run on your computer, put the secrets in a
+`.env` file, which git ignores:
+
+```
+GMAIL_USER=you@gmail.com
+GMAIL_APP_PASSWORD=abcdabcdabcdabcd
+```
+
+Run the tests with `.venv/bin/python -m pytest -q`.
+
+## Add a stack, a country or a company
+
+Stacks and countries are data, not code: [`catalog/stacks.json`](catalog/stacks.json) and
+[`catalog/countries.json`](catalog/countries.json). The setup page reads the same files.
+A new country needs its name, time zone, the words that name it in a location (cities,
+local spellings) and its regions. A company is added by its board name on Greenhouse,
+Ashby or SmartRecruiters; check first that
+`https://boards-api.greenhouse.io/v1/boards/<name>/jobs` (or
+`https://api.ashbyhq.com/posting-api/job-board/<name>`) answers.
+
+## Cost
+
+GitHub Actions is free for public repositories. A private repository gets 2,000 free
+minutes a month. A run takes 3 to 5 minutes and there are six a day, so expect 550 to 900
+minutes a month.
+
+## License
+
+[MIT](LICENSE)
