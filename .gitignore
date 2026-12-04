@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets for local runs. Never commit these.
+.env
+
+# Written by --dry-run
+data/latest_digest.html
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
