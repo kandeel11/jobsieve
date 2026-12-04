@@ -1,0 +1,480 @@
+"""The sieve: decides whether a job fits the profile, which group it goes in, and its score.
+
+Pure rules: no network and no files, so every rule here has a test in tests/test_sieve.py.
+
+A job is kept only if it passes four gates, in this order:
+  1. title     - not the wrong seniority, not another stack, not written for another market
+  2. relevance - a real job for your stack, not one that mentions it once
+  3. location  - your country, a country you would move to, or remote and open to you
+  4. years     - asks for no more experience than your profile allows
+"""
+
+import hashlib
+import re
+from dataclasses import dataclass, field
+from typing import Iterable, List, Optional, Tuple
+
+from jobsieve import wordlists
+from jobsieve.catalog import Catalog, Country
+from jobsieve.profile import Profile
+
+REGION_HOME = "home"
+REGION_REMOTE = "remote"
+REGION_RELOCATION = "relocation"
+REGION_ORDER = [REGION_HOME, REGION_REMOTE, REGION_RELOCATION]
+
+# A job that got in without naming your stack can never outrank a real one.
+STACK_NOT_NAMED_MAX_SCORE = 54
+
+
+def normalize_text(text: str) -> str:
+    return re.sub(r"\s+", " ", (text or "")).strip()
+
+
+# Words a company name may or may not carry from one site to the next.
+_COMPANY_SUFFIXES = {
+    "fze", "fzco", "fz", "llc", "ltd", "limited", "inc", "corp", "corporation", "gmbh", "ag", "bv", "sa",
+    "sae", "spa", "plc", "co", "company", "technologies", "technology", "tech", "group", "holding",
+}
+
+
+def _company_key(company: str) -> str:
+    """"Smart Hatch Technologies FZE" and "Smart Hatch" give the same key."""
+    words = re.findall(r"[a-z0-9؀-ۿ]+", company.lower())
+    while len(words) > 1 and words[-1] in _COMPANY_SUFFIXES:
+        words.pop()
+    return "".join(words)
+
+
+def make_job_signature(company: str, title: str) -> str:
+    """Hash of company + title, so the same job reposted or listed on two sites is sent once."""
+    clean_company = _company_key(company)
+    clean_title = re.sub(r"[^a-z0-9؀-ۿ]+", "", title.lower())
+    return hashlib.sha1(f"{clean_company}|{clean_title}".encode("utf-8")).hexdigest()[:16]
+
+
+def _has_word(text: str, word: str) -> bool:
+    """Whole-word match that also works for terms with punctuation, like 'c++' or 'node.js'."""
+    return re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", text) is not None
+
+
+def _first_word_hit(text: str, words: Iterable[str]) -> Optional[str]:
+    for word in words:
+        if _has_word(text, word):
+            return word
+    return None
+
+
+def _first_pattern_hit(text: str, patterns: Iterable[str]) -> Optional[str]:
+    for pattern in patterns:
+        match = re.search(pattern, text)
+        if match:
+            return match.group(0)
+    return None
+
+
+def _unique(items: Iterable[str]) -> List[str]:
+    seen, out = set(), []
+    for item in items:
+        if item not in seen:
+            seen.add(item)
+            out.append(item)
+    return out
+
+
+def _alternation(words: Iterable[str]) -> str:
+    return "|".join(re.escape(w) for w in sorted(_unique(words), key=len, reverse=True))
+
+
+# --------------------------------------------------------------------------- years
+
+_YEARS = r"(?:years?|yrs?)"
+_YEARS_PATTERNS = [
+    # Ranges come first: once "3-5 years" is read as 3, its "5 years" must not be read again.
+    rf"(\d{{1,2}})\s*(?:-|–|—|to)\s*\d{{1,2}}\s*\+?\s*{_YEARS}",                  # 3-5 years, 0 to 2 years
+    rf"(\d{{1,2}})\s*\+\s*{_YEARS}",                                            # 5+ years
+    rf"(?:minimum|min\.?|at least|more than)\s+(?:of\s+)?(\d{{1,2}})\s*{_YEARS}",  # at least 3 years
+    rf"(\d{{1,2}})\s*{_YEARS}['’]?\s+(?:of\s+)?(?:[a-z#+./-]+\s+){{0,4}}?experience",  # 5 years of solid experience
+    rf"experience\s*(?:needed|required|level)?\s*[:\-]?\s*(\d{{1,2}})\s*{_YEARS}",  # experience: 3 years
+    r"خبرة\s+(?:لا تقل عن\s+)?(\d{1,2})\s*(?:سنة|سنوات|سنين)",
+    r"(\d{1,2})\s*(?:سنة|سنوات|سنين)\s+(?:من\s+)?(?:ال)?خبرة",
+]
+# "Over 20 years of experience in the market" describes the company, not the candidate.
+_COMPANY_BLURB_AFTER = re.compile(
+    r"^\W*(?:of\s+)?(?:experience\s+)?(?:in the (?:market|industry|field|business)|of excellence|serving|delivering|of history)"
+)
+_COMPANY_BLURB_BEFORE = re.compile(r"(?:we have|we've|we bring|company with|firm with|has been|our team has)\W*(?:over\W*|more than\W*)?$")
+
+
+def extract_min_years_required(description: str, junior_title: bool = False) -> Optional[int]:
+    """Years of experience the job asks for, or None when it does not say.
+
+    A description often lists several numbers ("5+ years overall, 2+ years of Angular").
+    The largest one is the real bar, unless the title itself says junior, where the
+    smallest is used ("0-2 years" next to a line about the senior track).
+    """
+    lowered = description.lower()
+    found: List[int] = []
+    read: List[Tuple[int, int]] = []  # spans already counted
+    for pattern in _YEARS_PATTERNS:
+        for match in re.finditer(pattern, lowered):
+            if any(match.start() < end and start < match.end() for start, end in read):
+                continue
+            read.append(match.span())
+            years = int(match.group(1))
+            if years > 10:  # almost always "20 years in the market"
+                continue
+            if _COMPANY_BLURB_AFTER.search(lowered[match.end():match.end() + 40]):
+                continue
+            if _COMPANY_BLURB_BEFORE.search(lowered[max(0, match.start() - 40):match.start()]):
+                continue
+            found.append(years)
+    if not found:
+        return None
+    return min(found) if junior_title else max(found)
+
+
+# --------------------------------------------------------------------------- the sieve
+
+_DEVELOPER_TITLE = re.compile(
+    r"\b(?:developer|engineer|programmer|programming|software|full[- ]?stack|back[- ]?end|backend|"
+    r"front[- ]?end|frontend|mobile|application development|مطور|مبرمج)\b"
+)
+
+_FRESH_GRADUATE = re.compile(
+    r"\b(?:fresh graduates?|fresh grads?|recent graduates?|new graduates?|graduate (?:development )?program|"
+    r"entry[- ]level|no experience (?:required|needed))\b|حديث التخرج|حديثي التخرج"
+)
+
+_JUNIOR_TITLE = re.compile(r"\b(?:junior|jr|entry|fresh|fresher|graduate|grad|trainee|intern|internship|associate)\b")
+
+
+@dataclass
+class Evaluation:
+    accepted: bool
+    reason: str = "Matched"
+    score: int = 0
+    region: Optional[str] = None
+    min_years: Optional[int] = None
+    junior: bool = False
+    skills: List[str] = field(default_factory=list)
+    # True when the job is an entry-level role at home that does not name your stack.
+    stack_not_named: bool = False
+    # False when the job was judged without its description: do not cache a rejection then.
+    definitive: bool = True
+
+
+class Sieve:
+    """All the rules for one profile, with its word lists and patterns built once."""
+
+    def __init__(self, profile: Profile, catalog: Catalog):
+        self.profile = profile
+        self.stack = profile.stack
+        self.label = profile.stack.label
+        self.home = profile.home
+        self._families = {name: re.compile(pattern) for name, pattern in self.stack.families.items()}
+        self._skills = [(name, re.compile(pattern)) for name, pattern in self.stack.skills]
+
+        accepted = {self.stack.key, *profile.also_accept_stacks}
+        own_words = {w for key in accepted for w in catalog.stacks[key].title_words}
+        others = [s for s in catalog.stacks.values() if s.key not in accepted]
+        self.other_stack_title_words = [
+            w for w in _unique([w for s in others for w in s.title_words] + wordlists.OTHER_TITLE_WORDS)
+            if w not in own_words
+        ]
+        own_description = {w for key in accepted for w in catalog.stacks[key].description_words}
+        self.other_stack_description_words = [
+            w for w in _unique([w for s in others for w in s.description_words] + wordlists.NON_WEB_DESCRIPTION_WORDS)
+            if w not in own_description
+        ]
+        self.seniority_words = wordlists.SENIORITY_EXCLUDED[profile.level]
+        foreign_languages = [lang for lang, homes in wordlists.LANGUAGE_SPEAKER_COUNTRIES.items()
+                             if self.home.code not in homes]
+        self.foreign_title_patterns = [p for p, homes in wordlists.FOREIGN_TITLE_PATTERNS if self.home.code not in homes]
+        self.foreign_title_patterns.append(
+            rf"\b(?:{_alternation(foreign_languages)})[- ]?(?:speaker|speakers|speaking)\b")
+        self.excluded_companies = wordlists.REPOSTING_AGENCIES + profile.exclude_companies
+
+        # Location: the names of every other country, to keep "South Africa" from reading as
+        # the region "Africa".
+        self._other_country_names = [c.name.lower() for c in catalog.countries.values() if c.code != self.home.code]
+        self.open_region_terms = _unique(wordlists.OPEN_ANYWHERE_TERMS + self.home.regions)
+        self.restricted_patterns = self._restricted_patterns()
+        self.open_remote_patterns = self._open_remote_patterns()
+        self.local_only_patterns = self._local_only_patterns()
+
+    # ----------------------------------------------------------------- patterns per profile
+
+    def _home_words(self) -> List[str]:
+        return _unique([self.home.name.lower(), *self.home.terms[:1], *self.home.regions])
+
+    def _restricted_patterns(self) -> List[str]:
+        mine = {w.lower() for w in self.home.terms + self.home.regions}
+        places = [p for p in wordlists.RESTRICTABLE_PLACES if p not in mine]
+        home_alt = _alternation(self._home_words() + ["the world", "the region"])
+        patterns = [
+            # "Fully remote from anywhere in Bangladesh": remote, but inside one other country.
+            rf"anywhere in (?!(?:the )?(?:{home_alt})\b)[a-z]+",
+            rf"\b(?:{_alternation(places)})[- ]only\b",
+            rf"only (?:in|within|from) (?:the )?(?:{_alternation(places)})\b",
+            # "in the" is inside the lookahead: outside it, "(?:the )?" could match nothing and
+            # let "the United States" pass the lookahead for someone who lives there.
+            rf"must (?:be|reside|live) (?:based |located |residing )?in (?!(?:the )?(?:{home_alt})\b)",
+            rf"(?:authorized|authorised|eligible|legally (?:able|permitted)|right) to work in (?!(?:the )?(?:{home_alt})\b)",
+            r"no visa sponsorship", r"unable to (?:offer|provide) (?:visa )?sponsorship",
+        ]
+        if self.home.code != "US":
+            patterns += [r"(?:us|u\.s\.) (?:citizen|citizenship|person)", r"security clearance"]
+        return patterns
+
+    def _open_remote_patterns(self) -> List[str]:
+        home_alt = _alternation(self._home_words())
+        return wordlists.OPEN_ANYWHERE_PATTERNS + [
+            rf"open to (?:candidates|applicants) (?:in|from|across) [^.]{{0,60}}(?:{home_alt}|anywhere|worldwide)",
+            rf"(?:based|located|living) in [^.]{{0,40}}(?:{home_alt})",
+            rf"remote (?:in|within|across|from) (?:the )?(?:{home_alt})",
+            # Your country named anywhere in a remote job's text. Of the regions only "MENA":
+            # "customers across Africa" or "EMEA clients" say nothing about who can apply.
+            rf"\b(?:{_alternation([self.home.name.lower()] + [r for r in self.home.regions if r == 'mena'])})\b",
+        ]
+
+    def _local_only_patterns(self) -> List[str]:
+        places = [t for c in self.profile.relocate_to for t in c.terms if t.isascii()]
+        if not places:
+            return list(wordlists.VISA_ONLY_PATTERNS)
+        alt = _alternation(places + ["kingdom"])
+        return wordlists.VISA_ONLY_PATTERNS + [
+            rf"(?:currently|already|must be) (?:based|residing|located|living|available) in (?:the )?(?:{alt})",
+            rf"candidates (?:inside|within) (?:the )?(?:{alt}) only",
+        ]
+
+    # ----------------------------------------------------------------- relevance
+
+    def stack_families(self, text: str) -> List[str]:
+        lowered = text.lower()
+        return [name for name, pattern in self._families.items() if pattern.search(lowered)]
+
+    def title_names_stack(self, title: str) -> bool:
+        return bool(self.stack_families(title))
+
+    def mentions_stack(self, title: str, description: str) -> bool:
+        """Cheap first cut for boards that list every kind of job."""
+        return bool(self.stack_families(f"{title} {description}"))
+
+    def is_developer_title(self, title: str) -> bool:
+        """Names the stack or reads as a developer job: the cheap check before fetching a description."""
+        return self.title_names_stack(title) or bool(_DEVELOPER_TITLE.search(title.lower()))
+
+    def is_stack_role(self, title: str, description: str) -> Tuple[bool, str]:
+        """A job for your stack names it in the title, or is a developer title whose description
+        names enough of the stack's families. One passing mention is not enough for .NET."""
+        if self.title_names_stack(title):
+            return True, "OK"
+        if not _DEVELOPER_TITLE.search(title.lower()):
+            return False, f"Not a developer title and {self.label} is not in the title"
+        if len(self.stack_families(description)) >= self.stack.min_families:
+            return True, "OK"
+        return False, f"No real {self.label} requirement in the description"
+
+    def other_stack_hits(self, description: str) -> List[str]:
+        lowered = description.lower()
+        return [word for word in self.other_stack_description_words if _has_word(lowered, word)]
+
+    @staticmethod
+    def general_dev_signals(description: str) -> List[str]:
+        lowered = description.lower()
+        return [name for name, pattern in wordlists.GENERAL_DEV_SIGNALS if re.search(pattern, lowered)]
+
+    @staticmethod
+    def is_junior_title(title: str) -> bool:
+        return bool(_JUNIOR_TITLE.search(title.lower()))
+
+    def is_entry_level(self, title: str, description: str) -> bool:
+        """Junior by title, by asking for a year or less, or by saying "fresh graduates" in words."""
+        if self.is_junior_title(title):
+            return True
+        years = extract_min_years_required(description, junior_title=False)
+        if years is not None:
+            return years <= 1
+        return bool(_FRESH_GRADUATE.search(description.lower()))
+
+    def is_open_entry_role(self, title: str, description: str) -> Tuple[bool, str]:
+        """Second way in, at home only and for juniors: an entry-level developer job that names
+        no stack ("Graduate program: REST APIs, databases, OOP") or lists yours among several."""
+        if not _DEVELOPER_TITLE.search(title.lower()):
+            return False, f"Not a developer title and {self.label} is not in the title"
+        if not self.is_entry_level(title, description):
+            return False, f"No real {self.label} requirement in the description"
+        if self.stack_families(description):
+            return True, "OK"
+        hits = self.other_stack_hits(description)
+        if len(hits) > 1:
+            return False, f"Entry-level, but built on another stack: {', '.join(hits[:3])}"
+        if len(self.general_dev_signals(description)) < 2:
+            return False, "Entry-level, but the description does not read like web or backend development"
+        return True, "OK"
+
+    # ----------------------------------------------------------------- title and company
+
+    def is_title_acceptable(self, title: str) -> Tuple[bool, str]:
+        lowered = f" {title.lower()} "
+
+        hit = _first_pattern_hit(lowered, self.foreign_title_patterns)
+        if hit:
+            return False, f"Title written for another country's market: '{hit}'"
+
+        hit = _first_word_hit(lowered, self.seniority_words)
+        if hit:
+            return False, f"Seniority in title: '{hit}'"
+
+        hit = _first_word_hit(lowered, wordlists.EXCLUDED_ROLES)
+        if hit:
+            return False, f"Different kind of role: '{hit}'"
+
+        hit = _first_word_hit(lowered, self.other_stack_title_words)
+        if hit and not self.title_names_stack(title):
+            return False, f"Different stack in title: '{hit}'"
+
+        return True, "OK"
+
+    def is_company_acceptable(self, company: str) -> Tuple[bool, str]:
+        lowered = company.lower()
+        for blocked in self.excluded_companies:
+            if blocked in lowered:
+                return False, f"Company you skip or a reposting agency: '{blocked}'"
+        return True, "OK"
+
+    # ----------------------------------------------------------------- location
+
+    def _in_country(self, location: str, country: Country) -> bool:
+        if _first_word_hit(location, country.terms):
+            return True
+        return any(re.search(pattern, location) for pattern in country.location_patterns)
+
+    def is_home(self, location: str) -> bool:
+        return self._in_country(location.lower(), self.home)
+
+    def classify_location(self, location: str, description: str = "", remote_hint: bool = False) -> Tuple[Optional[str], str]:
+        """Which group a job belongs to, or None when someone living at home cannot take it.
+
+        `remote_hint` is True when the source only lists remote jobs (Remotive, RemoteOK, ...),
+        so an empty location there means "remote", not "unknown".
+        """
+        loc = location.lower()
+        text = description.lower()
+
+        if self._in_country(loc, self.home):
+            return REGION_HOME, "OK"
+
+        for country in self.profile.relocate_to:
+            if self._in_country(loc, country):
+                hit = _first_pattern_hit(f"{loc} {text}", wordlists.NATIONALS_ONLY_PATTERNS)
+                if hit:
+                    return None, f"Nationals only: '{hit}'"
+                hit = _first_pattern_hit(text, self.local_only_patterns)
+                if hit:
+                    return None, f"Only for people already living there: '{hit}'"
+                return REGION_RELOCATION, "OK"
+
+        if not self.profile.remote:
+            return None, f"Not in {self.home.name} or a country you would move to"
+
+        # Anything else is another country or "remote": it has to be open to you.
+        hit = _first_pattern_hit(f"{loc} {text}", self.restricted_patterns)
+        if hit:
+            return None, f"Restricted to another country: '{hit}'"
+
+        region_loc = loc
+        for name in self._other_country_names:
+            region_loc = region_loc.replace(name, " ")
+        if _first_word_hit(region_loc, self.open_region_terms):
+            return REGION_REMOTE, "OK"
+
+        bare_remote = loc.strip(" -,/") in ("", "remote", "remote job", "fully remote")
+        if bare_remote and remote_hint:
+            return REGION_REMOTE, "OK"
+
+        if _first_pattern_hit(text, self.open_remote_patterns):
+            return REGION_REMOTE, "OK"
+
+        shown = location or "unknown location"
+        return None, f"Listed in '{shown}' and not stated as open to {self.home.name}"
+
+    # ----------------------------------------------------------------- scoring
+
+    def matched_skills(self, text: str) -> List[str]:
+        lowered = text.lower()
+        return [name for name, pattern in self._skills if pattern.search(lowered)]
+
+    def compute_score(self, title: str, region: str, min_years: Optional[int], junior: bool, skills: List[str]) -> int:
+        """0-100, built from things that actually separate a good lead from a weak one.
+
+          30  passed every gate
+         +25  your stack is in the title (the job is about it, not just touching it)
+         +10  junior profile and an entry-level job (or a year or less asked)
+          +5  asks for one year less than your maximum     -10  asks for your maximum
+         +12  in your country             +6  remote and open to you
+          +8  one of your highlight skills  +2  per other matching skill (at most +10)
+        """
+        maximum = self.profile.max_years_experience
+        score = 30
+        if self.title_names_stack(title):
+            score += 25
+        if self.profile.level == "junior" and (junior or (min_years is not None and min_years <= 1)):
+            score += 10
+        elif min_years is not None and maximum > 1 and min_years == maximum - 1:
+            score += 5
+        elif min_years is not None and min_years >= maximum:
+            score -= 10
+        if region == REGION_HOME:
+            score += 12
+        elif region == REGION_REMOTE:
+            score += 6
+        highlighted = [s for s in skills if s in self.profile.highlight_skills]
+        if highlighted:
+            score += 8
+        score += min(10, 2 * len([s for s in skills if s not in highlighted]))
+        return max(0, min(100, score))
+
+    # ----------------------------------------------------------------- everything together
+
+    def evaluate(self, title: str, company: str, location: str, description: str,
+                 remote_hint: bool = False, description_missing: bool = False) -> Evaluation:
+        """Run the four gates. `description_missing` marks a job whose description could not be
+        fetched: it is judged on title and location only, and a rejection is not treated as final."""
+        final = not description_missing
+
+        ok, reason = self.is_title_acceptable(title)
+        if not ok:
+            return Evaluation(False, reason)
+        ok, reason = self.is_company_acceptable(company)
+        if not ok:
+            return Evaluation(False, reason)
+        # "| Saudi National" in the title: the location check reads the location and description.
+        hit = _first_pattern_hit(title.lower(), wordlists.NATIONALS_ONLY_PATTERNS)
+        if hit:
+            return Evaluation(False, f"Nationals only: '{hit}'")
+
+        region, location_reason = self.classify_location(location, description, remote_hint)
+
+        stack_not_named = False
+        ok, reason = self.is_stack_role(title, description)
+        if not ok and region == REGION_HOME and self.profile.level == "junior":
+            ok, reason = self.is_open_entry_role(title, description)
+            stack_not_named = ok
+        if not ok:
+            return Evaluation(False, reason, definitive=final)
+        if region is None:
+            return Evaluation(False, location_reason, definitive=final)
+
+        min_years = extract_min_years_required(description, junior_title=self.is_junior_title(title)) if description else None
+        if min_years is not None and min_years > self.profile.max_years_experience:
+            return Evaluation(False, f"Asks for {min_years}+ years of experience")
+        junior = self.is_entry_level(title, description)
+
+        skills = self.matched_skills(f"{title} {description}")
+        score = self.compute_score(title, region, min_years, junior, skills)
+        if stack_not_named:
+            score = min(score, STACK_NOT_NAMED_MAX_SCORE)
+        return Evaluation(True, "Matched", score, region, min_years, junior, skills[:8],
+                          stack_not_named=stack_not_named, definitive=final)

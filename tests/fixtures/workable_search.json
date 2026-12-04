@@ -1,0 +1,118 @@
+{
+ "totalSize": 4,
+ "nextPageToken": null,
+ "jobs": [
+  {
+   "department": "Engineering",
+   "id": "4198fd50-d070-4120-baa1-a7fd6011e34f",
+   "title": "Backend Engineer, New Grad",
+   "state": "published",
+   "description": "<h2>About Bask Health</h2><p>Bask Health is a software platform that enables entrepreneurs, doctors, and healthcare businesses to launch, manage, and grow direct-to-consumer telehealth businesses.</p><p>Our platform brings together patient experiences, clinical workflows, pharmacy operations, and commerce tools in one place.</p><p>We're an entrepreneurial, product-focused engineering team that values ownership, technical excellence, and building software that solves real problems. Engineers work closely with product teams and company leadership, take features from idea to production, and have a direct role in shaping the platform.</p><p>Engineering at Bask is AI-first and builder-led. We use tools like Cursor and Claude Code throughout development while maintaining high standards for reliability, testing, and software quality.</p><h2>About the Role</h2><p>We're looking for a <strong>Backend Engineer, New Grad</strong> to join Bask Health's engineering team and help build the software infrastructure behind our telehealth platform.</p><p>This role is designed for recent graduates and early-career engineers who have strong programming fundamentals, enjoy building software, and want to gain hands-on experience developing production backend systems.</p><p>You'll work on APIs, databases, backend services, and application logic that support patient experiences, clinical workflows, pharmacy operations, and merchant tools.</p><p>Our engineering stack includes TypeScript, Node.js, AWS, SST, and SQL databases, with technologies such as Prisma and Drizzle used across the platform.</p><p>You'll collaborate with experienced engineers, receive feedback through code reviews, and gradually take ownership of more complex features as your technical skills develop.</p><p>We're looking for someone who is curious, takes initiative, learns quickly, and enjoys understanding how software works beyond the code they're assigned to write.</p><p>You don't need years of professional experience or previous healthcare industry experience. We care about your technical foundation, the projects you've built, your ability to solve problems, and your willingness to learn.</p><h2>What You'll Do</h2><ul><li>Build, test, and maintain backend features that support Bask's telehealth platform.</li><li>Develop APIs, application logic, and backend services using TypeScript and Node.js.</li><li>Work with SQL databases to create, update, and retrieve application data.</li><li>Help implement backend functionality for patient experiences, clinical workflows, pharmacy operations, and merchant tools.</li><li>Learn how our serverless infrastructure works using AWS, SST, and related technologies.</li><li>Assist with building and maintaining integrations between internal services and third-party APIs.</li><li>Write clean, readable, maintainable code that follows established engineering practices.</li><li>Create automated tests to verify functionality and help prevent regressions.</li><li>Debug application issues, investigate errors, and work with experienced engineers to resolve problems.</li><li>Participate in code reviews and learn how to give and receive constructive technical feedback.</li><li>Collaborate with frontend engineers to understand how APIs connect to user-facing applications.</li><li>Work with product managers and engineers to understand requirements and break projects into manageable tasks.</li><li>Learn how to design database schemas, structure backend services, and organize application logic.</li><li>Help maintain documentation for APIs, backend features, and development workflows.</li><li>Use AI-assisted development tools such as Cursor and Claude Code to explore solutions, understand unfamiliar code, and accelerate development while validating generated code.</li><li>Learn how to test changes in staging environments before releasing them to production.</li><li>Assist with monitoring, logging, and troubleshooting backend services.</li><li>Contribute to improving existing code, reducing technical debt, and simplifying development workflows.</li><li>Take ownership of smaller features and gradually work toward independently delivering more complex projects.</li><li>Ask questions, share ideas, and actively participate in technical discussions.</li><li>Develop an understanding of security, data privacy, and reliability requirements for healthcare applications.</li><li>Continue building your technical skills through hands-on projects, feedback, and collaboration with the engineering team.</li></ul>",
+   "socialSharingDescription": "About Bask HealthBask Health is a software platform that enables entrepreneurs, doctors, and healthcare businesses to launch, manage, and grow direct-to-consumer telehealth businesses.Our platform brings together patient experiences, clinical workflows...",
+   "employmentType": "Full-time",
+   "benefitsSection": "",
+   "requirementsSection": "<h2></h2><ul><li>Recently completed or currently completing a degree in Computer Science, Software Engineering, Computer Engineering, or a related technical field, or equivalent practical experience.</li><li>Strong understanding of programming fundamentals, data structures, algorithms, and basic software design principles.</li><li>Familiarity with JavaScript, TypeScript, or another modern programming language, with an interest in developing backend applications using TypeScript and Node.js.</li><li>Experience building software through coursework, internships, personal projects, open-source contributions, or professional work.</li><li>Basic understanding of how APIs, servers, and web applications communicate.</li><li>Familiarity with relational databases and basic SQL concepts.</li><li>Understanding of Git or another version control system.</li><li>Ability to write readable, organized code and explain your technical decisions.</li><li>Familiarity with debugging, testing, and solving programming problems.</li><li>Interest in learning backend architecture, cloud infrastructure, and production software development.</li><li>Willingness to use AI-assisted development tools while understanding, reviewing, and validating the code they produce.</li><li>Strong problem-solving skills, curiosity, and attention to detail.</li><li>Ability to learn unfamiliar technologies and ask thoughtful questions when needed.</li><li>Good written and verbal communication skills.</li><li>Ability to collaborate with other engineers and incorporate feedback.</li><li>Comfortable working in a fast-moving environment and taking responsibility for assigned work.</li><li>No previous healthcare industry experience required.</li></ul><h2>Nice to Have</h2><ul><li>Internship, co-op, freelance, or project experience involving backend development.</li><li>Experience building applications with TypeScript, JavaScript, or Node.js.</li><li>Familiarity with REST APIs, tRPC, or similar API technologies.</li><li>Experience using PostgreSQL, MySQL, or another SQL database.</li><li>Familiarity with Prisma, Drizzle, or other database access tools.</li><li>Exposure to AWS, SST, serverless applications, or cloud deployment.</li><li>Experience building full-stack applications using React or Next.js.</li><li>Experience deploying a personal project or application to a live environment.</li><li>Familiarity with automated testing frameworks or test-driven development.</li><li>Experience building projects involving third-party API integrations.</li><li>Contributions to open-source projects or a portfolio of completed technical projects.</li><li>Experience using Cursor, Claude Code, or other AI-assisted coding tools.</li><li>Interest in healthcare technology, SaaS platforms, or e-commerce systems.</li><li>Familiarity with application security, authentication, and data privacy fundamentals.</li><li>Experience working on a team-based software project using Git and code reviews.</li></ul>",
+   "url": "https://jobs.workable.com/view/96Pjvcmawr4zk9PHANEhxZ/remote-backend-engineer%2C-new-grad-in-egypt-at-bask-health",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Egypt"
+   ],
+   "location": {
+    "city": "",
+    "subregion": null,
+    "countryName": "Egypt"
+   },
+   "created": "2026-12-02T19:21:42.061Z",
+   "updated": "2026-12-02T19:21:42.061Z",
+   "company": {
+    "title": "Bask Health"
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "Cloud Communication",
+   "id": "d5ba6efe-95b5-47e4-b850-a598d7875f83",
+   "title": "Senior Software Developer",
+   "state": "published",
+   "description": "<p>We are looking for a.Net Developer with experience in building high-performing, scalable, enterprise-grade applications, who will be part of a talented software team that works on mission-critical applications and responsible for the below tasks;</p><p></p><ul><li>Analyze system requirements and prioritize tasks ·</li><li> Write clean, testable code using .NET programming languages · </li><li> Develop technical specifications and architecture </li><li> Test and debug various .NET applications ·</li><li>Review and refactor code · </li><li>Deploy fully functional applications · </li><li>Upgrade existing programs · </li><li>Support junior developers’ work · </li><li>Document development and operational procedures</li></ul>",
+   "socialSharingDescription": "We are looking for a.Net Developer with experience in building high-performing, scalable, enterprise-grade applications, who will be part of a talented software team that works on mission-critical applications and responsible for the below tasks;Analyz...",
+   "employmentType": "",
+   "benefitsSection": "",
+   "requirementsSection": "<ul><li>University degree in computer science, Engineering or relevant field</li><li>5 to 7 years’ experience in .NET development.</li><li> Work experience as a .NET Developer</li><li> Proficiency in building web-based applications </li><li>Knowledge of SQL Server, NO SQL.</li><li> Knowledge of HTML5, CSS3, JQUERY, JavaScript.</li><li> Knowledge of Angular 2+</li></ul><ul><li>Knowledge of .Net Core</li></ul><ul><li>Familiarity with agile environments</li><li> Troubleshooting abilities</li></ul><ul><li>Good communication skills</li><li>In-depth knowledge of at least one of the .NET languages</li></ul>",
+   "url": "https://jobs.workable.com/view/soJWMddh9vDUR4StJqgpDe/senior-software-developer-in-cairo-at-arpu-telecommunication-services",
+   "language": "en",
+   "locations": [
+    "Cairo, Cairo Governorate, Egypt"
+   ],
+   "location": {
+    "city": "Cairo",
+    "subregion": "Cairo Governorate",
+    "countryName": "Egypt"
+   },
+   "created": "2026-12-02T12:17:01.775Z",
+   "updated": "2026-12-02T12:17:01.775Z",
+   "company": {
+    "title": "Arpu Telecommunication Services"
+   },
+   "isFeatured": false,
+   "workplace": "on_site"
+  },
+  {
+   "department": "Technical Team",
+   "id": "2172562c-05f5-4592-b9b7-ca2d84e79285",
+   "title": "Senior .NET AI Developer",
+   "state": "published",
+   "description": "<p></p><h3>Overview</h3><p> </p><p>We are seeking a <strong>Senior .NET AI Developer</strong> to take ownership of AI-powered applications and services after delivery, ensuring code quality, maintainability, and continuous enhancement. The ideal candidate will have strong expertise in <strong>.NET development</strong>, experience integrating <strong>LLMs and AI agents</strong>, and the ability to independently manage deployments, troubleshooting, and feature enhancements.</p><p> </p><h3>Experience Required</h3><p> </p><ul><li>8+ years of hands-on experience in .NET development.</li><li>2+ years of experience building or integrating AI, LLM, Agentic AI, or AI-powered applications.</li><li>Experience supporting and enhancing enterprise applications in production environments.</li></ul><p> </p><h3>Key Responsibilities</h3><p> </p><ul><li>Review, maintain, and enhance AI-related codebases following handover from implementation teams.</li><li>Develop and improve AI agents, tools, workflows, and system integrations.</li><li>Design, develop, and test REST APIs and backend services.</li><li>Troubleshoot, rebuild, and independently deploy application releases.</li><li>Implement secure authentication and authorization mechanisms.</li><li>Maintain technical documentation and provide knowledge transfer to internal teams.</li><li>Ensure code quality through reviews, testing, CI/CD pipelines, and best development practices.</li></ul><p> </p><h3></h3>",
+   "socialSharingDescription": "Overview We are seeking a Senior .NET AI Developer to take ownership of AI-powered applications and services after delivery, ensuring code quality, maintainability, and continuous enhancement. The ideal candidate will have strong expertise in .NET deve...",
+   "employmentType": "Full-time",
+   "benefitsSection": "",
+   "requirementsSection": "<p></p><h3>Required Technical Skills</h3><p> </p><ul><li>C#, .NET 8, ASP.NET Core</li><li>Entity Framework Core</li><li>REST APIs &amp; OpenAPI/Swagger</li><li>SQL Server or PostgreSQL</li><li>OAuth2, OpenID Connect, JWT Authentication</li><li>Git, Azure DevOps, CI/CD Pipelines</li><li>Strong debugging, code review, and deployment experience</li></ul><p> </p><h3>Strongly Preferred</h3><p> </p><ul><li>Microsoft Agent Framework</li><li>Semantic Kernel</li><li>LLM Integration and Tool Calling</li><li>Prompt Engineering and Prompt Versioning</li><li>AI Application Development on Azure</li></ul><p> </p><h3>Nice to Have</h3><p> </p><ul><li>UAE Government project experience</li><li>Camunda BPM / BPMN</li><li>Ocelot API Gateway</li><li>Redis</li><li>SignalR</li><li>Hangfire</li><li>React.js</li><li>UAE PASS Integration</li></ul><p> </p><h3>Certifications</h3><p> </p><ul><li>Microsoft Azure AI Apps and Agents Developer Associate (AI-103)</li><li>Microsoft Azure AI Cloud Developer Associate (AI-200)</li></ul><p> </p><h3>Relevant Training</h3><p> </p><ul><li>Microsoft Agent Framework</li><li>Semantic Kernel</li><li>Secure Coding for AI Applications</li><li>AI Agent Design Patterns</li></ul>",
+   "url": "https://jobs.workable.com/view/58xLkQumPpFbzkjizmFQXp/senior-.net-ai-developer-in-dubai-at-blackstone-eit",
+   "language": "en",
+   "locations": [
+    "Dubai, Dubai, United Arab Emirates"
+   ],
+   "location": {
+    "city": "Dubai",
+    "subregion": "Dubai",
+    "countryName": "United Arab Emirates"
+   },
+   "created": "2026-11-27T05:59:09.131Z",
+   "updated": "2026-11-27T05:59:09.131Z",
+   "company": {
+    "title": "BlackStone eIT"
+   },
+   "isFeatured": false,
+   "workplace": "on_site"
+  },
+  {
+   "id": "977c2f03-4b02-4f8d-9094-72cdb2397078",
+   "title": "Specialist / Consultant Cardiac Surgeon- New Zealand Board Leading Hospitals",
+   "state": "published",
+   "description": "<h3>Job Overview</h3><p>We are seeking qualified and experienced Specialist / Consultant Cardiac Surgeons to join leading healthcare facilities in the UAE. The successful candidates will be responsible for diagnosing and surgically managing patients with cardiovascular conditions, performing complex cardiac procedures, and providing comprehensive pre-operative and post-operative care. The role involves working closely with multidisciplinary cardiac teams to deliver advanced surgical treatment and high standards of patient care.</p><p><strong>International candidates are welcome to apply.</strong></p><h3>Key Responsibilities</h3><ul><li>Diagnose and manage patients with congenital and acquired cardiovascular conditions.</li><li>Perform cardiac surgical procedures, including coronary artery bypass grafting (CABG), valve repair and replacement, and other complex cardiac surgeries.</li><li>Evaluate patients and determine the most appropriate surgical treatment plans.</li><li>Manage patients with coronary artery disease, valvular heart disease, aortic conditions, and other cardiac disorders.</li><li>Provide comprehensive pre-operative assessments and post-operative management.</li><li>Monitor patients following surgery and manage potential surgical complications.</li><li>Collaborate with cardiologists, cardiac anaesthesiologists, intensivists, and other specialists.</li><li>Participate in emergency cardiac surgical interventions when required.</li><li>Supervise and guide junior surgeons and medical professionals.</li><li>Maintain accurate clinical documentation and ensure compliance with patient safety standards and UAE healthcare regulations.</li></ul>",
+   "socialSharingDescription": "Job OverviewWe are seeking qualified and experienced Specialist / Consultant Cardiac Surgeons to join leading healthcare facilities in the UAE. The successful candidates will be responsible for diagnosing and surgically managing patients with cardiovas...",
+   "employmentType": "Full-time",
+   "benefitsSection": "<ul><li>Competitive tax-free salary package.</li><li>Accommodation allowance.</li><li>Annual air tickets.</li><li>Medical insurance.</li><li>Family benefits, where applicable.</li><li>Attractive employment package.</li></ul><p></p>",
+   "requirementsSection": "<ul><li>Recognised specialist qualification in Cardiac Surgery / Cardiothoracic Surgery.</li><li>UK CCT, American Board, Australian/New Zealand Specialist Board, or equivalent recognised specialist qualification.</li><li>Relevant post-specialisation clinical experience.</li><li>Current professional registration or eligibility for UAE medical registration.</li><li>Strong surgical expertise, clinical judgement, and multidisciplinary teamwork skills.</li></ul>",
+   "url": "https://jobs.workable.com/view/jGX4XjmrqwsbHzTmpo9GHf/specialist-%2F-consultant-cardiac-surgeon--new-zealand-board-leading-hospitals-in-abu-dhabi-at-searchplus-hr",
+   "language": "en",
+   "locations": [
+    "Abu Dhabi, Abu Dhabi, United Arab Emirates"
+   ],
+   "location": {
+    "city": "Abu Dhabi",
+    "subregion": "Abu Dhabi",
+    "countryName": "United Arab Emirates"
+   },
+   "created": "2026-11-27T11:58:51.461Z",
+   "updated": "2026-11-27T11:58:51.461Z",
+   "company": {
+    "title": "SearchPlus HR"
+   },
+   "isFeatured": false,
+   "workplace": "on_site"
+  }
+ ]
+}

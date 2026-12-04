@@ -1,0 +1,89 @@
+"""LinkedIn's public guest job search (no account).
+
+Scraping LinkedIn is against its User Agreement: read the warning in the README before you
+turn this on. Searches come from sources/plan.py; descriptions are read one job at a time,
+later, only for jobs whose title passes.
+"""
+
+from typing import List, Set
+from urllib.parse import urlencode
+
+import requests
+from bs4 import BeautifulSoup
+
+from jobsieve.sieve import normalize_text
+from jobsieve.sources import base, plan
+from jobsieve.sources.base import Context, Job
+
+NAME = "LinkedIn"
+SEARCH_URL = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
+POSTING_URL = "https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{job_id}"
+
+
+def parse_search_page(page_html: str) -> List[Job]:
+    """Job cards from one page of guest search results (ten per page)."""
+    jobs: List[Job] = []
+    for card in BeautifulSoup(page_html, "html.parser").find_all("li"):
+        base_card = card.find("div", attrs={"data-entity-urn": True})
+        if not base_card:
+            continue
+        raw_id = base_card["data-entity-urn"].rsplit(":", 1)[-1]
+        title_el = card.find("h3", class_=lambda c: c and "base-search-card__title" in c)
+        title = normalize_text(title_el.get_text()) if title_el else ""
+        if not raw_id.isdigit() or not title:
+            continue
+        company_el = card.find("h4", class_=lambda c: c and "base-search-card__subtitle" in c)
+        loc_el = card.find("span", class_=lambda c: c and "job-search-card__location" in c)
+        time_el = card.find("time")
+        jobs.append(base.job(
+            NAME, f"linkedin:{raw_id}", raw_id, title,
+            normalize_text(company_el.get_text()) if company_el else "Unknown Company",
+            normalize_text(loc_el.get_text()) if loc_el else "",
+            f"https://www.linkedin.com/jobs/view/{raw_id}/",
+            posted_ago=normalize_text(time_el.get_text()) if time_el else "",
+            posted_date=time_el.get("datetime", "") if time_el else "",
+        ))
+    return jobs
+
+
+def parse_posting(page_html: str) -> str:
+    soup = BeautifulSoup(page_html, "html.parser")
+    desc = soup.find("div", class_=lambda c: c and ("show-more-less-html__markup" in c or "description__text" in c))
+    return normalize_text(desc.get_text(" ")) if desc else ""
+
+
+def fetch_description(session: requests.Session, raw_id: str) -> str:
+    """The job's public description, or "" when it could not be read."""
+    resp, _ = base.http_get(POSTING_URL.format(job_id=raw_id), session=session, retries=2, backoff=2.5, timeout=10)
+    return parse_posting(resp.text) if resp is not None else ""
+
+
+def scrape(ctx: Context, session: requests.Session) -> List[Job]:
+    searches = plan.linkedin_searches(ctx.profile)
+    jobs: List[Job] = []
+    seen: Set[str] = set()
+    failed: List[str] = []
+    seconds = max(3600, ctx.lookback_hours * 3600)
+
+    for search in searches:
+        for page in range(search.pages):
+            params = {"keywords": search.keywords, "location": search.location, "f_TPR": f"r{seconds}",
+                      "sortBy": "DD", "start": page * 10}
+            if search.remote_only:
+                params["f_WT"] = "2"
+            resp, error = base.http_get(f"{SEARCH_URL}?{urlencode(params)}", session=session)
+            if resp is None:
+                failed.append(f"{search.keywords} / {search.location}: {error}")
+                break
+            found = parse_search_page(resp.text)
+            for item in found:
+                if item["id"] not in seen:
+                    seen.add(item["id"])
+                    jobs.append(item)
+            base.pause(1.2)
+            if len(found) < 10:  # the last page
+                break
+
+    # A block page also answers 200, so nothing at all across every search is a warning sign.
+    ctx.health.record_requests(NAME, len(jobs), failed, len(searches), empty_note="returned no jobs, possibly blocked")
+    return jobs

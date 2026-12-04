@@ -1,0 +1,161 @@
+"""profile.yml: the one file a user edits. Read, checked, and turned into a Profile.
+
+Secrets (Gmail, API keys) never live in the profile: they come from the environment, set
+as GitHub Actions secrets or in a local .env file.
+"""
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import yaml
+
+from jobsieve.catalog import Catalog, Country, Stack
+
+LEVELS = ("junior", "mid", "senior")
+LANGUAGES = ("en", "ar")
+
+
+class ProfileError(ValueError):
+    """profile.yml is missing a field or has a value jobsieve does not understand."""
+
+
+@dataclass
+class Profile:
+    stack: Stack
+    level: str
+    max_years_experience: int
+    home: Country
+    relocate_to: List[Country]
+    remote: bool
+    highlight_skills: List[str] = field(default_factory=list)
+    email_language: str = "en"
+    # Send a short "nothing new" email on a day with no match (at most one a day).
+    daily_report: bool = True
+    extra_search_terms: List[str] = field(default_factory=list)
+    exclude_companies: List[str] = field(default_factory=list)
+    also_accept_stacks: List[str] = field(default_factory=list)
+    companies: Dict[str, List[str]] = field(default_factory=dict)
+
+
+@dataclass
+class Secrets:
+    gmail_user: str = ""
+    gmail_app_password: str = ""
+    recipient_email: str = ""
+    jsearch_key: str = ""
+
+    @classmethod
+    def from_environment(cls) -> "Secrets":
+        load_dotenv(Path.cwd() / ".env")
+        user = os.getenv("GMAIL_USER", "").strip()
+        return cls(
+            gmail_user=user,
+            # Google shows App Passwords in groups of four; the spaces are not part of it.
+            gmail_app_password=os.getenv("GMAIL_APP_PASSWORD", "").replace(" ", "").strip(),
+            recipient_email=os.getenv("RECIPIENT_EMAIL", "").strip() or user,
+            jsearch_key=os.getenv("JSEARCH_RAPIDAPI_KEY", "").strip(),
+        )
+
+
+def load_dotenv(path: Path) -> None:
+    """Fill the environment from a local .env file, for runs on your own machine."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+def _country(catalog: Catalog, code: Any, field_name: str) -> Country:
+    code = str(code or "").strip().upper()
+    if code not in catalog.countries:
+        known = ", ".join(sorted(catalog.countries))
+        raise ProfileError(f"{field_name}: '{code}' is not a country jobsieve knows. Use one of: {known}")
+    return catalog.countries[code]
+
+
+def _string_list(raw: Dict[str, Any], key: str) -> List[str]:
+    value = raw.get(key) or []
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, list):
+        raise ProfileError(f"{key}: expected a list, for example [a, b]")
+    return [str(item).strip() for item in value if str(item).strip()]
+
+
+def parse_profile(raw: Dict[str, Any], catalog: Catalog) -> Profile:
+    if not isinstance(raw, dict):
+        raise ProfileError("profile.yml is empty or is not a list of 'key: value' lines")
+
+    stack_key = str(raw.get("stack", "")).strip().lower()
+    if stack_key not in catalog.stacks:
+        raise ProfileError(f"stack: '{stack_key}' is not supported. Use one of: {', '.join(catalog.stacks)}")
+
+    level = str(raw.get("level", "junior")).strip().lower()
+    if level not in LEVELS:
+        raise ProfileError(f"level: use one of {', '.join(LEVELS)}")
+
+    try:
+        max_years = int(raw.get("max_years_experience", 3))
+    except (TypeError, ValueError):
+        raise ProfileError("max_years_experience: expected a whole number, for example 3") from None
+    if not 0 <= max_years <= 30:
+        raise ProfileError("max_years_experience: expected a number from 0 to 30")
+
+    language = str(raw.get("email_language", "en")).strip().lower()
+    if language not in LANGUAGES:
+        raise ProfileError(f"email_language: use one of {', '.join(LANGUAGES)}")
+
+    home = _country(catalog, raw.get("home_country"), "home_country")
+    relocate_to = [_country(catalog, code, "relocate_to") for code in _string_list(raw, "relocate_to")]
+    relocate_to = [c for c in relocate_to if c.code != home.code]
+
+    stack = catalog.stacks[stack_key]
+    skill_names = {name.lower(): name for name, _ in stack.skills}
+    highlight = []
+    for name in _string_list(raw, "highlight_skills"):
+        if name.lower() not in skill_names:
+            raise ProfileError(f"highlight_skills: '{name}' is not a {stack.label} skill jobsieve knows. "
+                               f"Use names from: {', '.join(skill_names.values())}")
+        highlight.append(skill_names[name.lower()])
+
+    also_accept = [s.lower() for s in _string_list(raw, "also_accept_stacks")]
+    for key in also_accept:
+        if key not in catalog.stacks:
+            raise ProfileError(f"also_accept_stacks: '{key}' is not a stack jobsieve knows")
+
+    companies_raw = raw.get("companies") or {}
+    if not isinstance(companies_raw, dict):
+        raise ProfileError("companies: expected greenhouse / ashby / smartrecruiters lists")
+    companies = {kind: _string_list(companies_raw, kind) for kind in ("greenhouse", "ashby", "smartrecruiters")}
+
+    return Profile(
+        stack=stack,
+        level=level,
+        max_years_experience=max_years,
+        home=home,
+        relocate_to=relocate_to,
+        remote=bool(raw.get("remote", True)),
+        highlight_skills=highlight,
+        email_language=language,
+        daily_report=bool(raw.get("daily_report", True)),
+        extra_search_terms=_string_list(raw, "extra_search_terms"),
+        exclude_companies=[c.lower() for c in _string_list(raw, "exclude_companies")],
+        also_accept_stacks=also_accept,
+        companies=companies,
+    )
+
+
+def load_profile(path: Path, catalog: Catalog) -> Profile:
+    if not path.exists():
+        raise ProfileError(f"{path.name} not found. Copy profile.example.yml to profile.yml and fill it in, "
+                           "or make one with the setup page.")
+    try:
+        raw: Optional[Dict[str, Any]] = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        raise ProfileError(f"{path.name} is not valid YAML: {exc}") from None
+    return parse_profile(raw or {}, catalog)

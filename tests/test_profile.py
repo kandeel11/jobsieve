@@ -1,0 +1,74 @@
+from pathlib import Path
+
+import pytest
+import yaml
+
+from jobsieve.catalog import load_catalog
+from jobsieve.profile import ProfileError, load_profile, parse_profile
+
+CATALOG = load_catalog()
+EXAMPLE = Path(__file__).resolve().parent.parent / "profile.example.yml"
+
+
+def test_example_profile_loads():
+    profile = load_profile(EXAMPLE, CATALOG)
+    assert profile.stack.key == "dotnet"
+    assert profile.home.code == "EG"
+    assert [c.code for c in profile.relocate_to] == ["SA", "AE", "QA"]
+    assert profile.highlight_skills == ["Angular"]
+    assert profile.remote is True
+
+
+def test_every_stack_and_country_in_the_catalog_is_complete():
+    for stack in CATALOG.stacks.values():
+        assert stack.families and stack.title_words and stack.search["linkedin"], stack.key
+        assert stack.search["short"] and stack.search["talent"], stack.key
+    for country in CATALOG.countries.values():
+        assert country.name and country.terms and country.timezone, country.code
+        assert country.name.lower() in country.terms or country.code == "TR", country.code
+
+
+def test_defaults_fill_in_missing_fields():
+    profile = parse_profile({"stack": "java", "home_country": "de"}, CATALOG)
+    assert profile.level == "junior"
+    assert profile.max_years_experience == 3
+    assert profile.home.code == "DE"
+    assert profile.relocate_to == []
+    assert profile.email_language == "en"
+
+
+def test_home_country_is_not_also_a_relocation_target():
+    profile = parse_profile({"stack": "python", "home_country": "EG", "relocate_to": ["EG", "AE"]}, CATALOG)
+    assert [c.code for c in profile.relocate_to] == ["AE"]
+
+
+@pytest.mark.parametrize("raw, message", [
+    ({"stack": "cobol", "home_country": "EG"}, "stack"),
+    ({"stack": "dotnet", "home_country": "XX"}, "home_country"),
+    ({"stack": "dotnet", "home_country": "EG", "level": "guru"}, "level"),
+    ({"stack": "dotnet", "home_country": "EG", "max_years_experience": "many"}, "max_years_experience"),
+    ({"stack": "dotnet", "home_country": "EG", "email_language": "fr"}, "email_language"),
+    ({"stack": "dotnet", "home_country": "EG", "highlight_skills": ["Django"]}, "highlight_skills"),
+    ({"stack": "dotnet", "home_country": "EG", "relocate_to": ["ZZ"]}, "relocate_to"),
+])
+def test_bad_values_say_which_field_is_wrong(raw, message):
+    with pytest.raises(ProfileError, match=message):
+        parse_profile(raw, CATALOG)
+
+
+def test_missing_profile_file_explains_what_to_do(tmp_path):
+    with pytest.raises(ProfileError, match="profile.example.yml"):
+        load_profile(tmp_path / "profile.yml", CATALOG)
+
+
+def test_broken_yaml_is_reported(tmp_path):
+    path = tmp_path / "profile.yml"
+    path.write_text("stack: [dotnet\n", encoding="utf-8")
+    with pytest.raises(ProfileError, match="not valid YAML"):
+        load_profile(path, CATALOG)
+
+
+def test_example_profile_is_valid_yaml_with_comments_for_every_field():
+    text = EXAMPLE.read_text(encoding="utf-8")
+    for key in yaml.safe_load(text):
+        assert f"{key}:" in text

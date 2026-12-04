@@ -1,0 +1,41 @@
+name: Setup page
+
+# Publishes site/ with the catalog to GitHub Pages. Only in the template repository:
+# copies made from the template do not need their own setup page.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'catalog/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event.repository.is_template
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the page
+        run: |
+          mkdir -p _site/catalog
+          cp -r site/. _site/
+          cp catalog/*.json _site/catalog/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

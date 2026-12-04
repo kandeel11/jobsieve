@@ -1,0 +1,230 @@
+"""One run: fetch new jobs, keep the ones that fit profile.yml, email them.
+
+    python -m jobsieve                 # a normal run (needs the Gmail secrets)
+    python -m jobsieve --dry-run       # fetch and filter, write data/latest_digest.html, send nothing
+"""
+
+import argparse
+import datetime
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Dict, List, Optional, Set
+
+import requests
+
+from jobsieve import mailer, store
+from jobsieve.catalog import load_catalog
+from jobsieve.digest import Digest, quiet_report_kind
+from jobsieve.profile import ProfileError, Secrets, load_profile
+from jobsieve.sieve import REGION_ORDER, Evaluation, Sieve, make_job_signature
+from jobsieve.sources import base, collect, google_jobs, linkedin, talent
+from jobsieve.sources.base import Context, Job, SourceHealth
+from jobsieve.texts import rejection_group
+
+# Job pages read per run, per source. LinkedIn blocks a client that reads too many at once.
+# Jobs past the budget wait for the next run instead of being judged without a description.
+MAX_DESCRIPTION_FETCHES = {linkedin.NAME: 60, talent.NAME: 40}
+
+
+@dataclass
+class Outcome:
+    matched: List[Job] = field(default_factory=list)
+    stats: Dict[str, int] = field(default_factory=lambda: {"fetched": 0, "new": 0, "rejected": 0, "deferred": 0})
+    reasons: Dict[str, int] = field(default_factory=dict)
+
+
+def fetch_description(job: Job, session: requests.Session) -> str:
+    if job["source"] == linkedin.NAME:
+        return linkedin.fetch_description(session, job["raw_id"])
+    return talent.fetch_description(session, job["url"])
+
+
+def new_candidates(candidates: List[Job], seen: store.Seen, recheck: bool) -> List[Job]:
+    """Drop jobs already sent or rejected, and repeats inside this run (same company and title)."""
+    fresh: List[Job] = []
+    batch: Set[str] = set()
+    for job in candidates:
+        signature = make_job_signature(job["company"], job["title"])
+        job["signature"] = signature
+        if job["id"] in seen["ids"] or signature in seen["signatures"] or signature in batch:
+            continue
+        if job["id"] in seen["rejected"] and not recheck:
+            continue
+        batch.add(signature)
+        fresh.append(job)
+    return fresh
+
+
+def judge(candidates: List[Job], sieve: Sieve, seen: store.Seen, session: requests.Session,
+          now_iso: str, recheck: bool = False) -> Outcome:
+    outcome = Outcome()
+    fresh = new_candidates(candidates, seen, recheck)
+    outcome.stats.update(fetched=len(candidates), new=len(fresh))
+    fetches: Dict[str, int] = {}
+
+    for job in fresh:
+        description = job.get("description", "")
+        missing = fetched = False
+
+        # The title and company are free to check, so check them before spending a request.
+        ok, reason = sieve.is_title_acceptable(job["title"])
+        if ok:
+            ok, reason = sieve.is_company_acceptable(job["company"])
+        source = job["source"]
+        if ok and "description" not in job and source in MAX_DESCRIPTION_FETCHES:
+            if fetches.get(source, 0) >= MAX_DESCRIPTION_FETCHES[source]:
+                outcome.stats["deferred"] += 1
+                continue
+            description = fetch_description(job, session)
+            fetches[source] = fetches.get(source, 0) + 1
+            fetched, missing = bool(description), not description
+            base.pause(0.6)
+
+        if ok:
+            result = sieve.evaluate(job["title"], job["company"], job["location"], description,
+                                    remote_hint=job.get("remote_hint", False), description_missing=missing)
+        else:
+            result = Evaluation(False, reason)
+
+        if not result.accepted:
+            if not result.definitive:
+                outcome.stats["deferred"] += 1
+            else:
+                outcome.stats["rejected"] += 1
+                group = rejection_group(result.reason)
+                outcome.reasons[group] = outcome.reasons.get(group, 0) + 1
+                # Worth remembering only when judging it cost a request; the rest is free to redo.
+                if fetched:
+                    store.remember_rejected(seen, job, result.reason, now_iso)
+            print(f"  [SKIP] {job['title']} @ {job['company']} ({job['location']}) -> {result.reason}")
+            continue
+
+        job.update(description=description, match_score=result.score, matched_skills=result.skills,
+                   region=result.region, min_years=result.min_years, junior=result.junior,
+                   stack_not_named=result.stack_not_named)
+        outcome.matched.append(job)
+        print(f"  [MATCH {result.score}] {job['title']} @ {job['company']} ({job['location']}, {source})")
+
+    outcome.matched.sort(key=lambda j: (REGION_ORDER.index(j["region"]), -j["match_score"]))
+    return outcome
+
+
+def local_now(timezone: str) -> datetime.datetime:
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.datetime.now(ZoneInfo(timezone))
+    except Exception:  # no time zone database on this machine
+        return datetime.datetime.now(datetime.timezone.utc)
+
+
+def write_step_summary(outcome: Outcome, health: SourceHealth) -> None:
+    """Shown on the run's page in GitHub Actions."""
+    path = os.getenv("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    s = outcome.stats
+    lines = [
+        "## jobsieve", "",
+        f"- Fetched: **{s['fetched']}** · new: **{s['new']}** · matched: **{len(outcome.matched)}** · "
+        f"rejected: **{s['rejected']}** · left for next run: **{s['deferred']}**",
+        f"- Sources: {health.as_text()}", "",
+    ]
+    if outcome.matched:
+        lines += ["| Score | Job | Company | Location |", "|---|---|---|---|"]
+        lines += [f"| {j['match_score']} | [{j['title']}]({j['url']}) | {j['company']} | {j['location']} |"
+                  for j in outcome.matched]
+    with open(path, "a", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def parse_args(argv: Optional[List[str]]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="jobsieve", description="Fetch new jobs, keep the ones that fit you, email them.")
+    parser.add_argument("--profile", type=Path, default=Path("profile.yml"), help="Your profile (default: profile.yml)")
+    parser.add_argument("--data-dir", type=Path, default=Path("data"), help="Where seen_jobs.json lives (default: data)")
+    parser.add_argument("--lookback-hours", type=int, default=24, help="How far back to search (default: 24)")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="Fetch and filter, write data/latest_digest.html, send nothing and change nothing")
+    parser.add_argument("--skip-google-jobs", action="store_true", help="Do not read Google Jobs this run")
+    parser.add_argument("--recheck", action="store_true", help="Judge again jobs turned down on earlier runs")
+    return parser.parse_args(argv)
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    args = parse_args(argv)
+    catalog = load_catalog()
+    try:
+        profile = load_profile(args.profile, catalog)
+    except ProfileError as exc:
+        print(f"[ERROR] {exc}")
+        return 2
+
+    secrets = Secrets.from_environment()
+    if not args.dry_run and not (secrets.gmail_user and secrets.gmail_app_password):
+        print("[ERROR] GMAIL_USER and GMAIL_APP_PASSWORD must be set (repository secrets, or .env on your "
+              "machine). Use --dry-run to try it without sending.")
+        return 1
+
+    now_local = local_now(profile.home.timezone)
+    today, day = now_local.date().isoformat(), now_local.strftime("%d/%m")
+    run_time = now_local.strftime("%Y-%m-%d %H:%M ") + profile.home.timezone
+    print(f"=== jobsieve: {profile.stack.label} jobs for {profile.home.name} ({run_time}) ===")
+
+    seen_path = args.data_dir / "seen_jobs.json"
+    seen = store.load(seen_path)
+    print(f"[INFO] {len(seen['ids'])} sent and {len(seen['rejected'])} rejected jobs remembered")
+
+    sieve = Sieve(profile, catalog)
+    ctx = Context(sieve=sieve, catalog=catalog, health=SourceHealth(), lookback_hours=args.lookback_hours, secrets=secrets)
+    session = requests.Session()
+
+    google_skip = None
+    if args.skip_google_jobs:
+        google_skip = "skipped this run"
+    elif not google_jobs.due(seen["meta"], today):
+        google_skip = "already read today"
+    candidates = collect(ctx, session, google_skip)
+    if google_skip is None and secrets.jsearch_key:
+        # Counted as done even when it failed: a used-up quota fails the same way an hour later.
+        seen["meta"]["last_google_jobs_date"] = today
+    print(f"[INFO] Sources -> {ctx.health.as_text()}")
+
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    outcome = judge(candidates, sieve, seen, session, now_utc.isoformat(), args.recheck)
+    write_step_summary(outcome, ctx.health)
+
+    if ctx.health.all_failed:
+        print("[ERROR] Every source failed. Nothing was checked this run.")
+        return 1
+
+    digest = Digest(profile)
+    if args.dry_run:
+        preview = args.data_dir / "latest_digest.html"
+        preview.parent.mkdir(parents=True, exist_ok=True)
+        preview.write_text(digest.html(outcome.matched, run_time, ctx.health), encoding="utf-8")
+        print(f"[DRY-RUN] {len(outcome.matched)} jobs would be sent. Preview: {preview}")
+        return 0
+
+    if outcome.matched:
+        subject = digest.subject(len(outcome.matched), day)
+        sent = mailer.send(secrets, subject, digest.plain_text(subject, outcome.matched, ctx.health),
+                           digest.html(outcome.matched, run_time, ctx.health))
+        if not sent:
+            print("[WARN] The email was not sent, so these jobs will be tried again next run.")
+            store.save(seen, seen_path, now_utc)
+            return 1
+        for job in outcome.matched:
+            store.remember_sent(seen, job, now_utc.isoformat())
+        seen["meta"]["last_email_date"] = today
+    else:
+        print("[INFO] No new matching jobs this run.")
+        kind = quiet_report_kind(seen["meta"], today, bool(ctx.health.failures), now_utc, profile.daily_report)
+        if kind:
+            subject, body = digest.quiet_report(kind, ctx.health, outcome.stats, outcome.reasons, run_time, day)
+            if mailer.send(secrets, subject, body):
+                seen["meta"]["last_email_date"] = today
+                if kind == "alert":
+                    seen["meta"]["last_alert_at"] = now_utc.isoformat()
+
+    store.save(seen, seen_path, now_utc)
+    return 0
