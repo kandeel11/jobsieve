@@ -1,0 +1,56 @@
+# jobsieve profile
+#
+# This is the only file you need to edit. Copy it to profile.yml (or let the setup page
+# write it for you), change the values, and commit. Everything below has a sensible default.
+#
+# Secrets do NOT go here. Your Gmail address and App Password are GitHub Actions secrets.
+
+# The stack you work with. One of:
+#   dotnet, java, python, node, php, go, ruby, frontend, mobile
+stack: dotnet
+
+# Your level. Decides which titles are skipped:
+#   junior - skips senior, lead, principal, manager...
+#   mid    - skips lead, principal, manager, intern...
+#   senior - skips junior, intern, graduate, director...
+level: junior
+
+# Jobs that ask for more years of experience than this are skipped.
+max_years_experience: 3
+
+# Where you live: a two-letter country code (see catalog/countries.json).
+home_country: EG
+
+# Countries you would move to for an on-site job. Leave the list empty for none.
+relocate_to: [SA, AE, QA]
+
+# Also send remote jobs that are open to people living in your country.
+remote: true
+
+# Skills that earn a job extra points when it asks for them.
+# Names come from your stack's skill list in catalog/stacks.json.
+highlight_skills: [Angular]
+
+# Language of the email: en (English) or ar (Arabic).
+email_language: en
+
+# Optional ---------------------------------------------------------------------------------
+
+# Extra phrases to search for, on top of the ones your stack already uses.
+extra_search_terms: []
+
+# Companies whose jobs you never want to see (matched as part of the company name).
+exclude_companies: []
+
+# Other stacks whose job titles you are happy to see, for example [frontend] for a
+# full-stack developer who would take an Angular job.
+also_accept_stacks: []
+
+# More companies to read directly from their hiring pages, by board name:
+#   greenhouse: boards-api.greenhouse.io/v1/boards/<name>/jobs
+#   ashby:      api.ashbyhq.com/posting-api/job-board/<name>
+#   smartrecruiters: api.smartrecruiters.com/v1/companies/<name>/postings
+companies:
+  greenhouse: []
+  ashby: []
+  smartrecruiters: []

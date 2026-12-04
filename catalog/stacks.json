@@ -1,0 +1,292 @@
+{
+  "dotnet": {
+    "label": ".NET",
+    "families": {
+      "csharp": "(?<![a-z0-9])c#|\\bc sharp\\b",
+      "dotnet": "(?<![a-z0-9])\\.net\\b|\\bdotnet\\b|\\bdot net\\b",
+      "aspnet": "\\basp\\.net\\b|\\bblazor\\b",
+      "efcore": "\\bentity framework\\b|\\bef core\\b"
+    },
+    "min_families": 2,
+    "title_words": [".net", "c#", "asp.net", "dotnet", "blazor"],
+    "description_words": [".net", "c#", "asp.net", "dotnet", "blazor"],
+    "skills": [
+      ["Angular", "\\bangular\\b"],
+      ["React", "\\breact(?:\\.js|js)?\\b(?! native)"],
+      ["TypeScript", "\\btypescript\\b"],
+      ["SQL Server", "\\b(?:ms[- ]?sql|sql server|t-sql|mssql)\\b"],
+      ["EF Core", "\\b(?:entity framework|ef core)\\b"],
+      ["Web API", "\\b(?:web api|rest(?:ful)? apis?)\\b"],
+      ["Clean Architecture", "\\bclean architecture\\b"],
+      ["DDD", "\\b(?:ddd|domain[- ]driven design)\\b"],
+      ["CQRS", "\\b(?:cqrs|mediatr)\\b"],
+      ["Redis", "\\bredis\\b"],
+      ["Docker", "\\bdocker\\b"],
+      ["Azure", "\\bazure\\b"],
+      ["CI/CD", "\\b(?:ci/cd|github actions|azure devops)\\b"],
+      ["Unit Testing", "\\b(?:xunit|nunit|unit tests?|unit testing)\\b"],
+      ["SignalR", "\\bsignalr\\b"],
+      ["Microservices", "\\bmicroservices?\\b"]
+    ],
+    "search": {
+      "linkedin": [".NET Developer", "ASP.NET Core", "C# Developer", "Full Stack .NET"],
+      "short": [".net", "c#"],
+      "talent": [".net developer", "asp.net"],
+      "remotive": ".net",
+      "remoteok_tag": "dotnet",
+      "wwr": ["remote-back-end-programming-jobs", "remote-full-stack-programming-jobs"]
+    },
+    "remote_companies": {"greenhouse": ["bitwarden", "octopusdeploy"], "ashby": []}
+  },
+  "java": {
+    "label": "Java",
+    "families": {
+      "java": "\\bjava\\b(?!script)",
+      "spring": "\\bspring(?: boot| framework)?\\b",
+      "jpa": "\\bhibernate\\b|\\bjpa\\b",
+      "jvm": "\\bjvm\\b|\\bmaven\\b|\\bgradle\\b"
+    },
+    "min_families": 2,
+    "title_words": ["java", "spring", "spring boot", "j2ee", "jee"],
+    "description_words": ["java", "spring", "spring boot", "hibernate"],
+    "skills": [
+      ["Spring Boot", "\\bspring boot\\b"],
+      ["Microservices", "\\bmicroservices?\\b"],
+      ["Hibernate / JPA", "\\b(?:hibernate|jpa)\\b"],
+      ["Kafka", "\\bkafka\\b"],
+      ["SQL", "\\b(?:sql|postgres(?:ql)?|mysql|oracle)\\b"],
+      ["Docker", "\\bdocker\\b"],
+      ["Kubernetes", "\\b(?:kubernetes|k8s)\\b"],
+      ["AWS", "\\baws\\b"],
+      ["JUnit", "\\b(?:junit|mockito)\\b"],
+      ["Angular", "\\bangular\\b"],
+      ["React", "\\breact(?:\\.js|js)?\\b(?! native)"]
+    ],
+    "search": {
+      "linkedin": ["Java Developer", "Spring Boot Developer", "Java Software Engineer"],
+      "short": ["java", "spring boot"],
+      "talent": ["java developer", "spring boot"],
+      "remotive": "java",
+      "remoteok_tag": "java",
+      "wwr": ["remote-back-end-programming-jobs", "remote-full-stack-programming-jobs"]
+    },
+    "remote_companies": {"greenhouse": [], "ashby": []}
+  },
+  "python": {
+    "label": "Python",
+    "families": {
+      "python": "\\bpython\\b",
+      "django": "\\bdjango\\b",
+      "flask": "\\bflask\\b",
+      "fastapi": "\\bfastapi\\b"
+    },
+    "min_families": 1,
+    "title_words": ["python", "django", "flask", "fastapi"],
+    "description_words": ["python", "django", "flask", "fastapi"],
+    "skills": [
+      ["Django", "\\bdjango\\b"],
+      ["FastAPI", "\\bfastapi\\b"],
+      ["Flask", "\\bflask\\b"],
+      ["PostgreSQL", "\\bpostgres(?:ql)?\\b"],
+      ["Celery", "\\bcelery\\b"],
+      ["Redis", "\\bredis\\b"],
+      ["Docker", "\\bdocker\\b"],
+      ["AWS", "\\baws\\b"],
+      ["REST APIs", "\\brest(?:ful)? apis?\\b"],
+      ["pytest", "\\bpytest\\b"]
+    ],
+    "search": {
+      "linkedin": ["Python Developer", "Django Developer", "Backend Python Engineer"],
+      "short": ["python", "django"],
+      "talent": ["python developer", "django"],
+      "remotive": "python",
+      "remoteok_tag": "python",
+      "wwr": ["remote-back-end-programming-jobs", "remote-full-stack-programming-jobs"]
+    },
+    "remote_companies": {"greenhouse": [], "ashby": []}
+  },
+  "node": {
+    "label": "Node.js",
+    "families": {
+      "node": "\\bnode(?:\\.js|js)?\\b",
+      "express": "\\bexpress(?:\\.js|js)?\\b",
+      "nestjs": "\\bnest(?:\\.js|js)\\b"
+    },
+    "min_families": 1,
+    "title_words": ["node", "nodejs", "node.js", "nestjs", "express", "mean", "mern"],
+    "description_words": ["node.js", "nodejs", "nestjs", "express.js"],
+    "skills": [
+      ["TypeScript", "\\btypescript\\b"],
+      ["NestJS", "\\bnest(?:\\.js|js)\\b"],
+      ["Express", "\\bexpress(?:\\.js|js)?\\b"],
+      ["MongoDB", "\\bmongo(?:db)?\\b"],
+      ["PostgreSQL", "\\bpostgres(?:ql)?\\b"],
+      ["Redis", "\\bredis\\b"],
+      ["GraphQL", "\\bgraphql\\b"],
+      ["Docker", "\\bdocker\\b"],
+      ["AWS", "\\baws\\b"],
+      ["React", "\\breact(?:\\.js|js)?\\b(?! native)"]
+    ],
+    "search": {
+      "linkedin": ["Node.js Developer", "Backend Node.js Engineer", "NestJS Developer"],
+      "short": ["node.js", "nestjs"],
+      "talent": ["node.js developer", "nestjs"],
+      "remotive": "node",
+      "remoteok_tag": "node",
+      "wwr": ["remote-back-end-programming-jobs", "remote-full-stack-programming-jobs"]
+    },
+    "remote_companies": {"greenhouse": [], "ashby": []}
+  },
+  "php": {
+    "label": "PHP",
+    "families": {
+      "php": "\\bphp\\b",
+      "laravel": "\\blaravel\\b",
+      "symfony": "\\bsymfony\\b"
+    },
+    "min_families": 1,
+    "title_words": ["php", "laravel", "symfony", "wordpress", "drupal", "magento"],
+    "description_words": ["php", "laravel", "symfony"],
+    "skills": [
+      ["Laravel", "\\blaravel\\b"],
+      ["Symfony", "\\bsymfony\\b"],
+      ["MySQL", "\\bmysql\\b"],
+      ["Vue", "\\bvue(?:\\.js|js)?\\b"],
+      ["React", "\\breact(?:\\.js|js)?\\b(?! native)"],
+      ["Redis", "\\bredis\\b"],
+      ["Docker", "\\bdocker\\b"],
+      ["REST APIs", "\\brest(?:ful)? apis?\\b"]
+    ],
+    "search": {
+      "linkedin": ["PHP Developer", "Laravel Developer", "Backend PHP Engineer"],
+      "short": ["php", "laravel"],
+      "talent": ["php developer", "laravel"],
+      "remotive": "php",
+      "remoteok_tag": "php",
+      "wwr": ["remote-back-end-programming-jobs", "remote-full-stack-programming-jobs"]
+    },
+    "remote_companies": {"greenhouse": [], "ashby": []}
+  },
+  "go": {
+    "label": "Go",
+    "families": {
+      "golang": "\\bgolang\\b",
+      "go": "\\bgo (?:developer|engineer|language|programming)\\b|\\b(?:in|with|using) go\\b|\\bgo(?=\\s*[,/]\\s*(?:python|java|rust|node|c\\+\\+|kotlin))"
+    },
+    "min_families": 1,
+    "title_words": ["golang", "go developer", "go engineer", "go backend"],
+    "description_words": ["golang"],
+    "skills": [
+      ["gRPC", "\\bgrpc\\b"],
+      ["Kubernetes", "\\b(?:kubernetes|k8s)\\b"],
+      ["Docker", "\\bdocker\\b"],
+      ["PostgreSQL", "\\bpostgres(?:ql)?\\b"],
+      ["Kafka", "\\bkafka\\b"],
+      ["Redis", "\\bredis\\b"],
+      ["Microservices", "\\bmicroservices?\\b"],
+      ["AWS", "\\baws\\b"]
+    ],
+    "search": {
+      "linkedin": ["Golang Developer", "Go Backend Engineer"],
+      "short": ["golang"],
+      "talent": ["golang developer"],
+      "remotive": "golang",
+      "remoteok_tag": "golang",
+      "wwr": ["remote-back-end-programming-jobs"]
+    },
+    "remote_companies": {"greenhouse": [], "ashby": []}
+  },
+  "ruby": {
+    "label": "Ruby",
+    "families": {
+      "ruby": "\\bruby\\b",
+      "rails": "\\brails\\b|\\bror\\b"
+    },
+    "min_families": 1,
+    "title_words": ["ruby", "rails", "ruby on rails", "ror"],
+    "description_words": ["ruby", "rails"],
+    "skills": [
+      ["Rails", "\\brails\\b"],
+      ["PostgreSQL", "\\bpostgres(?:ql)?\\b"],
+      ["Sidekiq", "\\bsidekiq\\b"],
+      ["Redis", "\\bredis\\b"],
+      ["RSpec", "\\brspec\\b"],
+      ["Docker", "\\bdocker\\b"],
+      ["React", "\\breact(?:\\.js|js)?\\b(?! native)"]
+    ],
+    "search": {
+      "linkedin": ["Ruby on Rails Developer", "Ruby Developer"],
+      "short": ["ruby on rails"],
+      "talent": ["ruby on rails"],
+      "remotive": "ruby",
+      "remoteok_tag": "ruby",
+      "wwr": ["remote-back-end-programming-jobs", "remote-full-stack-programming-jobs"]
+    },
+    "remote_companies": {"greenhouse": [], "ashby": []}
+  },
+  "frontend": {
+    "label": "Front-end",
+    "families": {
+      "react": "\\breact(?:\\.js|js)?\\b(?! native)",
+      "angular": "\\bangular\\b",
+      "vue": "\\bvue(?:\\.js|js)?\\b",
+      "frontend": "\\bfront[- ]?end\\b"
+    },
+    "min_families": 1,
+    "title_words": ["react", "angular", "vue", "frontend", "front end", "front-end", "next.js", "ui developer"],
+    "description_words": ["react", "angular", "vue.js", "vue"],
+    "skills": [
+      ["React", "\\breact(?:\\.js|js)?\\b(?! native)"],
+      ["Angular", "\\bangular\\b"],
+      ["Vue", "\\bvue(?:\\.js|js)?\\b"],
+      ["TypeScript", "\\btypescript\\b"],
+      ["Next.js", "\\bnext(?:\\.js|js)\\b"],
+      ["Redux", "\\bredux\\b"],
+      ["RxJS", "\\brxjs\\b"],
+      ["Tailwind", "\\btailwind\\b"],
+      ["Testing", "\\b(?:jest|cypress|playwright|testing library)\\b"],
+      ["Figma", "\\bfigma\\b"]
+    ],
+    "search": {
+      "linkedin": ["Frontend Developer", "React Developer", "Angular Developer"],
+      "short": ["react", "angular", "frontend"],
+      "talent": ["frontend developer", "react developer"],
+      "remotive": "react",
+      "remoteok_tag": "react",
+      "wwr": ["remote-front-end-programming-jobs", "remote-full-stack-programming-jobs"]
+    },
+    "remote_companies": {"greenhouse": [], "ashby": []}
+  },
+  "mobile": {
+    "label": "Mobile",
+    "families": {
+      "flutter": "\\bflutter\\b|\\bdart\\b",
+      "android": "\\bandroid\\b|\\bjetpack compose\\b",
+      "ios": "\\bios\\b|\\bswift(?:ui)?\\b",
+      "react_native": "\\breact native\\b"
+    },
+    "min_families": 1,
+    "title_words": ["flutter", "android", "ios", "mobile", "react native", "swift", "kotlin"],
+    "description_words": ["flutter", "android", "ios", "swift", "react native"],
+    "skills": [
+      ["Flutter", "\\bflutter\\b"],
+      ["Dart", "\\bdart\\b"],
+      ["Kotlin", "\\bkotlin\\b"],
+      ["Swift", "\\bswift\\b"],
+      ["Jetpack Compose", "\\bjetpack compose\\b"],
+      ["SwiftUI", "\\bswiftui\\b"],
+      ["React Native", "\\breact native\\b"],
+      ["Firebase", "\\bfirebase\\b"],
+      ["REST APIs", "\\brest(?:ful)? apis?\\b"]
+    ],
+    "search": {
+      "linkedin": ["Flutter Developer", "Android Developer", "iOS Developer"],
+      "short": ["flutter", "android", "ios"],
+      "talent": ["flutter developer", "mobile developer"],
+      "remotive": "flutter",
+      "remoteok_tag": "mobile",
+      "wwr": ["remote-full-stack-programming-jobs"]
+    },
+    "remote_companies": {"greenhouse": [], "ashby": []}
+  }
+}
