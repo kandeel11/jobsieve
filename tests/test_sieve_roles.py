@@ -35,7 +35,7 @@ def test_project_manager_titles_pass(title):
     ("Sales Manager", "role"),
     ("Account Manager", "not_stack"),
     ("Engineering Manager", "not_stack"),
-    (".NET Developer", "stack"),
+    (".NET Developer", "not_stack"),
 ])
 def test_project_manager_rejects_other_jobs(title, group):
     result = PM.evaluate(title, "Acme", "Cairo, Egypt", SOFTWARE_PM)
@@ -82,7 +82,9 @@ QA_AD = "Write test cases, report bugs in Jira, automate web tests with Selenium
 
 
 @pytest.mark.parametrize("title", ["QA Engineer", "Software Tester", "Test Automation Engineer", "Junior SDET",
-                                   "Quality Assurance Engineer", "Manual Tester"])
+                                   "Quality Assurance Engineer", "Manual Tester",
+                                   # Live run: dropped as "another stack" for the word Python.
+                                   "UI Automation Engineer with Python and Networking"])
 def test_qa_titles_pass(title):
     result = QA.evaluate(title, "Acme", "Cairo, Egypt", QA_AD)
     assert result.accepted, result.reason
@@ -90,6 +92,8 @@ def test_qa_titles_pass(title):
 
 
 @pytest.mark.parametrize("title", ["QC Engineer - Food Production", "Quality Assurance Specialist - Pharmaceutical",
+                                   # Live run, WeWorkRemotely: a nursing job reached a QA digest.
+                                   "Registered Nurse (RN) Medicare Quality Assurance Reviewer",
                                    "QA/QC Civil Engineer", "Textile Quality Inspector"])
 def test_factory_quality_jobs_are_not_software_qa(title):
     assert not QA.evaluate(title, "Acme", "Cairo, Egypt", QA_AD).accepted

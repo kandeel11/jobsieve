@@ -195,7 +195,9 @@ class Sieve:
 
         accepted = {entry.key for entry in self._entries}
         own_words = {w for key in accepted for w in catalog.stacks[key].title_words}
-        others = [s for s in catalog.stacks.values() if s.key not in accepted]
+        # A language in a role's title is not another job: "UI Automation Engineer with Python"
+        # is still QA. Roles only skip the stacks no catalog entry covers (embedded, COBOL...).
+        others = [] if self.stack.is_role else [s for s in catalog.stacks.values() if s.key not in accepted]
         self.other_stack_title_words = [
             w for w in _unique([w for s in others for w in s.title_words] + wordlists.OTHER_TITLE_WORDS)
             if w not in own_words

@@ -90,13 +90,15 @@
       "qa": "\\bqa\\b|\\bquality assurance\\b|\\bquality engineer\\b",
       "tester": "\\b(?:software |manual |automation )?testers?\\b",
       "test": "\\btest(?:ing)? (?:automation|engineer|analyst|specialist)\\b|\\b(?:automation|software) test(?:ing)?\\b",
-      "sdet": "\\bsdet\\b"
+      "sdet": "\\bsdet\\b",
+      "automation": "\\b(?:ui|web|mobile|qa|test|e2e) automation\\b"
     },
     "unblock": ["qa", "tester", "test engineer", "test automation"],
     "excluded_title_words": [
       "food", "pharma", "pharmaceutical", "production", "qc", "quality control", "textile", "construction",
       "civil", "mep", "manufacturing", "laboratory", "lab", "chemical", "garment", "factory", "welding",
-      "medical device", "clinical", "hse", "iso", "supplier", "plant", "packaging", "steel"
+      "medical device", "clinical", "hse", "iso", "supplier", "plant", "packaging", "steel",
+      "nurse", "nursing", "rn", "medicare", "healthcare", "patient", "call center", "call quality"
     ],
     "context_patterns": [
       "\\bsoftware\\b", "\\bselenium\\b", "\\bcypress\\b", "\\bplaywright\\b", "\\bpostman\\b", "\\bapi\\b",
