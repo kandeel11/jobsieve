@@ -49,9 +49,17 @@ def test_a_project_manager_job_that_is_not_tech_work_is_rejected():
     assert rejection_group(result.reason) == "not_stack"
 
 
-def test_a_role_is_judged_on_its_title_when_the_description_is_missing():
-    result = PM.evaluate("Project Manager", "Acme", "Cairo, Egypt", "", description_missing=True)
-    assert result.accepted
+def test_without_a_description_only_a_title_that_says_tech_passes():
+    """Live run: ae.talent.com gave no descriptions, and "Project Manager" at a tent maker and
+    an insulation factory got through on the title alone."""
+    assert PM.evaluate("IT Project Manager", "Acme", "Cairo, Egypt", "", description_missing=True).accepted
+    assert PM.evaluate("Scrum Master", "Acme", "Cairo, Egypt", "", description_missing=True).accepted
+    result = PM.evaluate("Project Manager", "Al Fares International Tents & Construction Metal LLC",
+                         "Dubai, United Arab Emirates", "", description_missing=True)
+    assert not result.accepted and not result.definitive  # tried again on the next run
+    assert rejection_group(result.reason) == "not_stack"
+    # A role with no context rule (DevOps) is clear from its title.
+    assert role_sieve("devops").evaluate("DevOps Engineer", "Acme", "Cairo, Egypt", "").accepted
 
 
 def test_a_role_named_only_in_the_description_does_not_count():

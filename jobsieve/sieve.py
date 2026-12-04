@@ -150,6 +150,12 @@ _FRESH_GRADUATE = re.compile(
     r"entry[- ]level|no experience (?:required|needed))\b|حديث التخرج|حديثي التخرج"
 )
 
+# A role title that says it is tech work by itself: "IT Project Manager", "Scrum Master".
+_TECH_TITLE = re.compile(
+    r"\b(?:it|ict|software|technical|technology|tech|digital|scrum|agile|web|mobile|apps?|saas|cloud|data|"
+    r"platform|product|systems?|e-?commerce|fintech|online)\b"
+)
+
 _JUNIOR_TITLE = re.compile(r"\b(?:junior|jr|entry|fresh|fresher|graduate|grad|trainee|intern|internship|associate)\b")
 
 
@@ -294,11 +300,14 @@ class Sieve:
             return True
         return not self.stack.is_role and bool(_DEVELOPER_TITLE.search(title.lower()))
 
-    def is_tech_context(self, entry: Stack, description: str) -> bool:
-        """A role's description, when there is one, has to read like a tech job."""
+    def is_tech_context(self, entry: Stack, title: str, description: str) -> bool:
+        """A role's description has to read like a tech job. With no description, the title
+        has to say so: a bare "Project Manager" is as often a building site as a software team."""
         patterns = self._context[entry.key]
-        if not patterns or not description:
+        if not patterns:
             return True
+        if not description:
+            return bool(_TECH_TITLE.search(title.lower()))
         lowered = description.lower()
         return any(pattern.search(lowered) for pattern in patterns)
 
@@ -308,7 +317,9 @@ class Sieve:
         A role has to be named in the title."""
         entry = self.title_entry(title)
         if entry is not None:
-            if not self.is_tech_context(entry, description):
+            if not self.is_tech_context(entry, title, description):
+                if not description:
+                    return False, f"Not clearly a tech {entry.label} job, and there is no description to tell"
                 return False, f"Not a tech {entry.label} job: the description names no software work"
             return True, "OK"
         if self.stack.is_role:

@@ -134,6 +134,7 @@ REJECTION_GROUPS = [
     ("Another industry in title", "role"),
     ("Title is not a", "not_stack"),
     ("names no software work", "not_stack"),
+    ("Not clearly a tech", "not_stack"),
     ("Not a developer title", "not_dev"),
     ("does not read like", "not_dev"),
     ("No real ", "not_stack"),
