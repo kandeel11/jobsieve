@@ -234,7 +234,7 @@
     },
     "min_families": 1,
     "title_words": ["react", "angular", "vue", "frontend", "front end", "front-end", "next.js", "ui developer"],
-    "description_words": ["react", "angular", "vue.js", "vue"],
+    "description_words": [],
     "skills": [
       ["React", "\\breact(?:\\.js|js)?\\b(?! native)"],
       ["Angular", "\\bangular\\b"],

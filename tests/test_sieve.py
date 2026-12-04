@@ -1,0 +1,427 @@
+"""Tests for the sieve. Most cases are real listings an earlier version got wrong.
+
+They run against a junior .NET developer in Egypt (tests/helpers.py); the tests for other
+stacks and countries are in tests/test_sieve_profiles.py.
+"""
+
+import pytest
+
+from jobsieve.sieve import (REGION_HOME, REGION_RELOCATION, REGION_REMOTE, STACK_NOT_NAMED_MAX_SCORE,
+                            extract_min_years_required, make_job_signature)
+from tests.helpers import make_sieve
+
+SIEVE = make_sieve()
+
+DOTNET_DESC = "We build REST APIs with C# and ASP.NET Core, Entity Framework and SQL Server."
+
+
+# ------------------------------------------------------------------ title
+
+@pytest.mark.parametrize("title", [
+    "Senior .NET Developer",
+    "Sr. Backend Engineer (.NET)",
+    ".NET Tech Lead",
+    "Software Engineering IC5",
+    "Principal Software Engineer",
+    "Software Engineer III",
+    "Engineering Manager",
+])
+def test_senior_titles_are_rejected(title):
+    ok, reason = SIEVE.is_title_acceptable(title)
+    assert not ok
+    assert "Seniority" in reason
+
+
+@pytest.mark.parametrize("title", [
+    "Software Engineer - ASP.NET (m/w/d)",
+    "Professional C# Backend Entwickler (m/w/d) - Plattformservices",
+    "Desarrollador o Desarrolladora .Net",
+    "Conseiller en ingénierie Angular /.Net",
+    "Software Engineer (C#/.Net) (m/f/d)",
+])
+def test_titles_written_for_another_market_are_rejected(title):
+    ok, reason = SIEVE.is_title_acceptable(title)
+    assert not ok
+    assert "another country" in reason
+
+
+@pytest.mark.parametrize("title", [
+    "PSD Business System Administrator",
+    "ERP Developer",
+    "CRM Developer",
+    "Data Scientist - France",
+    "GIS Software Engineer",
+    "Dynamics 365 Customization Specialist",
+    "SharePoint Developer",
+    "QA Engineer",
+])
+def test_other_kinds_of_role_are_rejected(title):
+    ok, _ = SIEVE.is_title_acceptable(title)
+    assert not ok
+
+
+@pytest.mark.parametrize("title", [
+    "Junior Python Developer",
+    "Java Developer",
+    "Front End Developer",
+    "React Native Developer",
+])
+def test_other_stacks_are_rejected(title):
+    ok, reason = SIEVE.is_title_acceptable(title)
+    assert not ok
+    assert "stack" in reason
+
+
+@pytest.mark.parametrize("title", [
+    "Junior .NET Developer",
+    "Full Stack Developer (Angular/ .net core)",
+    "Software Engineer",
+    "Backend Developer",
+    "Software Engineer II - Backend",
+    "Application Development Specialist",
+    "Java or .NET Developer",          # another stack is fine when .NET is named too
+    "JavaScript / C# Developer",       # "java" must not match "javascript"
+    "Leading Fintech - .NET Developer",  # "lead" must not match "leading"
+])
+def test_good_titles_pass(title):
+    ok, reason = SIEVE.is_title_acceptable(title)
+    assert ok, reason
+
+
+def test_reposting_agencies_are_rejected():
+    assert not SIEVE.is_company_acceptable("remote quest jobs")[0]
+    assert not SIEVE.is_company_acceptable("BairesDev")[0]
+    assert SIEVE.is_company_acceptable("Advansys")[0]
+
+
+# ------------------------------------------------------------------ relevance
+
+def test_dotnet_in_title_is_enough():
+    assert SIEVE.is_stack_role(".NET Developer", "")[0]
+    assert SIEVE.is_stack_role("C# Backend Engineer", "")[0]
+    assert SIEVE.is_stack_role("ASP.NET Core Developer", "")[0]
+
+
+def test_generic_title_needs_two_dotnet_families_in_description():
+    assert SIEVE.is_stack_role("Software Engineer", DOTNET_DESC)[0]
+    # one passing mention is not a .NET job
+    assert not SIEVE.is_stack_role("Software Engineer", "Python, Go, or C# are all welcome.")[0]
+    assert not SIEVE.is_stack_role("Full Stack Engineer", "React, Node.js and PostgreSQL.")[0]
+
+
+def test_domain_names_do_not_count_as_dotnet():
+    desc = "Apply at careers.company.net or visit www.example.net for details. Stack: Python."
+    assert SIEVE.stack_families(desc) == []
+
+
+def test_non_developer_title_is_rejected_even_with_dotnet_description():
+    assert not SIEVE.is_stack_role("Operations Specialist", DOTNET_DESC)[0]
+
+
+# ------------------------------------------------------------------ years
+
+@pytest.mark.parametrize("text, expected", [
+    ("5+ years of experience in software development", 5),
+    ("Minimum 5 years of professional experience in full-stack development.", 5),
+    ("At least 3 years working with .NET", 3),
+    ("3-5 years of experience", 3),
+    ("2 to 4 years experience with C#", 2),
+    ("5 years of experience with ASP.NET Core", 5),
+    ("Experience: 0-2 years", 0),
+    ("Experience Needed: 3 to 7 years", 3),
+    ("1 year of experience", 1),
+    ("خبرة لا تقل عن 3 سنوات في .NET", 3),
+    ("5 سنوات خبرة", 5),
+])
+def test_years_are_extracted(text, expected):
+    assert extract_min_years_required(text) == expected
+
+
+def test_no_years_stated_returns_none():
+    assert extract_min_years_required("We value curiosity and clean code.") is None
+
+
+def test_largest_number_wins_for_a_normal_title():
+    text = "1+ years of Docker. 6+ years of experience building backend systems."
+    assert extract_min_years_required(text) == 6
+
+
+def test_smallest_number_wins_for_a_junior_title():
+    text = "Junior track: 0-2 years of experience. Senior track: 5+ years of experience."
+    assert extract_min_years_required(text, junior_title=True) == 0
+
+
+def test_company_age_is_not_a_requirement():
+    text = "We have over 10 years of experience in the market. You need 2+ years of experience."
+    assert extract_min_years_required(text) == 2
+    assert extract_min_years_required("A firm with 20 years of experience in the industry.") is None
+
+
+# ------------------------------------------------------------------ location
+
+@pytest.mark.parametrize("location", [
+    "Cairo, Egypt", "Giza, Al Jizah, Egypt", "Egypt", "New Cairo, Cairo, Egypt", "Qesm El Maadi, Cairo, Egypt",
+])
+def test_egypt_locations(location):
+    assert SIEVE.classify_location(location)[0] == REGION_HOME
+
+
+@pytest.mark.parametrize("location", [
+    "Riyadh, Saudi Arabia", "Dubai, United Arab Emirates", "Doha, Qatar", "Manama, Bahrain",
+])
+def test_gulf_locations(location):
+    assert SIEVE.classify_location(location)[0] == REGION_RELOCATION
+
+
+def test_gulf_roles_for_nationals_are_rejected():
+    region, reason = SIEVE.classify_location("Abu Dhabi, United Arab Emirates", "Graduate Trainee - open to UAE Nationals.")
+    assert region is None and "Nationals" in reason
+
+
+def test_gulf_roles_for_local_residents_are_rejected():
+    region, _ = SIEVE.classify_location("Dubai, United Arab Emirates", "Candidates must be based in UAE with a valid residence visa.")
+    assert region is None
+
+
+@pytest.mark.parametrize("location", [
+    "Germany", "Lisbon, Portugal", "Madrid, Spain", "Amsterdam, Netherlands", "Jakarta, Indonesia",
+    "European Union", "United Kingdom", "South Africa", "Romania",
+])
+def test_remote_job_in_another_country_is_rejected(location):
+    region, reason = SIEVE.classify_location(location, "Remote role. " + DOTNET_DESC)
+    assert region is None
+    assert "not stated as open to Egypt" in reason
+
+
+def test_customers_worldwide_does_not_open_a_job():
+    desc = "We serve customers worldwide from our Berlin office. " + DOTNET_DESC
+    assert SIEVE.classify_location("Germany", desc)[0] is None
+
+
+@pytest.mark.parametrize("location, desc", [
+    ("Worldwide", ""),
+    ("Anywhere in the World", ""),
+    ("EMEA", ""),
+    ("Europe, Middle East and Africa", ""),
+    ("Poland", "Fully remote: work from anywhere in the world."),
+    ("United Kingdom", "This remote role is open to candidates in Egypt and Jordan."),
+])
+def test_open_remote_jobs_are_kept(location, desc):
+    assert SIEVE.classify_location(location, desc)[0] == REGION_REMOTE
+
+
+@pytest.mark.parametrize("location, desc", [
+    ("USA Only", ""),
+    ("Europe Only", ""),
+    ("Worldwide", "You must be authorized to work in the United States."),
+    ("Remote", "US citizens only due to security clearance."),
+])
+def test_restricted_remote_jobs_are_rejected(location, desc):
+    region, reason = SIEVE.classify_location(location, desc, remote_hint=True)
+    assert region is None
+    assert "Restricted" in reason
+
+
+def test_empty_location_is_remote_only_for_remote_boards():
+    assert SIEVE.classify_location("", "", remote_hint=True)[0] == REGION_REMOTE
+    assert SIEVE.classify_location("", "", remote_hint=False)[0] is None
+
+
+# ------------------------------------------------------------------ whole evaluation
+
+def test_first_cloud_run_mistakes_are_now_rejected():
+    """The four jobs emailed by the first cloud run. None of them was a real lead."""
+    sent = [
+        ("Software Engineer - ASP.NET (m/w/d)", "Rocken®", "Germany"),
+        ("Software Engineer", "Gama Aviation", "United Kingdom"),
+        ("ERP Developer", "Arab Paper Manufacturing Co (WARAQ)", "Saudi Arabia"),
+        ("PSD Business System Administrator", "SLB", "United Arab Emirates"),
+    ]
+    for title, company, location in sent:
+        result = SIEVE.evaluate(title, company, location, DOTNET_DESC)
+        assert not result.accepted, title
+
+
+def test_good_egypt_job_is_accepted_and_scored():
+    desc = DOTNET_DESC + " Angular on the front end. 1-2 years of experience. Docker and Azure are a plus."
+    result = SIEVE.evaluate("Junior .NET Developer", "Advansys", "Giza, Egypt", desc)
+    assert result.accepted
+    assert result.region == REGION_HOME
+    assert result.junior and result.min_years == 1
+    assert "Angular" in result.skills
+    assert result.score >= 85
+
+
+def test_job_asking_for_too_many_years_is_rejected():
+    result = SIEVE.evaluate(".NET Developer", "Xceed", "Cairo, Egypt", DOTNET_DESC + " 5+ years of experience.")
+    assert not result.accepted
+    assert "5+ years" in result.reason
+
+
+def test_three_years_passes_with_a_lower_score():
+    two = SIEVE.evaluate(".NET Developer", "A", "Cairo, Egypt", DOTNET_DESC + " 2+ years of experience.")
+    three = SIEVE.evaluate(".NET Developer", "A", "Cairo, Egypt", DOTNET_DESC + " 3+ years of experience.")
+    assert two.accepted and three.accepted
+    assert three.score < two.score
+
+
+def test_egypt_scores_above_gulf_for_the_same_job():
+    egypt = SIEVE.evaluate(".NET Developer", "A", "Cairo, Egypt", DOTNET_DESC)
+    gulf = SIEVE.evaluate(".NET Developer", "A", "Riyadh, Saudi Arabia", DOTNET_DESC)
+    assert egypt.score > gulf.score
+
+
+def test_rejection_without_a_description_is_not_final():
+    # A generic title cannot be judged until its description is available.
+    result = SIEVE.evaluate("Software Engineer", "A", "Cairo, Egypt", "", description_missing=True)
+    assert not result.accepted
+    assert not result.definitive
+
+
+def test_scores_are_not_all_high():
+    weak = SIEVE.evaluate("Software Engineer", "A", "Riyadh, Saudi Arabia", DOTNET_DESC + " 3+ years of experience.")
+    assert weak.accepted
+    assert weak.score < 50
+
+
+def test_signature_ignores_punctuation_and_case():
+    assert make_job_signature("Advansys", "Junior .NET Developer") == \
+        make_job_signature("ADVANSYS ", "Junior  .Net  Developer")
+
+
+# ------------------------------------------------------------------ entry-level roles without a named stack
+
+GRADUATE_DESC = (
+    "Graduate Development Program for graduates with 0-2 years of experience. "
+    "You will build RESTful APIs, work with databases, and apply OOP, SOLID and design patterns. "
+    "JWT and role-based access control."
+)
+
+
+def test_egypt_graduate_role_without_a_stack_is_kept_as_a_possible_lead():
+    result = SIEVE.evaluate("Application Development Specialist", "ELSEWEDY ELECTRIC",
+                                  "New Cairo, Cairo, Egypt", GRADUATE_DESC)
+    assert result.accepted
+    assert result.stack_not_named
+    assert result.score <= STACK_NOT_NAMED_MAX_SCORE
+
+
+def test_the_same_role_outside_egypt_is_not_kept():
+    result = SIEVE.evaluate("Application Development Specialist", "A", "Riyadh, Saudi Arabia", GRADUATE_DESC)
+    assert not result.accepted
+
+
+def test_entry_level_role_on_another_stack_is_rejected():
+    desc = "0-3 years of relevant experience. Embedded C++ with MATLAB and Simulink, AUTOSAR is a plus."
+    result = SIEVE.evaluate("Junior Software Engineer", "Valeo", "Cairo, Egypt", desc)
+    assert not result.accepted
+    assert "another stack" in result.reason
+
+
+def test_entry_level_role_listing_csharp_among_languages_is_kept():
+    desc = "Fresh graduates welcome. Strong OOP in Java, Python or C#. SQL and Git."
+    result = SIEVE.evaluate("Software Engineer", "A", "Cairo, Egypt", desc)
+    assert result.accepted and result.stack_not_named
+
+
+def test_generic_role_that_is_not_entry_level_is_rejected():
+    desc = "3+ years of experience building REST APIs and databases."
+    result = SIEVE.evaluate("Software Engineer", "A", "Cairo, Egypt", desc)
+    assert not result.accepted
+
+
+def test_a_real_dotnet_job_is_not_marked_stack_not_named():
+    result = SIEVE.evaluate("Junior .NET Developer", "A", "Cairo, Egypt", DOTNET_DESC)
+    assert result.accepted and not result.stack_not_named
+
+
+def test_one_small_number_does_not_make_a_senior_job_junior():
+    desc = DOTNET_DESC + " 1+ years of Docker. 6+ years of experience building backend systems."
+    result = SIEVE.evaluate(".NET Developer", "A", "Cairo, Egypt", desc)
+    assert not result.accepted
+    assert "6+ years" in result.reason
+
+
+def test_language_speaker_titles_are_rejected():
+    ok, _ = SIEVE.is_title_acceptable("Full stack Developer (German Speaker) - Graduate Program")
+    assert not ok
+
+
+def test_entry_level_role_that_is_not_software_development_is_rejected():
+    # Real listing: "Junior Software Engineer, BRAIN" at an automotive supplier.
+    desc = ("Assist senior engineers in the execution of engineering projects. Create and maintain "
+            "technical documentation, including design specifications and test reports.")
+    result = SIEVE.evaluate("Junior Software Engineer, BRAIN", "Valeo", "Cairo, Egypt", desc)
+    assert not result.accepted
+    assert "does not read like" in result.reason
+
+
+def test_entry_level_low_code_role_is_rejected():
+    # Real listing: "Solutions Developer" building bots with Power Automate and Copilot Studio.
+    desc = ("Fresh graduates welcome. Design and implement automation solutions using Power Automate "
+            "and Copilot Studio. Maintain RPA bots and workflows through APIs.")
+    result = SIEVE.evaluate("Solutions Developer", "MedNet Egypt", "Cairo, Egypt", desc)
+    assert not result.accepted
+    assert "another stack" in result.reason
+
+
+def test_cyrillic_titles_are_rejected():
+    ok, reason = SIEVE.is_title_acceptable("Разработчик .Net / Проектная работа")
+    assert not ok and "another country" in reason
+
+
+def test_remote_inside_one_other_country_is_rejected():
+    # Real listing (Room24.com, 2026-11-15): sent by mistake because "work from anywhere" matched.
+    desc = ("Fully remote work from anywhere in Bangladesh. Flexible hours with 3-4 hours overlapping "
+            "Central European Time. Expected monthly salary in BDT. " + DOTNET_DESC)
+    region, reason = SIEVE.classify_location("Bangladesh", desc)
+    assert region is None
+    assert "Restricted" in reason
+    result = SIEVE.evaluate("Associate Software Engineer - Full-Stack (.NET / Angular)", "Room24.com", "Bangladesh", desc)
+    assert not result.accepted
+
+
+@pytest.mark.parametrize("phrase", [
+    "Work from anywhere in the world.",
+    "You can work from anywhere.",
+    "Remote: anywhere in the MENA region.",
+    "Open to candidates anywhere in Egypt.",
+])
+def test_anywhere_still_opens_a_job_when_egypt_is_included(phrase):
+    assert SIEVE.classify_location("Remote", phrase, remote_hint=True)[0] == REGION_REMOTE
+
+
+def test_security_roles_are_a_different_kind_of_role():
+    # Real Talent.com titles (UAE, 2026-12-04) that name .NET but are security jobs.
+    for title in ["DevSecOps&App Security Engineer|Java/.NET, Microservices",
+                  "DevSecOps App Security Engineer - Java/.NET, Microservices"]:
+        ok, reason = SIEVE.is_title_acceptable(title)
+        assert not ok, title
+        assert "Different kind of role" in reason
+    assert SIEVE.is_title_acceptable("Full-Stack Deployment Engineer |.NET, Angular & Kubernetes")[0]
+
+
+def test_ai_training_gigs_are_a_different_kind_of_role():
+    # Real Himalayas titles (2026-12-04): data-annotation work at Rise Data Labs, not a developer job.
+    for title in ["C# AI Training Specialist", "C# AI Trainer and Data Specialist"]:
+        ok, reason = SIEVE.is_title_acceptable(title)
+        assert not ok, title
+        assert "Different kind of role" in reason
+    assert SIEVE.is_title_acceptable("C# developer")[0]
+
+
+def test_developer_title_check_before_fetching_a_description():
+    # Real SmartRecruiters titles (Delivery Hero, Egypt and UAE, 2026-12-04).
+    assert SIEVE.is_developer_title("Software Engineer l - Backend (DMarts Network Management)")
+    assert SIEVE.is_developer_title("ASP.NET Specialist")
+    assert not SIEVE.is_developer_title("Associate People Solutions")
+    assert not SIEVE.is_developer_title("Maintenance Supervisor")
+
+
+def test_nationals_only_in_the_title_is_rejected():
+    # Real LinkedIn listing (Astek Middle East, 2026-12-04): the restriction is only in the title.
+    result = SIEVE.evaluate("Software Engineer – Backend (.NET) | Saudi National", "Astek Middle East",
+                                  "Al Qasim, Saudi Arabia", "We are hiring a backend engineer with C# and ASP.NET Core.")
+    assert not result.accepted
+    assert "Nationals only" in result.reason
+
