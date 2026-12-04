@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>jobsieve setup</title>
+  <meta name="description" content="Make the profile.yml for your own jobsieve job alert.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 9h26l-5 14H8z' fill='%2310302A'/%3E%3Ccircle cx='16' cy='28' r='3' fill='%23F2B705'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Readex+Pro:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#setup" data-i18n="skip">Skip to the setup</a>
+
+  <header class="bar">
+    <a class="wordmark" href="#top" aria-label="jobsieve">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9h26l-5 14H8z"/><circle cx="16" cy="28" r="3"/></svg>
+      jobsieve
+    </a>
+    <nav class="bar-links">
+      <button type="button" class="lang-toggle" id="langToggle" lang="ar">العربية</button>
+      <a class="repo-link" id="repoLink" href="https://github.com/kandeel11/jobsieve" data-i18n="source">Source on GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-text">
+        <h1 data-i18n="heroTitle">Only the jobs that fit you get through.</h1>
+        <p class="lede" data-i18n="heroLede">jobsieve reads a dozen job boards every three hours and emails you the few that match your stack, your level and the places you can work from. It runs free in your own GitHub repository.</p>
+        <a class="button primary" href="#setup" data-i18n="heroCta">Make my profile</a>
+      </div>
+
+      <figure class="sieve" aria-labelledby="sieveCaption">
+        <div class="sieve-top" id="slips" aria-hidden="true"></div>
+        <div class="mesh" aria-hidden="true"></div>
+        <div class="sieve-bottom" aria-hidden="true">
+          <div class="inbox-head">
+            <svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z M3 6l9 7 9-7"/></svg>
+            <span data-i18n="inbox">Your email</span>
+          </div>
+          <ol class="inbox" id="inbox"></ol>
+        </div>
+        <figcaption id="sieveCaption" class="visually-hidden" data-i18n="sieveCaption">Seven job listings fall onto a sieve. Five are caught with the reason: too senior, another stack, not open to your country, nationals only, another role. Two fall through into your email.</figcaption>
+      </figure>
+    </section>
+
+    <section class="setup" id="setup" aria-labelledby="setupTitle">
+      <h2 id="setupTitle" class="visually-hidden" data-i18n="setupTitle">Set up jobsieve</h2>
+
+      <div class="setup-form">
+        <!-- Step 1 -->
+        <section class="step" aria-labelledby="s1">
+          <h3 id="s1"><span class="step-no">1</span><span data-i18n="s1Title">Start from your CV</span><span class="optional" data-i18n="optional">optional</span></h3>
+          <label class="drop" id="drop">
+            <input type="file" id="cvFile" accept="application/pdf,.pdf">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z M14 2v4h4 M9 13h6 M9 17h6"/></svg>
+            <span class="drop-main" data-i18n="dropMain">Choose your CV (PDF) or drop it here</span>
+            <span class="drop-note" data-i18n="dropNote">It is read inside this page. Nothing is uploaded.</span>
+          </label>
+          <div class="found" id="found" role="status" aria-live="polite" hidden></div>
+        </section>
+
+        <!-- Step 2 -->
+        <section class="step" aria-labelledby="s2">
+          <h3 id="s2"><span class="step-no">2</span><span data-i18n="s2Title">Check your choices</span></h3>
+
+          <fieldset class="field">
+            <legend data-i18n="stackLabel">Your stack</legend>
+            <div class="tiles" id="stackTiles"></div>
+          </fieldset>
+
+          <div class="field-row">
+            <fieldset class="field">
+              <legend data-i18n="levelLabel">Your level</legend>
+              <div class="segmented" id="levelSeg"></div>
+            </fieldset>
+            <div class="field">
+              <label for="years" class="legend" data-i18n="yearsLabel">Most years a job may ask for</label>
+              <div class="stepper">
+                <button type="button" data-step="-1" aria-label="Fewer years">−</button>
+                <input type="number" id="years" min="0" max="30" value="3" inputmode="numeric">
+                <button type="button" data-step="1" aria-label="More years">+</button>
+              </div>
+              <p class="hint" id="yearsHint"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="home" class="legend" data-i18n="homeLabel">Where you live</label>
+            <select id="home"></select>
+          </div>
+
+          <fieldset class="field">
+            <legend data-i18n="relocLabel">Countries you would move to</legend>
+            <p class="hint" data-i18n="relocHint">On-site jobs there are sent too, unless they are for nationals or residents only.</p>
+            <div class="chips" id="relocChips"></div>
+          </fieldset>
+
+          <div class="field switch-field">
+            <label class="switch">
+              <input type="checkbox" id="remote" checked>
+              <span class="track" aria-hidden="true"></span>
+              <span><strong data-i18n="remoteLabel">Remote jobs</strong> <span class="hint inline" id="remoteHint"></span></span>
+            </label>
+          </div>
+
+          <fieldset class="field">
+            <legend data-i18n="skillsLabel">Skills to highlight</legend>
+            <p class="hint" data-i18n="skillsHint">Jobs that ask for these get extra points.</p>
+            <div class="chips" id="skillChips"></div>
+          </fieldset>
+
+          <div class="field-row">
+            <fieldset class="field">
+              <legend data-i18n="emailLangLabel">Email language</legend>
+              <div class="segmented" id="emailLangSeg"></div>
+            </fieldset>
+            <div class="field switch-field">
+              <label class="switch">
+                <input type="checkbox" id="daily" checked>
+                <span class="track" aria-hidden="true"></span>
+                <span><strong data-i18n="dailyLabel">Daily note on quiet days</strong> <span class="hint inline" data-i18n="dailyHint">One short email when nothing new was found.</span></span>
+              </label>
+            </div>
+          </div>
+
+          <details class="more">
+            <summary data-i18n="moreTitle">More options</summary>
+            <div class="field">
+              <label for="extraTerms" class="legend" data-i18n="extraLabel">Extra search terms</label>
+              <input type="text" id="extraTerms" placeholder="Blazor, Minimal APIs" autocomplete="off">
+              <p class="hint" data-i18n="commaHint">Separate them with commas.</p>
+            </div>
+            <div class="field">
+              <label for="excludeCompanies" class="legend" data-i18n="excludeLabel">Companies to skip</label>
+              <input type="text" id="excludeCompanies" autocomplete="off">
+              <p class="hint" data-i18n="commaHint">Separate them with commas.</p>
+            </div>
+            <fieldset class="field">
+              <legend data-i18n="alsoLabel">Also accept job titles for</legend>
+              <div class="chips" id="alsoChips"></div>
+            </fieldset>
+          </details>
+        </section>
+
+        <!-- Step 4 (step 3 is the preview on the side) -->
+        <section class="step" aria-labelledby="s4">
+          <h3 id="s4"><span class="step-no">4</span><span data-i18n="s4Title">Put it in your repository</span></h3>
+          <ol class="actions">
+            <li>
+              <div>
+                <strong data-i18n="a1Title">Make your own copy</strong>
+                <p data-i18n="a1Text">Create a new repository from the template. Choose Private: the jobs you were sent are saved in it.</p>
+              </div>
+              <a class="button" id="templateLink" href="#" target="_blank" rel="noopener" data-i18n="a1Button">Use this template</a>
+            </li>
+            <li>
+              <div>
+                <label for="repo"><strong data-i18n="a2Title">Your repository's name</strong></label>
+                <p data-i18n="a2Text">As it appears on GitHub, owner and name.</p>
+                <input type="text" id="repo" placeholder="your-name/jobsieve" autocomplete="off" spellcheck="false" dir="ltr">
+                <p class="error" id="repoError" hidden></p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <strong data-i18n="a3Title">Add profile.yml</strong>
+                <p data-i18n="a3Text">GitHub opens a new file with your profile in it. Press Commit changes.</p>
+              </div>
+              <a class="button needs-repo" id="newFileLink" href="#" target="_blank" rel="noopener" data-i18n="a3Button">Create profile.yml</a>
+            </li>
+            <li>
+              <div>
+                <strong data-i18n="a4Title">Add your Gmail secrets</strong>
+                <p data-i18n="a4Text">Turn on 2-Step Verification, create an App Password, then add two secrets: GMAIL_USER (your address) and GMAIL_APP_PASSWORD (the 16 letters).</p>
+                <p class="links">
+                  <a href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener" data-i18n="a4TwoStep">2-Step Verification</a>
+                  <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" data-i18n="a4AppPw">App Passwords</a>
+                </p>
+              </div>
+              <a class="button needs-repo" id="secretsLink" href="#" target="_blank" rel="noopener" data-i18n="a4Button">Add a secret</a>
+            </li>
+            <li>
+              <div>
+                <strong data-i18n="a5Title">Run it once</strong>
+                <p data-i18n="a5Text">On the Actions page press Run workflow. The first email arrives a few minutes later, then every three hours by itself.</p>
+              </div>
+              <a class="button needs-repo" id="actionsLink" href="#" target="_blank" rel="noopener" data-i18n="a5Button">Open Actions</a>
+            </li>
+          </ol>
+        </section>
+      </div>
+
+      <!-- Step 3: live preview -->
+      <aside class="preview" aria-labelledby="s3">
+        <div class="preview-inner">
+          <h3 id="s3"><span class="step-no">3</span><span data-i18n="s3Title">Your profile.yml</span></h3>
+          <pre class="yaml" dir="ltr" tabindex="0"><code id="yaml"></code></pre>
+          <div class="preview-actions">
+            <button type="button" class="button light" id="copyBtn" data-i18n="copy">Copy</button>
+            <button type="button" class="button light" id="downloadBtn" data-i18n="download">Download</button>
+            <span class="copied" id="copied" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-i18n="footWarn">For personal use only. jobsieve reads LinkedIn's public job search without an account, which LinkedIn's User Agreement does not allow. You run it at your own risk.</p>
+    <p><span data-i18n="footLicense">Free and open source under the MIT license.</span> <a id="readmeLink" href="https://github.com/kandeel11/jobsieve#readme" data-i18n="footReadme">Read the README</a></p>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
