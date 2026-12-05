@@ -248,7 +248,6 @@ const state = {
   start: null, // "cv" or "manual": the rest of the setup shows once one is chosen
   relocateOn: false,
   cvRead: false, // a CV has been read (or failed to read) at least once
-  formShown: false, // once shown, the form stays: switching paths must not hide work
   stack: null, // nothing is picked for you
   level: "junior",
   years: 3,
@@ -310,7 +309,7 @@ function templateRepo() {
 // ------------------------------------------------------------------ saving
 // The setup sends you to GitHub and Google several times; a phone may drop this tab meanwhile.
 
-const SAVED = ["start", "relocateOn", "cvRead", "formShown", "stack", "level", "years", "yearsTouched", "home",
+const SAVED = ["start", "relocateOn", "cvRead", "stack", "level", "years", "yearsTouched", "home",
   "remote", "emailLang", "daily", "linkedin", "extraTerms", "exclude", "repo", "found"];
 const SAVED_SETS = ["relocate", "skills", "also"];
 
@@ -585,13 +584,14 @@ function updateLinks(yaml) {
 
 // The form, the preview and the repository step wait until a way in is chosen; with a CV,
 // until it has been read.
+// The form shows for "by hand" at once, and for "my CV" only once a CV was read. Choices made
+// by hand are kept when switching paths; reading a CV then fills them in.
 function formReady() {
-  return state.formShown || state.start === "manual" || (state.start === "cv" && state.cvRead);
+  return state.start === "manual" || (state.start === "cv" && state.cvRead);
 }
 
 function updatePhase() {
   const ready = formReady();
-  if (ready) state.formShown = true;
   $("cvPanel").hidden = state.start !== "cv";
   $("startOver").hidden = !state.start;
   for (const id of ["stepForm", "stepPreview", "stepRepo"]) $(id).hidden = !ready;
