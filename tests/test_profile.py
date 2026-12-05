@@ -17,6 +17,7 @@ def test_example_profile_loads():
     assert [c.code for c in profile.relocate_to] == ["SA", "AE", "QA"]
     assert profile.highlight_skills == ["Angular"]
     assert profile.remote is True
+    assert profile.quiet_hours is True
 
 
 def test_every_stack_and_country_in_the_catalog_is_complete():
@@ -96,3 +97,8 @@ def test_example_profile_is_valid_yaml_with_comments_for_every_field():
     text = EXAMPLE.read_text(encoding="utf-8")
     for key in yaml.safe_load(text):
         assert f"{key}:" in text
+
+
+def test_quiet_hours_are_on_unless_turned_off():
+    assert parse_profile({"stack": "dotnet", "home_country": "EG"}, CATALOG).quiet_hours is True
+    assert parse_profile({"stack": "dotnet", "home_country": "EG", "quiet_hours": False}, CATALOG).quiet_hours is False

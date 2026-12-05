@@ -3,11 +3,12 @@
 Talent.com gathers jobs from many boards, including some that block servers when read
 directly. The search page has only a snippet; the full description comes from the
 schema.org JobPosting on each job page, read later and only for jobs whose title passes.
+Each job lists in "searches" the searches that found it, for the yield report.
 """
 
 import datetime
 import json
-from typing import List, Set
+from typing import Dict, List
 from urllib.parse import urlencode
 
 import requests
@@ -99,8 +100,10 @@ def scrape(ctx: Context) -> List[Job]:
     # The site's date filter takes 1, 3 or 7 days. Three is the least: jobs are indexed late.
     days = 3 if ctx.lookback_hours <= 72 else 7
     cutoff = ctx.now - datetime.timedelta(days=days)
+    log = ctx.search_log(NAME)
+    log.searches = len(searches)
     jobs: List[Job] = []
-    seen: Set[str] = set()
+    by_id: Dict[str, Job] = {}
     errors: List[str] = []
 
     for search in searches:
@@ -109,11 +112,19 @@ def scrape(ctx: Context) -> List[Job]:
         resp, error = base.http_get(f"https://{site}.talent.com/jobs?{urlencode(params)}", timeout=20)
         if resp is None:
             errors.append(f"{site}: {error}")
+            log.blocked.append(search.key)
             continue
+        log.page_read(search.key)
         for item in parse_search(resp.text, site, ctx):
-            if base.is_recent(item["posted_date"], cutoff) and item["id"] not in seen:
-                seen.add(item["id"])
-                jobs.append(item)
+            if not base.is_recent(item["posted_date"], cutoff):
+                continue
+            if item["id"] in by_id:
+                if search.key not in by_id[item["id"]]["searches"]:
+                    by_id[item["id"]]["searches"].append(search.key)
+                continue
+            item["searches"] = [search.key]
+            by_id[item["id"]] = item
+            jobs.append(item)
         base.pause(1.0)
 
     if searches:

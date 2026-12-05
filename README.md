@@ -76,6 +76,7 @@ and update `GMAIL_APP_PASSWORD`.
 | `highlight_skills` | skills that earn extra points (names from your stack's or role's list) | `[]` |
 | `email_language` | `en` or `ar` | `en` |
 | `daily_report` | the short "nothing new" email on a quiet day | `true` |
+| `quiet_hours` | no email at night: a scheduled run that starts between 00:00 and 07:00 your time sends nothing, and the first morning run sends what it found. Runs you start by hand always send. `false` turns it off | `true` |
 | `extra_search_terms` | more searches in your country, e.g. `["Blazor"]` | `[]` |
 | `exclude_companies` | companies you never want to see | `[]` |
 | `also_accept_stacks` | other stacks or roles whose jobs you accept, e.g. `[frontend]` or `[qa]` | `[]` |
@@ -90,7 +91,7 @@ States, Canada. The codes are in [`catalog/countries.json`](catalog/countries.js
 
 | Source | Notes |
 |---|---|
-| LinkedIn | public guest search; read the warning above |
+| LinkedIn | public guest search; read the warning above. LinkedIn refuses some searches in most runs, so jobsieve learns which searches find the jobs it sends and runs those first |
 | Talent.com | one country site per country (Egypt, the Gulf, Europe, US...) |
 | Workable | one search across every company hosted on Workable |
 | Greenhouse, Ashby, SmartRecruiters | company hiring pages listed per country in the catalog, plus your own |

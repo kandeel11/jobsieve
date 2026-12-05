@@ -80,8 +80,24 @@ class SourceHealth:
 
 
 @dataclass
+class SearchLog:
+    """What one source's searches did this run, for the search order and the yield report."""
+
+    searches: int = 0  # searches in the plan
+    requests: Dict[str, int] = field(default_factory=dict)  # pages read per search; blocked pages not counted
+    blocked: List[str] = field(default_factory=list)  # searches refused, in the order they ran
+
+    def page_read(self, key: str) -> None:
+        self.requests[key] = self.requests.get(key, 0) + 1
+
+
+@dataclass
 class Context:
-    """Everything a source needs for one run."""
+    """Everything a source needs for one run.
+
+    `search_stats` (source name -> numbers per search, from seen_jobs.json) goes in; each
+    source that keeps such numbers fills its `search_log` on the way out.
+    """
 
     sieve: Sieve
     catalog: Catalog
@@ -89,6 +105,11 @@ class Context:
     lookback_hours: int = 24
     secrets: Secrets = field(default_factory=Secrets)
     now: datetime.datetime = field(default_factory=lambda: datetime.datetime.now(datetime.timezone.utc))
+    search_stats: Dict[str, Dict[str, Dict[str, float]]] = field(default_factory=dict)
+    search_logs: Dict[str, SearchLog] = field(default_factory=dict)
+
+    def search_log(self, source: str) -> SearchLog:
+        return self.search_logs.setdefault(source, SearchLog())
 
     @property
     def profile(self) -> Profile:

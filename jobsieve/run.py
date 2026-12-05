@@ -9,22 +9,28 @@ import datetime
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import requests
 
-from jobsieve import mailer, store
+from jobsieve import mailer, search_order, store
 from jobsieve.catalog import load_catalog
 from jobsieve.digest import Digest, quiet_report_kind
-from jobsieve.profile import ProfileError, Secrets, load_profile
+from jobsieve.profile import Profile, ProfileError, Secrets, load_profile
 from jobsieve.sieve import REGION_ORDER, Evaluation, Sieve, make_job_signature
-from jobsieve.sources import base, collect, google_jobs, linkedin, talent
-from jobsieve.sources.base import Context, Job, SourceHealth
+from jobsieve.sources import base, collect, google_jobs, linkedin, plan, talent
+from jobsieve.sources.base import Context, Job, SearchLog, SourceHealth
 from jobsieve.texts import rejection_group
 
 # Job pages read per run, per source. LinkedIn blocks a client that reads too many at once.
 # Jobs past the budget wait for the next run instead of being judged without a description.
 MAX_DESCRIPTION_FETCHES = {linkedin.NAME: 60, talent.NAME: 40}
+
+# Local hours (start, end) in which a scheduled run sends nothing (profile: quiet_hours).
+QUIET_HOURS: Tuple[int, int] = (0, 7)
+
+# Where seen_jobs.json keeps each source's numbers per search (see search_order.py).
+SEARCH_STATS_KEYS = {linkedin.NAME: "linkedin_searches", talent.NAME: "talent_searches"}
 
 
 @dataclass
@@ -118,6 +124,41 @@ def local_now(timezone: str) -> datetime.datetime:
         return datetime.datetime.now(datetime.timezone.utc)
 
 
+def quiet_hours_now(now_local: datetime.datetime, event: str, enabled: bool) -> bool:
+    """A scheduled run that started in QUIET_HOURS, your time, sends nothing. GitHub starts
+    scheduled runs hours late, so an evening run often lands after midnight."""
+    if not enabled or event != "schedule":
+        return False
+    start, end = QUIET_HOURS
+    return start <= now_local.hour < end
+
+
+def learn_from_run(meta: Dict[str, Any], profile: Profile, candidates: List[Job], matched: List[Job],
+                   logs: Dict[str, SearchLog]) -> None:
+    """Fade each search's numbers and add this run's: pages read, jobs listed, matches sent.
+    A match is credited only to the searches of the source that found it."""
+    planned = {linkedin.NAME: plan.linkedin_searches(profile), talent.NAME: plan.talent_searches(profile)}
+    for name, meta_key in SEARCH_STATS_KEYS.items():
+        log = logs.get(name, SearchLog())
+        meta[meta_key] = search_order.update_stats(
+            meta.get(meta_key, {}), planned[name], log.requests,
+            search_order.match_credit(job for job in matched if job["source"] == name),
+            search_order.jobs_per_search(job for job in candidates if job["source"] == name))
+
+
+def write_yield_summary(meta: Dict[str, Any]) -> None:
+    """What each search has brought, faded like the numbers behind the search order."""
+    path = os.getenv("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    lines = ["", search_order.block_summary(meta.get("linkedin_blocks", [])), "",
+             f"Faded totals: each run counts {1 - search_order.DECAY:.0%} less than the one after it.", ""]
+    lines += search_order.yield_table("LinkedIn searches (run best first)", meta.get("linkedin_searches", {}))
+    lines += [""] + search_order.yield_table("Talent.com searches", meta.get("talent_searches", {}))
+    with open(path, "a", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def write_step_summary(outcome: Outcome, health: SourceHealth) -> None:
     """Shown on the run's page in GitHub Actions."""
     path = os.getenv("GITHUB_STEP_SUMMARY")
@@ -175,7 +216,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"[INFO] {len(seen['ids'])} sent and {len(seen['rejected'])} rejected jobs remembered")
 
     sieve = Sieve(profile, catalog)
-    ctx = Context(sieve=sieve, catalog=catalog, health=SourceHealth(), lookback_hours=args.lookback_hours, secrets=secrets)
+    meta = seen["meta"]
+    ctx = Context(sieve=sieve, catalog=catalog, health=SourceHealth(), lookback_hours=args.lookback_hours,
+                  secrets=secrets, search_stats={name: meta.get(key, {}) for name, key in SEARCH_STATS_KEYS.items()})
     session = requests.Session()
 
     google_skip = None
@@ -190,6 +233,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"[INFO] Sources -> {ctx.health.as_text()}")
 
     now_utc = datetime.datetime.now(datetime.timezone.utc)
+    linkedin_log = ctx.search_logs.get(linkedin.NAME)
+    if linkedin_log and linkedin_log.searches:
+        search_order.record_blocks(meta, len(linkedin_log.blocked), linkedin_log.searches, linkedin.PAGE_DELAY, now_utc)
+        print(f"[INFO] {search_order.block_summary(meta['linkedin_blocks'])}")
     outcome = judge(candidates, sieve, seen, session, now_utc.isoformat(), args.recheck)
     write_step_summary(outcome, ctx.health)
 
@@ -203,6 +250,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         preview.parent.mkdir(parents=True, exist_ok=True)
         preview.write_text(digest.html(outcome.matched, run_time, ctx.health), encoding="utf-8")
         print(f"[DRY-RUN] {len(outcome.matched)} jobs would be sent. Preview: {preview}")
+        return 0
+
+    if quiet_hours_now(now_local, os.getenv("GITHUB_EVENT_NAME", ""), profile.quiet_hours):
+        # Nothing is marked as sent, so the next run finds these jobs again (it looks back 24
+        # hours). The search numbers wait too, so the morning run credits the matches once.
+        print(f"[INFO] Quiet hours ({now_local:%H:%M} in {profile.home.name}): no email. "
+              f"{len(outcome.matched)} matching jobs wait for the morning run.")
+        store.save(seen, seen_path, now_utc)
         return 0
 
     if outcome.matched:
@@ -226,5 +281,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 if kind == "alert":
                     seen["meta"]["last_alert_at"] = now_utc.isoformat()
 
+    # Learn only from runs whose matches were sent (a failed send tries them again).
+    learn_from_run(meta, profile, candidates, outcome.matched, ctx.search_logs)
+    write_yield_summary(meta)
     store.save(seen, seen_path, now_utc)
     return 0

@@ -39,6 +39,11 @@ email_language: en
 # On a day with nothing new, send one short email saying the hunter ran (true or false).
 daily_report: true
 
+# No email at night: a scheduled run that starts between 00:00 and 07:00 in your home
+# country sends nothing, and the first morning run sends what it found. Runs you start by
+# hand always send. false turns this off.
+quiet_hours: true
+
 # Optional ---------------------------------------------------------------------------------
 
 # Extra phrases to search for, on top of the ones your stack already uses.
