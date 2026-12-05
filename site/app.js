@@ -1,6 +1,8 @@
 // jobsieve setup page. Reads catalog/*.json (the same files the hunter uses), optionally a
 // CV PDF (read in the browser with pdf.js, never uploaded), and writes profile.yml.
 
+import { fromDates } from "./cv_years.js";
+
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
 const PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
 
@@ -110,6 +112,8 @@ const I18N = {
     reading: "Reading your CV…",
     foundStack: (s, skills) => `Your CV reads as ${s}${skills ? `, with ${skills}` : ""}.`,
     foundYears: (n, quote) => `It says “${quote}”, so the level is set to match.`,
+    foundDates: (n) => `Your experience dates add up to ${enAbout(n)}, so the level is set to match.`,
+    foundDatesJunior: (n, word) => `Your experience dates add up to ${enAbout(n)} and it says “${word}”, so the level is set to Junior.`,
     foundHome: (c) => `It names ${c}, so that is set as where you live.`,
     foundCheck: "Check the choices below; you can change any of them.",
     foundNothing: "No stack or role from the list was found in this CV. Pick yours below.",
@@ -221,6 +225,8 @@ const I18N = {
     reading: "جارٍ قراءة سيرتك…",
     foundStack: (s, skills) => `سيرتك تخص \u2068${s}\u2069${skills ? `، مع \u2066${skills}\u2069` : ""}.`,
     foundYears: (n, quote) => `فيها “\u2066${quote}\u2069”، فضُبط المستوى على ذلك.`,
+    foundDates: (n) => `مجموع تواريخ خبرتك ${arAbout(n)}، فضُبط المستوى على ذلك.`,
+    foundDatesJunior: (n, word) => `مجموع تواريخ خبرتك ${arAbout(n)}، وفيها “\u2066${word}\u2069”، فضُبط المستوى على مبتدئ.`,
     foundHome: (c) => `تذكر ${c}، فاختيرت مكانًا لإقامتك.`,
     foundCheck: "راجع الاختيارات بالأسفل؛ يمكنك تغيير أي منها.",
     foundNothing: "لم نجد في السيرة تقنية أو دورًا من القائمة. اختر مجالك بالأسفل.",
@@ -228,6 +234,17 @@ const I18N = {
     reasons: { senior: "مستوى أعلى", stack: "تقنية أخرى", remote: "غير متاحة لك", nationals: "للمواطنين فقط", role: "دور آخر" },
   },
 };
+
+// "about 2 years" from months; under a year is said as such.
+function enAbout(months) {
+  if (months < 12) return "less than a year";
+  const n = Math.round(months / 12);
+  return `about ${n} ${n === 1 ? "year" : "years"}`;
+}
+
+function arAbout(months) {
+  return months < 12 ? "أقل من سنة" : `نحو ${arYears(Math.round(months / 12))}`;
+}
 
 // Arabic counts: سنة واحدة، سنتين، 3 سنوات ... 10 سنوات، 11 سنة.
 function arYears(n) {
@@ -665,7 +682,8 @@ async function pdfText(file) {
   const pages = [];
   for (let n = 1; n <= Math.min(doc.numPages, 8); n++) {
     const content = await (await doc.getPage(n)).getTextContent();
-    pages.push(content.items.map((item) => item.str).join(" "));
+    // Keep the line breaks: the Experience heading is found as a line of its own.
+    pages.push(content.items.map((item) => item.str + (item.hasEOL ? "\n" : " ")).join(""));
   }
   return pages.join("\n");
 }
@@ -704,6 +722,9 @@ function detect(raw) {
   if (hits.length && Number(hits[0][1]) <= 30) {
     result.years = Number(hits[0][1]);
     result.yearsQuote = raw.slice(hits[0].index, hits[0].index + hits[0][0].length).replace(/\s+/g, " ").trim();
+  } else {
+    // No "N years of experience": add up the dates under the Experience heading.
+    Object.assign(result, fromDates(raw) || {});
   }
   // Home: the first country in the contact lines at the top; clients and employers abroad come
   // later in a CV. With none there, the country named most often.
@@ -731,7 +752,12 @@ function applyDetection(found) {
     state.skills = new Set(found.skills);
     state.also.delete(found.stack);
   }
-  if (found.years !== null) {
+  if (found.juniorWord) {
+    state.level = "junior";
+    state.years = SUGGESTED_YEARS.junior;
+    state.yearsTouched = false;
+    found.suggestedYears = state.years;
+  } else if (found.years !== null) {
     state.level = found.years < 2 ? "junior" : found.years < 5 ? "mid" : "senior";
     state.years = Math.min(30, Math.max(2, found.years + 2));
     state.yearsTouched = false;
@@ -755,7 +781,9 @@ function renderFound() {
   if (!f.stack) { box.replaceChildren(para(t("foundNothing"))); return; }
   const more = f.skills.length > 4 ? t("foundMore")(f.skills.length - 4) : "";
   const lines = [t("foundStack")(stackLabel(catalog.stacks[f.stack]), f.skills.slice(0, 4).join(", ") + more)];
-  if (f.years !== null) lines.push(t("foundYears")(f.years, f.yearsQuote || ""));
+  if (f.juniorWord) lines.push(t("foundDatesJunior")(f.months, f.juniorWord));
+  else if (f.months != null) lines.push(t("foundDates")(f.months));
+  else if (f.years !== null) lines.push(t("foundYears")(f.years, f.yearsQuote || ""));
   if (f.home) lines.push(t("foundHome")(countryName(f.home)));
   lines.push(t("foundCheck"));
   box.replaceChildren(...lines.map(para));
