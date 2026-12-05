@@ -16,7 +16,7 @@ import requests
 from jobsieve import mailer, search_order, store
 from jobsieve.catalog import load_catalog
 from jobsieve.digest import Digest, quiet_report_kind
-from jobsieve.profile import Profile, ProfileError, Secrets, load_profile
+from jobsieve.profile import Profile, ProfileError, Secrets, load_profile, years_warning
 from jobsieve.sieve import REGION_ORDER, Evaluation, Sieve, make_job_signature
 from jobsieve.sources import base, collect, google_jobs, linkedin, plan, talent
 from jobsieve.sources.base import Context, Job, SearchLog, SourceHealth
@@ -212,6 +212,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     today, day = now_local.date().isoformat(), now_local.strftime("%d/%m")
     run_time = now_local.strftime("%Y-%m-%d %H:%M ") + profile.home.timezone
     print(f"=== jobsieve: {profile.stack.label} jobs for {profile.home.name} ({run_time}) ===")
+    warning = years_warning(profile)
+    if warning:
+        print(f"[WARN] {warning}")
 
     seen_path = args.data_dir / "seen_jobs.json"
     seen = store.load(seen_path)

@@ -14,6 +14,9 @@ import yaml
 from jobsieve.catalog import Catalog, Country, Stack
 
 LEVELS = ("junior", "mid", "senior")
+# Below these, the years gate drops most jobs at the level: a senior job rarely asks for
+# under 5 years. The setup page warns with the same numbers (LEVEL_MIN_YEARS in site/app.js).
+LEVEL_MIN_YEARS = {"junior": 0, "mid": 3, "senior": 5}
 LANGUAGES = ("en", "ar")
 
 
@@ -185,3 +188,14 @@ def load_profile(path: Path, catalog: Catalog) -> Profile:
     except yaml.YAMLError as exc:
         raise ProfileError(f"{path.name} is not valid YAML: {exc}") from None
     return parse_profile(raw or {}, catalog)
+
+
+def years_warning(profile: Profile) -> Optional[str]:
+    """A hint when max_years_experience is too low for the level, or None. Not an error:
+    the profile still runs, it just lets few jobs through."""
+    least = LEVEL_MIN_YEARS[profile.level]
+    if profile.max_years_experience >= least:
+        return None
+    return (f"level is {profile.level} but max_years_experience is {profile.max_years_experience}: "
+            f"{profile.level} jobs usually ask for {least} years or more, so most will be skipped. "
+            f"Raise max_years_experience in profile.yml, or lower the level.")
