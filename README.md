@@ -1,11 +1,14 @@
 # jobsieve
 
-**Your own job alert, running free on GitHub Actions.** Every three hours jobsieve reads a
-dozen job boards, throws away what does not fit you (wrong stack, too senior, too many
+**Your own job alert, running free on GitHub Actions.** Every day jobsieve reads a dozen
+job boards, throws away what does not fit you (wrong stack or role, too senior, too many
 years asked, a remote job that is not open to your country, nationals only...) and emails
 you the rest, scored and grouped.
 
 No server, no account, no database. It all lives in a repository you own.
+
+It works for developers (by stack) and for the other tech roles: project managers, product
+managers, QA, DevOps, data and business analysts, and UI/UX designers.
 
 [العربية](README.ar.md)
 
@@ -51,29 +54,31 @@ No server, no account, no database. It all lives in a repository you own.
 
 4. **Start it.** Open the **Actions** tab, enable workflows if GitHub asks, pick
    **jobsieve → Run workflow**. The first email arrives a few minutes later. After that it
-   runs by itself every three hours.
+   checks by itself every day.
 
 If you change your Google password, Google revokes every App Password: create a new one
 and update `GMAIL_APP_PASSWORD`.
 
 ## Your profile
 
-`profile.yml` is the only file you edit. Every field but two has a default.
+`profile.yml` is the only file you edit. Every field but two (`stack` or `role`, and
+`home_country`) has a default.
 
 | Field | What it does | Default |
 |---|---|---|
-| `stack` | `dotnet`, `java`, `python`, `node`, `php`, `go`, `ruby`, `frontend` or `mobile` | required |
+| `stack` | for developers: `dotnet`, `java`, `python`, `node`, `php`, `go`, `ruby`, `frontend` or `mobile` | `stack` or `role` |
+| `role` | for everyone else in tech: `project_manager`, `product_manager`, `qa`, `devops`, `data_analyst`, `business_analyst` or `designer` | `stack` or `role` |
 | `home_country` | where you live, a two-letter code | required |
 | `level` | `junior`, `mid` or `senior`: decides which titles are skipped | `junior` |
 | `max_years_experience` | jobs asking for more are skipped | `3` |
 | `relocate_to` | countries you would move to, e.g. `[SA, AE, DE]` | `[]` |
 | `remote` | also send remote jobs open to your country | `true` |
-| `highlight_skills` | skills that earn extra points (names from your stack's list) | `[]` |
+| `highlight_skills` | skills that earn extra points (names from your stack's or role's list) | `[]` |
 | `email_language` | `en` or `ar` | `en` |
 | `daily_report` | the short "nothing new" email on a quiet day | `true` |
 | `extra_search_terms` | more searches in your country, e.g. `["Blazor"]` | `[]` |
 | `exclude_companies` | companies you never want to see | `[]` |
-| `also_accept_stacks` | other stacks whose titles you accept, e.g. `[frontend]` | `[]` |
+| `also_accept_stacks` | other stacks or roles whose jobs you accept, e.g. `[frontend]` or `[qa]` | `[]` |
 | `companies` | more company hiring pages to read (Greenhouse, Ashby, SmartRecruiters) | none |
 
 **Countries:** Egypt, Saudi Arabia, UAE, Qatar, Kuwait, Bahrain, Oman, Jordan, Lebanon,
@@ -112,6 +117,12 @@ Four gates, then a score.
    do not count.
 4. **Years.** A job asking for more than `max_years_experience` is skipped.
 
+**Roles** are judged on the title. "Scrum Master" or "Junior QA Engineer" passes;
+"Construction Project Manager", "QC Engineer - Food Production" or a drug company's brand
+"Product Manager" does not. When the description is there, it has to read like tech work
+(software, agile, Jira, test cases...). The seniority words a role needs, such as
+"manager" for a project manager, are not counted as seniority for it.
+
 The score (0-100) goes up when your stack is in the title, the job is entry level (for
 juniors), it is in your country, and it mentions your highlight skills. There is no
 minimum: everything that passes the gates is sent.
@@ -137,10 +148,13 @@ GMAIL_APP_PASSWORD=abcdabcdabcdabcd
 
 Run the tests with `.venv/bin/python -m pytest -q`.
 
-## Add a stack, a country or a company
+## Add a stack, a role, a country or a company
 
-Stacks and countries are data, not code: [`catalog/stacks.json`](catalog/stacks.json) and
-[`catalog/countries.json`](catalog/countries.json). The setup page reads the same files.
+Stacks, roles and countries are data, not code: [`catalog/stacks.json`](catalog/stacks.json),
+[`catalog/roles.json`](catalog/roles.json) and [`catalog/countries.json`](catalog/countries.json).
+The setup page reads the same files. A role needs the title patterns that name it, the
+words to take off the seniority lists (`unblock`), the title words of other industries and
+the words a tech description has.
 A new country needs its name, time zone, the words that name it in a location (cities,
 local spellings) and its regions. A company is added by its board name on Greenhouse,
 Ashby or SmartRecruiters; check first that

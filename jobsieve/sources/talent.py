@@ -60,8 +60,18 @@ def parse_search(page_html: str, site: str, ctx: Context) -> List[Job]:
 
 
 def parse_job_page(page_html: str) -> str:
-    """The full description from the page's schema.org JobPosting, or ""."""
+    """The full description from the page's schema.org JobPosting, or from the description
+    block on sites that have no JobPosting (ae.talent.com), or ""."""
     soup = BeautifulSoup(page_html, "html.parser")
+    posting = _job_posting_description(soup)
+    if posting:
+        return posting
+    # The text sits under a "Job description" label written in the site's language.
+    box = soup.find(class_=_class_starts("styles_jobInfoContent"))
+    return base.html_to_text(str(box)) if box is not None else ""
+
+
+def _job_posting_description(soup: BeautifulSoup) -> str:
     for script in soup.find_all("script", type="application/ld+json"):
         try:
             data = json.loads(script.string or "")

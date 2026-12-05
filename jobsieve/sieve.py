@@ -7,6 +7,10 @@ A job is kept only if it passes four gates, in this order:
   2. relevance - a real job for your stack, not one that mentions it once
   3. location  - your country, a country you would move to, or remote and open to you
   4. years     - asks for no more experience than your profile allows
+
+A role (project manager, QA, designer, ...) is judged on its title: the title must name the
+role, must not name another industry ("Construction Project Manager"), and the description,
+when there is one, must read like a tech job.
 """
 
 import hashlib
@@ -15,7 +19,7 @@ from dataclasses import dataclass, field
 from typing import Iterable, List, Optional, Tuple
 
 from jobsieve import wordlists
-from jobsieve.catalog import Catalog, Country
+from jobsieve.catalog import Catalog, Country, Stack
 from jobsieve.profile import Profile
 
 REGION_HOME = "home"
@@ -146,6 +150,12 @@ _FRESH_GRADUATE = re.compile(
     r"entry[- ]level|no experience (?:required|needed))\b|حديث التخرج|حديثي التخرج"
 )
 
+# A role title that says it is tech work by itself: "IT Project Manager", "Scrum Master".
+_TECH_TITLE = re.compile(
+    r"\b(?:it|ict|software|technical|technology|tech|digital|scrum|agile|web|mobile|apps?|saas|cloud|data|"
+    r"platform|product|systems?|e-?commerce|fintech|online)\b"
+)
+
 _JUNIOR_TITLE = re.compile(r"\b(?:junior|jr|entry|fresh|fresher|graduate|grad|trainee|intern|internship|associate)\b")
 
 
@@ -172,12 +182,22 @@ class Sieve:
         self.stack = profile.stack
         self.label = profile.stack.label
         self.home = profile.home
-        self._families = {name: re.compile(pattern) for name, pattern in self.stack.families.items()}
         self._skills = [(name, re.compile(pattern)) for name, pattern in self.stack.skills]
+        # Your stack or role first, then the ones you also accept. Their families all count
+        # when a title names "your" stack; a role's families are read in titles only.
+        self._entries: List[Stack] = [self.stack] + [
+            catalog.stacks[key] for key in profile.also_accept_stacks if key != self.stack.key]
+        self._entry_families = {
+            entry.key: [re.compile(pattern) for pattern in entry.families.values()] for entry in self._entries}
+        self._context = {
+            entry.key: [re.compile(pattern) for pattern in entry.context_patterns] for entry in self._entries}
+        self._families = {name: re.compile(pattern) for name, pattern in self.stack.families.items()}
 
-        accepted = {self.stack.key, *profile.also_accept_stacks}
+        accepted = {entry.key for entry in self._entries}
         own_words = {w for key in accepted for w in catalog.stacks[key].title_words}
-        others = [s for s in catalog.stacks.values() if s.key not in accepted]
+        # A language in a role's title is not another job: "UI Automation Engineer with Python"
+        # is still QA. Roles only skip the stacks no catalog entry covers (embedded, COBOL...).
+        others = [] if self.stack.is_role else [s for s in catalog.stacks.values() if s.key not in accepted]
         self.other_stack_title_words = [
             w for w in _unique([w for s in others for w in s.title_words] + wordlists.OTHER_TITLE_WORDS)
             if w not in own_words
@@ -187,7 +207,10 @@ class Sieve:
             w for w in _unique([w for s in others for w in s.description_words] + wordlists.NON_WEB_DESCRIPTION_WORDS)
             if w not in own_description
         ]
-        self.seniority_words = wordlists.SENIORITY_EXCLUDED[profile.level]
+        unblocked = {w for entry in self._entries for w in entry.unblock}
+        self.seniority_words = [w for w in wordlists.SENIORITY_EXCLUDED[profile.level] if w not in unblocked]
+        self.excluded_roles = [w for w in wordlists.EXCLUDED_ROLES if w not in unblocked]
+        self.other_industry_words = list(self.stack.excluded_title_words)
         foreign_languages = [lang for lang, homes in wordlists.LANGUAGE_SPEAKER_COUNTRIES.items()
                              if self.home.code not in homes]
         self.foreign_title_patterns = [p for p, homes in wordlists.FOREIGN_TITLE_PATTERNS if self.home.code not in homes]
@@ -254,26 +277,61 @@ class Sieve:
         lowered = text.lower()
         return [name for name, pattern in self._families.items() if pattern.search(lowered)]
 
+    def _families_found(self, entry: Stack, text: str) -> int:
+        return sum(1 for pattern in self._entry_families[entry.key] if pattern.search(text))
+
+    def title_entry(self, title: str) -> Optional[Stack]:
+        """Your stack or role, or one you also accept, when the title names it."""
+        lowered = title.lower()
+        return next((e for e in self._entries if self._families_found(e, lowered)), None)
+
     def title_names_stack(self, title: str) -> bool:
-        return bool(self.stack_families(title))
+        return self.title_entry(title) is not None
 
     def mentions_stack(self, title: str, description: str) -> bool:
-        """Cheap first cut for boards that list every kind of job."""
-        return bool(self.stack_families(f"{title} {description}"))
+        """Cheap first cut for boards that list every kind of job. A role counts only in the
+        title: "you will work with the project manager" is in half of all developer ads."""
+        if self.title_names_stack(title):
+            return True
+        lowered = description.lower()
+        return any(self._families_found(e, lowered) for e in self._entries if not e.is_role)
 
     def is_developer_title(self, title: str) -> bool:
         """Names the stack or reads as a developer job: the cheap check before fetching a description."""
-        return self.title_names_stack(title) or bool(_DEVELOPER_TITLE.search(title.lower()))
+        if self.title_names_stack(title):
+            return True
+        return not self.stack.is_role and bool(_DEVELOPER_TITLE.search(title.lower()))
+
+    def is_tech_context(self, entry: Stack, title: str, description: str) -> bool:
+        """A role's description has to read like a tech job. With no description, the title
+        has to say so: a bare "Project Manager" is as often a building site as a software team."""
+        patterns = self._context[entry.key]
+        if not patterns:
+            return True
+        if not description:
+            return bool(_TECH_TITLE.search(title.lower()))
+        lowered = description.lower()
+        return any(pattern.search(lowered) for pattern in patterns)
 
     def is_stack_role(self, title: str, description: str) -> Tuple[bool, str]:
         """A job for your stack names it in the title, or is a developer title whose description
-        names enough of the stack's families. One passing mention is not enough for .NET."""
-        if self.title_names_stack(title):
+        names enough of the stack's families. One passing mention is not enough for .NET.
+        A role has to be named in the title."""
+        entry = self.title_entry(title)
+        if entry is not None:
+            if not self.is_tech_context(entry, title, description):
+                if not description:
+                    return False, f"Not clearly a tech {entry.label} job, and there is no description to tell"
+                return False, f"Not a tech {entry.label} job: the description names no software work"
             return True, "OK"
+        if self.stack.is_role:
+            return False, f"Title is not a {self.label} job"
         if not _DEVELOPER_TITLE.search(title.lower()):
             return False, f"Not a developer title and {self.label} is not in the title"
-        if len(self.stack_families(description)) >= self.stack.min_families:
-            return True, "OK"
+        lowered = description.lower()
+        for stack in self._entries:
+            if not stack.is_role and self._families_found(stack, lowered) >= stack.min_families:
+                return True, "OK"
         return False, f"No real {self.label} requirement in the description"
 
     def other_stack_hits(self, description: str) -> List[str]:
@@ -327,9 +385,13 @@ class Sieve:
         if hit:
             return False, f"Seniority in title: '{hit}'"
 
-        hit = _first_word_hit(lowered, wordlists.EXCLUDED_ROLES)
+        hit = _first_word_hit(lowered, self.excluded_roles)
         if hit:
             return False, f"Different kind of role: '{hit}'"
+
+        hit = _first_word_hit(lowered, self.other_industry_words)
+        if hit:
+            return False, f"Another industry in title: '{hit}'"
 
         hit = _first_word_hit(lowered, self.other_stack_title_words)
         if hit and not self.title_names_stack(title):
@@ -459,7 +521,7 @@ class Sieve:
 
         stack_not_named = False
         ok, reason = self.is_stack_role(title, description)
-        if not ok and region == REGION_HOME and self.profile.level == "junior":
+        if not ok and region == REGION_HOME and self.profile.level == "junior" and not self.stack.is_role:
             ok, reason = self.is_open_entry_role(title, description)
             stack_not_named = ok
         if not ok:

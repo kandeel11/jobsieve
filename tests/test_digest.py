@@ -39,12 +39,37 @@ def test_digest_html_has_every_job_in_its_group(language):
     digest = Digest(make_profile(email_language=language))
     page = digest.html(JOBS, "2026-11-13 09:20", _health())
     assert f'lang="{language}"' in page
-    positions = [page.index(digest.heading(r) + " (") for r in (REGION_HOME, REGION_REMOTE, REGION_RELOCATION)]
+    positions = [page.index(digest.heading(r) + "</td>") for r in (REGION_HOME, REGION_REMOTE, REGION_RELOCATION)]
     assert positions == sorted(positions)
     for job in JOBS:
         assert job["url"].replace("&", "&amp;") in page
     assert "Beta &lt;Labs&gt;" in page  # escaped
-    assert "LinkedIn: 51" in page
+    assert ">LinkedIn</strong> 51" in page
+    assert digest.headline(4) in page
+
+
+def test_headline_counts_in_both_languages():
+    assert Digest(make_profile()).headline(1) == "1 job got through for you"
+    assert Digest(make_profile()).headline(12) == "12 jobs got through for you"
+    arabic = Digest(make_profile(email_language="ar"))
+    assert arabic.headline(2) == "وظيفتان اجتازتا الفلترة"
+    assert arabic.headline(4) == "4 وظائف اجتازت الفلترة"
+    assert arabic.headline(15) == "15 وظيفة اجتازت الفلترة"
+
+
+def test_your_highlight_skills_come_first_and_are_marked():
+    digest = Digest(make_profile(highlight_skills=["EF Core"]))
+    card = digest.job_card(JOBS[0])
+    assert card.index(">EF Core<") < card.index(">Angular<")
+    assert card.count("#fdf1c7") == 1  # only the highlighted skill is filled
+
+
+def test_a_source_in_trouble_is_shown_in_the_footer():
+    health = _health()
+    health.record("Talent.com", STATUS_FAILED, 0, "HTTP 403")
+    page = Digest(make_profile()).html(JOBS, "2026-11-13 09:20", health)
+    assert ">Talent.com</strong> HTTP 403" in page
+    assert "Talent.com (HTTP 403)" in page  # the warning above the footer
 
 
 def test_english_and_arabic_have_the_same_sentences():
@@ -62,15 +87,16 @@ def test_years_label_warns_at_your_maximum():
     assert digest.years_label({"min_years": None}) == "Years of experience not stated"
     assert digest.years_label({"min_years": 0}) == "No experience needed"
     assert digest.years_label({"min_years": 2}) == "Asks for 2 years of experience"
-    assert digest.years_label({"min_years": 3}).startswith("⚠️")
+    assert not digest.at_years_limit({"min_years": 2}) and digest.at_years_limit({"min_years": 3})
+    assert not digest.at_years_limit({"min_years": None})
     assert Digest(make_profile(email_language="ar")).years_label({"min_years": 2}) == "تطلب سنتين خبرة"
 
 
 def test_score_badges():
     digest = Digest(make_profile())
-    assert digest.score_badge(80)[0].startswith("🔥")
-    assert digest.score_badge(60)[0].startswith("✅")
-    assert digest.score_badge(54)[0].startswith("🟡")
+    assert [digest.score_tier(s) for s in (80, 75, 60, 55, 54)] == ["strong", "strong", "good", "good", "possible"]
+    assert digest.score_badge(80)[0] == "Strong"
+    assert Digest(make_profile(email_language="ar")).score_badge(54)[0] == "محتملة"
 
 
 def test_footer_names_your_highlight_skills_only_when_you_have_some():

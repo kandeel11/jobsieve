@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>jobsieve setup</title>
+  <meta name="theme-color" content="#edf2ee">
   <meta name="description" content="Make the profile.yml for your own jobsieve job alert.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 9h26l-5 14H8z' fill='%2310302A'/%3E%3Ccircle cx='16' cy='28' r='3' fill='%23F2B705'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +16,7 @@
   <a class="skip" href="#setup" data-i18n="skip">Skip to the setup</a>
 
   <header class="bar">
-    <a class="wordmark" href="#top" aria-label="jobsieve">
+    <a class="wordmark" href="#top" aria-label="jobsieve" translate="no">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9h26l-5 14H8z"/><circle cx="16" cy="28" r="3"/></svg>
       jobsieve
     </a>
@@ -29,7 +30,7 @@
     <section class="hero">
       <div class="hero-text">
         <h1 data-i18n="heroTitle">Only the jobs that fit you get through.</h1>
-        <p class="lede" data-i18n="heroLede">jobsieve reads a dozen job boards every three hours and emails you the few that match your stack, your level and the places you can work from. It runs free in your own GitHub repository.</p>
+        <p class="lede" data-i18n="heroLede">Every day, jobsieve reads a dozen job boards and emails you the few that match your stack or role, your level and the places you can work from. It runs free in your own GitHub repository.</p>
         <a class="button primary" href="#setup" data-i18n="heroCta">Make my profile</a>
       </div>
 
@@ -47,83 +48,127 @@
       </figure>
     </section>
 
-    <section class="setup" id="setup" aria-labelledby="setupTitle">
+    <section class="setup choosing" id="setup" aria-labelledby="setupTitle">
       <h2 id="setupTitle" class="visually-hidden" data-i18n="setupTitle">Set up jobsieve</h2>
 
+      <p class="load-error" id="loadError" role="alert" hidden>
+        <span lang="en">The job lists could not be loaded. Reload the page; if it stays, open it from GitHub Pages rather than from a file.</span>
+        <span lang="ar" dir="rtl">تعذّر تحميل القوائم. أعد تحميل الصفحة، وإن تكرر ذلك فافتحها من GitHub Pages لا من ملف.</span>
+      </p>
+
       <div class="setup-form">
-        <!-- Step 1 -->
+        <!-- Step 1: two ways in. The rest of the setup shows once one is chosen. -->
         <section class="step" aria-labelledby="s1">
-          <h3 id="s1"><span class="step-no">1</span><span data-i18n="s1Title">Start from your CV</span><span class="optional" data-i18n="optional">optional</span></h3>
-          <label class="drop" id="drop">
-            <input type="file" id="cvFile" accept="application/pdf,.pdf">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z M14 2v4h4 M9 13h6 M9 17h6"/></svg>
-            <span class="drop-main" data-i18n="dropMain">Choose your CV (PDF) or drop it here</span>
-            <span class="drop-note" data-i18n="dropNote">It is read inside this page. Nothing is uploaded.</span>
-          </label>
-          <div class="found" id="found" role="status" aria-live="polite" hidden></div>
+          <h3 id="s1"><span class="step-no">1</span><span data-i18n="s1Title">How do you want to start?</span></h3>
+          <div class="paths" role="radiogroup" aria-labelledby="s1">
+            <label class="path">
+              <input type="radio" name="start" value="cv">
+              <span class="path-card">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z M14 2v4h4 M9 13h6 M9 17h6"/></svg>
+                <strong data-i18n="pathCvTitle">Read my CV</strong>
+                <span data-i18n="pathCvText">Choose a PDF and the choices are filled in from it. You check them after.</span>
+              </span>
+            </label>
+            <label class="path">
+              <input type="radio" name="start" value="manual">
+              <span class="path-card">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"/></svg>
+                <strong data-i18n="pathManualTitle">Fill it in myself</strong>
+                <span data-i18n="pathManualText">Pick each choice by hand. It takes about a minute.</span>
+              </span>
+            </label>
+          </div>
+          <p class="visually-hidden" id="phaseStatus" role="status" aria-live="polite"></p>
+          <div class="cv-panel" id="cvPanel" hidden>
+            <label class="drop" id="drop">
+              <input type="file" id="cvFile" accept="application/pdf,.pdf">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4 M7 9l5-5 5 5 M4 15v5h16v-5"/></svg>
+              <span class="drop-main" id="dropMain">Choose your CV (PDF) or drop it here</span>
+              <span class="drop-note" id="dropNote">It is read inside this page. Nothing is uploaded.</span>
+            </label>
+            <div class="found" id="found" role="status" aria-live="polite" hidden></div>
+          </div>
+          <button type="button" class="start-over" id="startOver" hidden data-i18n="startOver">Start over</button>
         </section>
 
         <!-- Step 2 -->
-        <section class="step" aria-labelledby="s2">
+        <section class="step" id="stepForm" aria-labelledby="s2" hidden>
           <h3 id="s2"><span class="step-no">2</span><span data-i18n="s2Title">Check your choices</span></h3>
 
-          <fieldset class="field">
-            <legend data-i18n="stackLabel">Your stack</legend>
-            <div class="tiles" id="stackTiles"></div>
-          </fieldset>
-
-          <div class="field-row">
+          <div class="group">
+            <h4 class="group-title" data-i18n="groupWork">Your work</h4>
             <fieldset class="field">
-              <legend data-i18n="levelLabel">Your level</legend>
-              <div class="segmented" id="levelSeg"></div>
+              <legend><span data-i18n="stackLabel">What you do</span><span class="from-cv" data-from="stack" hidden></span></legend>
+              <p class="tile-group" id="devGroup" data-i18n="devGroup">Developer, by stack</p>
+              <div class="tiles" id="stackTiles" aria-labelledby="devGroup"></div>
+              <p class="tile-group" id="roleGroup" data-i18n="roleGroup">Other tech roles</p>
+              <div class="tiles" id="roleTiles" aria-labelledby="roleGroup"></div>
             </fieldset>
-            <div class="field">
-              <label for="years" class="legend" data-i18n="yearsLabel">Most years a job may ask for</label>
-              <div class="stepper">
-                <button type="button" data-step="-1" aria-label="Fewer years">−</button>
-                <input type="number" id="years" min="0" max="30" value="3" inputmode="numeric">
-                <button type="button" data-step="1" aria-label="More years">+</button>
+
+            <div class="field-row">
+              <fieldset class="field">
+                <legend><span data-i18n="levelLabel">Your level</span><span class="from-cv" data-from="level" hidden></span></legend>
+                <div class="segmented" id="levelSeg"></div>
+              </fieldset>
+              <div class="field">
+                <label for="years" class="legend" data-i18n="yearsLabel">Most years a job may ask for</label>
+                <div class="stepper">
+                  <button type="button" data-step="-1" data-i18n-label="fewerYears" aria-label="Fewer years">−</button>
+                  <input type="number" id="years" name="max_years_experience" min="0" max="30" value="3" inputmode="numeric" aria-describedby="yearsHint">
+                  <button type="button" data-step="1" data-i18n-label="moreYears" aria-label="More years">+</button>
+                </div>
+                <p class="hint" id="yearsHint"></p>
               </div>
-              <p class="hint" id="yearsHint"></p>
+            </div>
+
+            <fieldset class="field">
+              <legend><span data-i18n="skillsLabel">Skills to highlight</span><span class="from-cv" data-from="skills" hidden></span></legend>
+              <p class="hint" data-i18n="skillsHint">Jobs that ask for these get extra points.</p>
+              <div class="chips" id="skillChips"></div>
+              <p class="hint after" id="detectedHint" hidden></p>
+            </fieldset>
+          </div>
+
+          <div class="group">
+            <h4 class="group-title" data-i18n="groupPlace">Where you can work</h4>
+            <div class="field">
+              <label for="home" class="legend"><span data-i18n="homeLabel">Where you live</span><span class="from-cv" data-from="home" hidden></span></label>
+              <select id="home" name="home_country"></select>
+            </div>
+
+            <fieldset class="field">
+              <legend data-i18n="relocLabel">Would you move to another country for a job?</legend>
+              <div class="segmented" id="relocSeg"></div>
+              <div class="reveal" id="relocMore" hidden>
+                <p class="hint" id="relocHint" data-i18n="relocHint">On-site jobs there are sent too, unless they are for nationals or residents only.</p>
+                <div id="relocChips" aria-describedby="relocHint"></div>
+                <p class="error" id="relocNone" hidden></p>
+              </div>
+            </fieldset>
+
+            <div class="field switch-field">
+              <label class="switch">
+                <input type="checkbox" id="remote" checked>
+                <span class="track" aria-hidden="true"></span>
+                <span><strong data-i18n="remoteLabel">Remote jobs</strong> <span class="hint inline" id="remoteHint"></span></span>
+              </label>
             </div>
           </div>
 
-          <div class="field">
-            <label for="home" class="legend" data-i18n="homeLabel">Where you live</label>
-            <select id="home"></select>
-          </div>
-
-          <fieldset class="field">
-            <legend data-i18n="relocLabel">Countries you would move to</legend>
-            <p class="hint" data-i18n="relocHint">On-site jobs there are sent too, unless they are for nationals or residents only.</p>
-            <div class="chips" id="relocChips"></div>
-          </fieldset>
-
-          <div class="field switch-field">
-            <label class="switch">
-              <input type="checkbox" id="remote" checked>
-              <span class="track" aria-hidden="true"></span>
-              <span><strong data-i18n="remoteLabel">Remote jobs</strong> <span class="hint inline" id="remoteHint"></span></span>
-            </label>
-          </div>
-
-          <fieldset class="field">
-            <legend data-i18n="skillsLabel">Skills to highlight</legend>
-            <p class="hint" data-i18n="skillsHint">Jobs that ask for these get extra points.</p>
-            <div class="chips" id="skillChips"></div>
-          </fieldset>
-
-          <div class="field-row">
-            <fieldset class="field">
-              <legend data-i18n="emailLangLabel">Email language</legend>
-              <div class="segmented" id="emailLangSeg"></div>
-            </fieldset>
-            <div class="field switch-field">
-              <label class="switch">
-                <input type="checkbox" id="daily" checked>
-                <span class="track" aria-hidden="true"></span>
-                <span><strong data-i18n="dailyLabel">Daily note on quiet days</strong> <span class="hint inline" data-i18n="dailyHint">One short email when nothing new was found.</span></span>
-              </label>
+          <div class="group">
+            <h4 class="group-title" data-i18n="groupEmail">The email</h4>
+            <div class="field-row">
+              <fieldset class="field">
+                <legend data-i18n="emailLangLabel">Email language</legend>
+                <div class="segmented" id="emailLangSeg"></div>
+              </fieldset>
+              <div class="field switch-field">
+                <label class="switch">
+                  <input type="checkbox" id="daily" checked>
+                  <span class="track" aria-hidden="true"></span>
+                  <span><strong data-i18n="dailyLabel">Daily note on quiet days</strong> <span class="hint inline" data-i18n="dailyHint">One short email when nothing new was found.</span></span>
+                </label>
+              </div>
             </div>
           </div>
 
@@ -131,12 +176,12 @@
             <summary data-i18n="moreTitle">More options</summary>
             <div class="field">
               <label for="extraTerms" class="legend" data-i18n="extraLabel">Extra search terms</label>
-              <input type="text" id="extraTerms" placeholder="Blazor, Minimal APIs" autocomplete="off">
+              <input type="text" id="extraTerms" name="extra_search_terms" autocomplete="off">
               <p class="hint" data-i18n="commaHint">Separate them with commas.</p>
             </div>
             <div class="field">
               <label for="excludeCompanies" class="legend" data-i18n="excludeLabel">Companies to skip</label>
-              <input type="text" id="excludeCompanies" autocomplete="off">
+              <input type="text" id="excludeCompanies" name="exclude_companies" autocomplete="off">
               <p class="hint" data-i18n="commaHint">Separate them with commas.</p>
             </div>
             <fieldset class="field">
@@ -146,9 +191,24 @@
           </details>
         </section>
 
-        <!-- Step 4 (step 3 is the preview on the side) -->
-        <section class="step" aria-labelledby="s4">
-          <h3 id="s4"><span class="step-no">4</span><span data-i18n="s4Title">Put it in your repository</span></h3>
+        <!-- Live preview: beside the form on wide screens, after it on phones. -->
+        <aside class="preview" id="stepPreview" aria-labelledby="s3" hidden>
+          <div class="preview-inner">
+            <h3 id="s3" data-i18n="s3Title">Your profile.yml</h3>
+            <pre class="yaml" dir="ltr" tabindex="0" translate="no" aria-labelledby="s3"><code id="yaml"></code></pre>
+            <p class="preview-note" data-i18n="previewNote">Step 3 puts this file in your repository for you. Download keeps a copy.</p>
+            <div class="preview-actions">
+              <button type="button" class="button light" id="copyBtn" data-i18n="copy">Copy</button>
+              <button type="button" class="button light" id="downloadBtn" data-i18n="download">Download</button>
+              <span class="copied" id="copied" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Step 3 -->
+        <section class="step" id="stepRepo" aria-labelledby="s4" hidden>
+          <h3 id="s4"><span class="step-no">3</span><span data-i18n="s4Title">Put it in your repository</span></h3>
+          <p class="needs" data-i18n="needs">You need a free GitHub account and a Gmail address. The emails are sent to that Gmail address.</p>
           <ol class="actions">
             <li>
               <div>
@@ -161,8 +221,9 @@
               <div>
                 <label for="repo"><strong data-i18n="a2Title">Your repository's name</strong></label>
                 <p data-i18n="a2Text">As it appears on GitHub, owner and name.</p>
-                <input type="text" id="repo" placeholder="your-name/jobsieve" autocomplete="off" spellcheck="false" dir="ltr">
+                <input type="text" id="repo" name="repository" translate="no" placeholder="your-name/jobsieve" autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="repoError">
                 <p class="error" id="repoError" hidden></p>
+                <p class="wait" id="linksWait"></p>
               </div>
             </li>
             <li>
@@ -170,42 +231,47 @@
                 <strong data-i18n="a3Title">Add profile.yml</strong>
                 <p data-i18n="a3Text">GitHub opens a new file with your profile in it. Press Commit changes.</p>
               </div>
-              <a class="button needs-repo" id="newFileLink" href="#" target="_blank" rel="noopener" data-i18n="a3Button">Create profile.yml</a>
+              <a class="button needs-repo" id="newFileLink" href="#" target="_blank" rel="noopener" aria-describedby="linksWait" data-i18n="a3Button">Create profile.yml</a>
             </li>
             <li>
               <div>
                 <strong data-i18n="a4Title">Add your Gmail secrets</strong>
-                <p data-i18n="a4Text">Turn on 2-Step Verification, create an App Password, then add two secrets: GMAIL_USER (your address) and GMAIL_APP_PASSWORD (the 16 letters).</p>
+                <p data-i18n="a4Text">Turn on 2-Step Verification, then create an App Password. Then add these two secrets to your repository, one at a time.</p>
                 <p class="links">
                   <a href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener" data-i18n="a4TwoStep">2-Step Verification</a>
                   <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" data-i18n="a4AppPw">App Passwords</a>
                 </p>
+                <dl class="secrets">
+                  <div>
+                    <dt><code dir="ltr" translate="no">GMAIL_USER</code><button type="button" class="copy-name" data-copy="GMAIL_USER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v11H8z M5 16V5h11"/></svg></button></dt>
+                    <dd data-i18n="secretUser">your Gmail address</dd>
+                  </div>
+                  <div>
+                    <dt><code dir="ltr" translate="no">GMAIL_APP_PASSWORD</code><button type="button" class="copy-name" data-copy="GMAIL_APP_PASSWORD"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v11H8z M5 16V5h11"/></svg></button></dt>
+                    <dd data-i18n="secretPw">the 16-letter App Password, without spaces</dd>
+                  </div>
+                </dl>
               </div>
-              <a class="button needs-repo" id="secretsLink" href="#" target="_blank" rel="noopener" data-i18n="a4Button">Add a secret</a>
+              <a class="button needs-repo" id="secretsLink" href="#" target="_blank" rel="noopener" aria-describedby="linksWait" data-i18n="a4Button">Add a secret</a>
             </li>
             <li>
               <div>
                 <strong data-i18n="a5Title">Run it once</strong>
-                <p data-i18n="a5Text">On the Actions page press Run workflow. The first email arrives a few minutes later, then every three hours by itself.</p>
+                <p data-i18n="a5Text">On the Actions page press Run workflow. The first email arrives a few minutes later. After that it checks by itself every day.</p>
               </div>
-              <a class="button needs-repo" id="actionsLink" href="#" target="_blank" rel="noopener" data-i18n="a5Button">Open Actions</a>
+              <a class="button needs-repo" id="actionsLink" href="#" target="_blank" rel="noopener" aria-describedby="linksWait" data-i18n="a5Button">Open Actions</a>
             </li>
           </ol>
+          <details class="help">
+            <summary data-i18n="helpTitle">No email after ten minutes?</summary>
+            <ul>
+              <li data-i18n="help1">Open Actions and then the latest run. A red run names the step that failed.</li>
+              <li data-i18n="help2">Look in Spam, and mark the first email as not spam.</li>
+              <li data-i18n="help3">Changed your Google password? That cancels every App Password. Create a new one and put it in the GMAIL_APP_PASSWORD secret again.</li>
+            </ul>
+          </details>
         </section>
       </div>
-
-      <!-- Step 3: live preview -->
-      <aside class="preview" aria-labelledby="s3">
-        <div class="preview-inner">
-          <h3 id="s3"><span class="step-no">3</span><span data-i18n="s3Title">Your profile.yml</span></h3>
-          <pre class="yaml" dir="ltr" tabindex="0"><code id="yaml"></code></pre>
-          <div class="preview-actions">
-            <button type="button" class="button light" id="copyBtn" data-i18n="copy">Copy</button>
-            <button type="button" class="button light" id="downloadBtn" data-i18n="download">Download</button>
-            <span class="copied" id="copied" role="status" aria-live="polite"></span>
-          </div>
-        </div>
-      </aside>
     </section>
   </main>
 

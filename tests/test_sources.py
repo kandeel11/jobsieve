@@ -5,7 +5,7 @@ import datetime
 from jobsieve.sieve import REGION_HOME, REGION_RELOCATION, REGION_REMOTE
 from jobsieve.sources import base, company_boards, google_jobs, linkedin, remote_boards, talent
 from jobsieve.sources.base import STATUS_FAILED, STATUS_OK, STATUS_PARTIAL, STATUS_SKIPPED, SourceHealth
-from tests.helpers import fixture_json, fixture_text, make_context
+from tests.helpers import fixture_json, fixture_text, make_context, make_sieve
 
 CTX = make_context()
 
@@ -145,6 +145,17 @@ def test_talent_job_page_gives_the_full_description():
     assert description.startswith("Key Responsibilities:")
     assert "C#/.NET" in description
     assert "<" not in description
+
+
+def test_talent_uae_job_page_has_no_job_data_but_still_gives_the_description():
+    """ae.talent.com pages carry no schema.org JobPosting. Every UAE job used to be judged on
+    its title alone, so "Project Manager" at a construction firm got through."""
+    description = talent.parse_job_page(fixture_text("talent_ae_job_page.html"))
+    assert description.startswith("AIQU in Dubai is seeking an experienced IT Project Manager")
+    assert "الوصف" not in description  # the label above the text
+    pm = make_sieve(stack=None, role="project_manager", highlight_skills=[])
+    result = pm.evaluate("Dubai IT Project Manager - Software Dev & Govt", "AIQU", "United Arab Emirates", description)
+    assert not result.accepted and result.reason == "Asks for 8+ years of experience"
 
 
 def test_talent_job_page_without_job_data_gives_nothing():

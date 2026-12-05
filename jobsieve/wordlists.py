@@ -8,12 +8,13 @@ a remote job closed or open, and so on. Matched on lower-cased text.
 # Seniority words skipped in a title, per profile level.
 SENIORITY_EXCLUDED = {
     "junior": [
-        "senior", "sr", "snr", "lead", "leader", "principal", "staff", "architect",
+        # "principle" is how some ads spell principal.
+        "senior", "sr", "snr", "lead", "leader", "principal", "principle", "staff", "architect",
         "manager", "director", "head", "vp", "vice president", "chief", "expert",
         "ic4", "ic5", "ic6", "iii", "iv",
     ],
     "mid": [
-        "lead", "leader", "principal", "staff", "architect", "manager", "director", "head",
+        "lead", "leader", "principal", "principle", "staff", "architect", "manager", "director", "head",
         "vp", "vice president", "chief", "ic5", "ic6", "intern", "internship", "trainee",
     ],
     "senior": [

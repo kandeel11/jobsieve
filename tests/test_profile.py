@@ -21,11 +21,35 @@ def test_example_profile_loads():
 
 def test_every_stack_and_country_in_the_catalog_is_complete():
     for stack in CATALOG.stacks.values():
-        assert stack.families and stack.title_words and stack.search["linkedin"], stack.key
-        assert stack.search["short"] and stack.search["talent"], stack.key
+        assert stack.families and stack.search["linkedin"] and stack.skills, stack.key
+        assert stack.search["short"] and stack.search["talent"] and stack.search["wwr"], stack.key
+        assert "remoteok_tag" in stack.search and "remotive" in stack.search, stack.key
+        if stack.is_role:
+            # A role is found by its title, so its seniority words must not block it.
+            assert stack.unblock, stack.key
+        else:
+            assert stack.title_words, stack.key
     for country in CATALOG.countries.values():
         assert country.name and country.terms and country.timezone, country.code
         assert country.name.lower() in country.terms or country.code == "TR", country.code
+
+
+def test_a_role_is_set_with_role():
+    profile = parse_profile({"role": "QA", "home_country": "EG", "highlight_skills": ["selenium"]}, CATALOG)
+    assert profile.stack.key == "qa" and profile.stack.is_role
+    assert profile.highlight_skills == ["Selenium"]
+
+
+@pytest.mark.parametrize("raw, message", [
+    ({"stack": "qa", "home_country": "EG"}, "write role: qa"),
+    ({"role": "dotnet", "home_country": "EG"}, "write stack: dotnet"),
+    ({"stack": "dotnet", "role": "qa", "home_country": "EG"}, "both set"),
+    ({"role": "astronaut", "home_country": "EG"}, "role: one of project_manager"),
+    ({"stack": "dotnet", "home_country": "EG", "also_accept_stacks": ["cobol"]}, "also_accept_stacks"),
+])
+def test_stack_and_role_mistakes_explain_the_fix(raw, message):
+    with pytest.raises(ProfileError, match=message):
+        parse_profile(raw, CATALOG)
 
 
 def test_defaults_fill_in_missing_fields():

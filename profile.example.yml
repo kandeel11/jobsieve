@@ -5,9 +5,11 @@
 #
 # Secrets do NOT go here. Your Gmail address and App Password are GitHub Actions secrets.
 
-# The stack you work with. One of:
-#   dotnet, java, python, node, php, go, ruby, frontend, mobile
+# What you do. A developer sets stack:, anyone else in tech sets role: instead (one of the two).
+#   stack: dotnet, java, python, node, php, go, ruby, frontend, mobile
+#   role:  project_manager, product_manager, qa, devops, data_analyst, business_analyst, designer
 stack: dotnet
+# role: project_manager
 
 # Your level. Decides which titles are skipped:
 #   junior - skips senior, lead, principal, manager...
@@ -28,7 +30,7 @@ relocate_to: [SA, AE, QA]
 remote: true
 
 # Skills that earn a job extra points when it asks for them.
-# Names come from your stack's skill list in catalog/stacks.json.
+# Names come from your stack's skill list in catalog/stacks.json (roles: catalog/roles.json).
 highlight_skills: [Angular]
 
 # Language of the email: en (English) or ar (Arabic).
@@ -45,8 +47,8 @@ extra_search_terms: []
 # Companies whose jobs you never want to see (matched as part of the company name).
 exclude_companies: []
 
-# Other stacks whose job titles you are happy to see, for example [frontend] for a
-# full-stack developer who would take an Angular job.
+# Other stacks or roles whose jobs you are happy to see, for example [frontend] for a
+# full-stack developer who would take an Angular job, or [qa] for a developer open to testing.
 also_accept_stacks: []
 
 # More companies to read directly from their hiring pages, by board name:
