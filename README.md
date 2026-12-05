@@ -13,14 +13,18 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
 [العربية](README.ar.md)
 
 > [!WARNING]
-> **For personal use only.** jobsieve reads LinkedIn's public job search without an
-> account. Automated access to LinkedIn is against the
-> [LinkedIn User Agreement](https://www.linkedin.com/legal/user-agreement), and other
-> boards have terms of their own. jobsieve sends few requests and never logs in, but you
-> run it at your own risk, and LinkedIn may block it at any time. Do not use it to collect
-> or republish listings.
+> **For personal use only.** Every board has terms of its own. jobsieve sends few requests,
+> never logs in and does not try to get around a block. Do not use it to collect or
+> republish listings.
+>
+> **LinkedIn is off unless you turn it on** (`linkedin: true` in your profile). jobsieve
+> can read LinkedIn's public job search without an account, but automated access to
+> LinkedIn is against the [LinkedIn User Agreement](https://www.linkedin.com/legal/user-agreement).
+> If you turn it on, you run it at your own risk, and LinkedIn may block it at any time.
 
 ## What you get
+
+<img src="docs/email.png" alt="A jobsieve email: four jobs grouped as Egypt, remote and relocation, each with a score, the years asked for and the matching skills" width="320" align="right">
 
 - One email when there is something new, grouped as **your country**, **remote and open to
   you**, and **countries you would move to**. Each job has a score out of 100, the years of
@@ -33,10 +37,12 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
 
 1. **Create your copy.** Press **Use this template** → **Create a new repository**. Make it
    **private**: the list of jobs you were sent is saved in it.
-2. **Write your profile.** Open the [setup page](https://kandeel11.github.io/jobsieve/),
-   upload your CV (it is read in your browser and never uploaded), check the choices, and
-   press **Create profile.yml in my repository**. Or copy
+2. **Write your profile.** Open the [setup page](https://kandeel11.github.io/jobsieve/).
+   Let it read your CV (it is read in your browser and never uploaded) or fill in the
+   choices by hand, type your repository's name, and press **Create profile.yml**. Or copy
    [`profile.example.yml`](profile.example.yml) to `profile.yml` and edit it by hand.
+
+   <img src="docs/setup.png" alt="The setup page: pick a stack or role, level and skills, and see profile.yml written next to it" width="720">
 3. **Let it send email from Gmail.**
    1. Turn on [2-Step Verification](https://myaccount.google.com/signinoptions/two-step-verification)
       for your Google account (App Passwords need it).
@@ -76,6 +82,7 @@ and update `GMAIL_APP_PASSWORD`.
 | `highlight_skills` | skills that earn extra points (names from your stack's or role's list) | `[]` |
 | `email_language` | `en` or `ar` | `en` |
 | `daily_report` | the short "nothing new" email on a quiet day | `true` |
+| `linkedin` | also read LinkedIn's public job search. Read the warning at the top first | `false` |
 | `quiet_hours` | no email at night: a scheduled run that starts between 00:00 and 07:00 your time sends nothing, and the first morning run sends what it found. Runs you start by hand always send. `false` turns it off | `true` |
 | `extra_search_terms` | more searches in your country, e.g. `["Blazor"]` | `[]` |
 | `exclude_companies` | companies you never want to see | `[]` |
@@ -91,7 +98,7 @@ States, Canada. The codes are in [`catalog/countries.json`](catalog/countries.js
 
 | Source | Notes |
 |---|---|
-| LinkedIn | public guest search; read the warning above. LinkedIn refuses some searches in most runs, so jobsieve learns which searches find the jobs it sends and runs those first |
+| LinkedIn (off unless `linkedin: true`) | public guest search; read the warning above. LinkedIn refuses some searches in most runs, so jobsieve learns which searches find the jobs it sends and runs those first |
 | Talent.com | one country site per country (Egypt, the Gulf, Europe, US...) |
 | Workable | one search across every company hosted on Workable |
 | Greenhouse, Ashby, SmartRecruiters | company hiring pages listed per country in the catalog, plus your own |

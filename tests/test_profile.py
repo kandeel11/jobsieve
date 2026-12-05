@@ -5,6 +5,7 @@ import yaml
 
 from jobsieve.catalog import load_catalog
 from jobsieve.profile import ProfileError, load_profile, parse_profile
+from tests.helpers import make_profile
 
 CATALOG = load_catalog()
 EXAMPLE = Path(__file__).resolve().parent.parent / "profile.example.yml"
@@ -102,3 +103,9 @@ def test_example_profile_is_valid_yaml_with_comments_for_every_field():
 def test_quiet_hours_are_on_unless_turned_off():
     assert parse_profile({"stack": "dotnet", "home_country": "EG"}, CATALOG).quiet_hours is True
     assert parse_profile({"stack": "dotnet", "home_country": "EG", "quiet_hours": False}, CATALOG).quiet_hours is False
+
+
+def test_linkedin_is_off_unless_turned_on():
+    assert make_profile().linkedin is False
+    assert make_profile(linkedin=True).linkedin is True
+    assert load_profile(EXAMPLE, CATALOG).linkedin is False
