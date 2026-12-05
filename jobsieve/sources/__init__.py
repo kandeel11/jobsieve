@@ -13,7 +13,10 @@ def collect(ctx: Context, session: requests.Session, google_skip_reason: Optiona
     yet: the runner reads it later, only for titles that pass. Google Jobs is read unless
     `google_skip_reason` says why not."""
     jobs: List[Job] = []
-    jobs += linkedin.scrape(ctx, session)
+    if ctx.profile.linkedin:
+        jobs += linkedin.scrape(ctx, session)
+    else:
+        ctx.health.record(linkedin.NAME, STATUS_SKIPPED, note="off in your profile")
     jobs += talent.scrape(ctx)
     for name, scrape in remote_boards.REMOTE_ONLY:
         if ctx.profile.remote:

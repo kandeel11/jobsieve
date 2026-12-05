@@ -11,7 +11,7 @@ from jobsieve.profile import load_profile
 from jobsieve.sources import base, linkedin, plan, talent
 from jobsieve.sources.base import STATUS_OK, STATUS_PARTIAL
 from jobsieve.sources.plan import CountrySearch, LinkedInSearch
-from tests.helpers import CATALOG, make_context
+from tests.helpers import CATALOG, make_context, make_profile
 
 EGYPT = LinkedInSearch(".NET Developer", "Egypt", pages=2)
 CSHARP = LinkedInSearch("C# Developer", "Egypt")
@@ -168,7 +168,7 @@ def test_talent_records_who_found_what(monkeypatch):
 
 
 def test_matches_are_credited_only_to_the_searches_of_their_own_source():
-    profile = make_context().profile
+    profile = make_profile(linkedin=True)
     li_key = plan.linkedin_searches(profile)[0].key
     talent_key = plan.talent_searches(profile)[0].key
     candidates = [
@@ -241,9 +241,12 @@ DOTNET_DESC = ("We build web APIs with C#, ASP.NET Core, Entity Framework Core a
                "1 year of experience.")
 
 
-def _run_main(monkeypatch, tmp_path, local_time, event="schedule"):
+def _run_main(monkeypatch, tmp_path, local_time, event="schedule", linkedin=False):
     """One run of the example profile with a single matching Talent.com job and nothing else."""
     sent = []
+    profile_path = tmp_path / "profile.yml"
+    profile_path.write_text(EXAMPLE.read_text(encoding="utf-8").replace("linkedin: false", f"linkedin: {str(linkedin).lower()}"),
+                            encoding="utf-8")
 
     def fake_collect(ctx, session, google_skip_reason=None):
         key = plan.talent_searches(ctx.profile)[0].key
@@ -264,7 +267,7 @@ def _run_main(monkeypatch, tmp_path, local_time, event="schedule"):
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
     monkeypatch.chdir(tmp_path)
     data = tmp_path / "data"
-    assert run.main(["--profile", str(EXAMPLE), "--data-dir", str(data)]) == 0
+    assert run.main(["--profile", str(profile_path), "--data-dir", str(data)]) == 0
     return sent, json.loads((data / "seen_jobs.json").read_text(encoding="utf-8"))
 
 
@@ -281,7 +284,7 @@ def test_a_run_started_by_hand_after_midnight_still_sends(monkeypatch, tmp_path)
 
 
 def test_the_morning_run_sends_the_match_and_credits_its_search(monkeypatch, tmp_path):
-    sent, seen = _run_main(monkeypatch, tmp_path, _cairo(9, 30))
+    sent, seen = _run_main(monkeypatch, tmp_path, _cairo(9, 30), linkedin=True)
     assert len(sent) == 1
     assert "talent:1" in seen["ids"]
     key = plan.talent_searches(load_profile(EXAMPLE, CATALOG))[0].key
@@ -289,3 +292,12 @@ def test_the_morning_run_sends_the_match_and_credits_its_search(monkeypatch, tmp
     assert all(entry["matches"] == 0 for entry in seen["meta"]["linkedin_searches"].values())
     summary = (tmp_path / "summary.md").read_text(encoding="utf-8")
     assert "Talent.com searches" in summary and "LinkedIn blocks:" in summary
+
+
+def test_with_linkedin_off_no_linkedin_numbers_are_kept(monkeypatch, tmp_path):
+    sent, seen = _run_main(monkeypatch, tmp_path, _cairo(9, 30))
+    assert len(sent) == 1
+    assert seen["meta"]["linkedin_searches"] == {} and "linkedin_blocks" not in seen["meta"]
+    summary = (tmp_path / "summary.md").read_text(encoding="utf-8")
+    assert "Talent.com searches" in summary
+    assert "LinkedIn searches" not in summary and "LinkedIn blocks" not in summary

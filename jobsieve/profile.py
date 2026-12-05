@@ -36,6 +36,9 @@ class Profile:
     # A scheduled run that starts between 00:00 and 07:00 in your home country sends nothing;
     # the first morning run sends what it found. Runs started by hand always send.
     quiet_hours: bool = True
+    # LinkedIn's public job search is off unless turned on: automated access to LinkedIn is
+    # against its User Agreement (see the README warning).
+    linkedin: bool = False
     extra_search_terms: List[str] = field(default_factory=list)
     exclude_companies: List[str] = field(default_factory=list)
     also_accept_stacks: List[str] = field(default_factory=list)
@@ -165,6 +168,7 @@ def parse_profile(raw: Dict[str, Any], catalog: Catalog) -> Profile:
         email_language=language,
         daily_report=bool(raw.get("daily_report", True)),
         quiet_hours=bool(raw.get("quiet_hours", True)),
+        linkedin=bool(raw.get("linkedin", False)),
         extra_search_terms=_string_list(raw, "extra_search_terms"),
         exclude_companies=[c.lower() for c in _string_list(raw, "exclude_companies")],
         also_accept_stacks=also_accept,

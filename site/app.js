@@ -43,6 +43,8 @@ const I18N = {
     emailLangLabel: "Email language",
     dailyLabel: "Daily note on quiet days",
     dailyHint: "One short email when nothing new was found.",
+    linkedinLabel: "Also search LinkedIn",
+    linkedinHint: "Off by default: automated access to LinkedIn is against its User Agreement. Turn it on at your own risk.",
     moreTitle: "More options",
     extraLabel: "Extra search terms",
     excludeLabel: "Companies to skip",
@@ -69,7 +71,7 @@ const I18N = {
     a5Title: "Run it once",
     a5Text: "On the Actions page press Run workflow. The first email arrives a few minutes later. After that it checks by itself every day.",
     a5Button: "Open Actions",
-    footWarn: "For personal use only. jobsieve reads LinkedIn's public job search without an account, which LinkedIn's User Agreement does not allow. You run it at your own risk.",
+    footWarn: "For personal use only. LinkedIn is off unless you turn it on in More options: reading it without an account is against LinkedIn's User Agreement, so you run it at your own risk.",
     footLicense: "Free and open source under the MIT license.",
     footReadme: "Read the README",
     previewNote: "Step 3 puts this file in your repository for you. Download keeps a copy.",
@@ -150,6 +152,8 @@ const I18N = {
     emailLangLabel: "لغة البريد",
     dailyLabel: "رسالة يومية في الأيام الهادئة",
     dailyHint: "بريد قصير واحد عندما لا يوجد جديد.",
+    linkedinLabel: "ابحث في LinkedIn أيضًا",
+    linkedinHint: "مغلق في البداية: الوصول الآلي إلى LinkedIn مخالف لاتفاقية المستخدم الخاصة به. فعّله على مسؤوليتك.",
     moreTitle: "خيارات أخرى",
     extraLabel: "كلمات بحث إضافية",
     excludeLabel: "شركات تريد تجاهلها",
@@ -176,7 +180,7 @@ const I18N = {
     a5Title: "شغّله مرة",
     a5Text: "في صفحة Actions اضغط Run workflow. يصل أول بريد بعد دقائق، وبعدها يتابع وحده كل يوم.",
     a5Button: "افتح Actions",
-    footWarn: "للاستخدام الشخصي فقط. يقرأ jobsieve بحث الوظائف العام في LinkedIn دون حساب، وهذا لا تسمح به اتفاقية مستخدم LinkedIn. تشغّله على مسؤوليتك.",
+    footWarn: "للاستخدام الشخصي فقط. LinkedIn مغلق ما لم تفعّله من خيارات أخرى: قراءته دون حساب مخالفة لاتفاقية مستخدم LinkedIn، فتشغّله على مسؤوليتك.",
     footLicense: "مجاني ومفتوح المصدر بترخيص MIT.",
     footReadme: "اقرأ الشرح",
     previewNote: "الخطوة 3 تضع هذا الملف في مستودعك بدلًا منك. التنزيل يحفظ نسخة عندك.",
@@ -255,6 +259,7 @@ const state = {
   skills: new Set(),
   emailLang: null, // null: follow the page language
   daily: true,
+  linkedin: false, // off unless chosen: against LinkedIn's terms
   extraTerms: "",
   exclude: "",
   also: new Set(),
@@ -306,7 +311,7 @@ function templateRepo() {
 // The setup sends you to GitHub and Google several times; a phone may drop this tab meanwhile.
 
 const SAVED = ["start", "relocateOn", "cvRead", "formShown", "stack", "level", "years", "yearsTouched", "home",
-  "remote", "emailLang", "daily", "extraTerms", "exclude", "repo", "found"];
+  "remote", "emailLang", "daily", "linkedin", "extraTerms", "exclude", "repo", "found"];
 const SAVED_SETS = ["relocate", "skills", "also"];
 
 function save() {
@@ -329,7 +334,7 @@ function restore() {
   const radio = document.querySelector(`input[name="start"][value="${state.start}"]`);
   if (radio) radio.checked = true;
   $("years").value = state.years;
-  for (const [id, key, prop] of [["remote", "remote", "checked"], ["daily", "daily", "checked"],
+  for (const [id, key, prop] of [["remote", "remote", "checked"], ["daily", "daily", "checked"], ["linkedin", "linkedin", "checked"],
     ["extraTerms", "extraTerms", "value"], ["excludeCompanies", "exclude", "value"], ["repo", "repo", "value"]]) {
     $(id)[prop] = state[key];
   }
@@ -515,6 +520,7 @@ function profileYaml() {
     `highlight_skills: ${list(skills)}`,
     `email_language: ${emailLang()}`,
     `daily_report: ${state.daily}`,
+    `linkedin: ${state.linkedin}`,
   ];
   const extra = listFromText(state.extraTerms);
   const exclude = listFromText(state.exclude);
@@ -881,6 +887,7 @@ function bindInputs() {
   }));
   $("remote").addEventListener("change", (e) => { state.remote = e.target.checked; update(); });
   $("daily").addEventListener("change", (e) => { state.daily = e.target.checked; update(); });
+  $("linkedin").addEventListener("change", (e) => { state.linkedin = e.target.checked; update(); });
   $("extraTerms").addEventListener("input", (e) => { state.extraTerms = e.target.value; update(); });
   $("excludeCompanies").addEventListener("input", (e) => { state.exclude = e.target.value; update(); });
   $("repo").addEventListener("input", (e) => { state.repo = e.target.value; update(); });

@@ -137,7 +137,8 @@ def learn_from_run(meta: Dict[str, Any], profile: Profile, candidates: List[Job]
                    logs: Dict[str, SearchLog]) -> None:
     """Fade each search's numbers and add this run's: pages read, jobs listed, matches sent.
     A match is credited only to the searches of the source that found it."""
-    planned = {linkedin.NAME: plan.linkedin_searches(profile), talent.NAME: plan.talent_searches(profile)}
+    planned = {linkedin.NAME: plan.linkedin_searches(profile) if profile.linkedin else [],
+               talent.NAME: plan.talent_searches(profile)}
     for name, meta_key in SEARCH_STATS_KEYS.items():
         log = logs.get(name, SearchLog())
         meta[meta_key] = search_order.update_stats(
@@ -151,10 +152,11 @@ def write_yield_summary(meta: Dict[str, Any]) -> None:
     path = os.getenv("GITHUB_STEP_SUMMARY")
     if not path:
         return
-    lines = ["", search_order.block_summary(meta.get("linkedin_blocks", [])), "",
-             f"Faded totals: each run counts {1 - search_order.DECAY:.0%} less than the one after it.", ""]
-    lines += search_order.yield_table("LinkedIn searches (run best first)", meta.get("linkedin_searches", {}))
-    lines += [""] + search_order.yield_table("Talent.com searches", meta.get("talent_searches", {}))
+    lines = ["", f"Faded totals: each run counts {1 - search_order.DECAY:.0%} less than the one after it.", ""]
+    if meta.get("linkedin_searches"):
+        lines += [search_order.block_summary(meta.get("linkedin_blocks", [])), ""]
+        lines += search_order.yield_table("LinkedIn searches (run best first)", meta["linkedin_searches"]) + [""]
+    lines += search_order.yield_table("Talent.com searches", meta.get("talent_searches", {}))
     with open(path, "a", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 

@@ -44,6 +44,11 @@ daily_report: true
 # hand always send. false turns this off.
 quiet_hours: true
 
+# LinkedIn's public job search, without an account. Off unless you set it to true:
+# automated access to LinkedIn is against the LinkedIn User Agreement, so read the warning
+# in the README first. You run it at your own risk, and LinkedIn may block it.
+linkedin: false
+
 # Optional ---------------------------------------------------------------------------------
 
 # Extra phrases to search for, on top of the ones your stack already uses.
