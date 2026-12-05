@@ -103,6 +103,8 @@ const I18N = {
     levels: { junior: "Junior", mid: "Mid", senior: "Senior" },
     langs: { en: "English", ar: "العربية" },
     yearsHint: (n) => `Jobs asking for more than ${n} ${n === 1 ? "year" : "years"} are skipped.`,
+    yearsLow: (level, min) => `${level} jobs usually ask for ${min} years or more, so most of them will be skipped.`,
+    yearsFix: (n) => `Set it to ${n}`,
     remoteHint: (c) => `Sent only when the ad says it is open to people in ${c}.`,
     repoError: "Write it as owner/name, for example sara-dev/jobsieve.",
     reading: "Reading your CV…",
@@ -212,6 +214,8 @@ const I18N = {
     levels: { junior: "مبتدئ", mid: "متوسط", senior: "خبير" },
     langs: { en: "English", ar: "العربية" },
     yearsHint: (n) => `تُستبعد الوظائف التي تطلب أكثر من ${arYears(n)}.`,
+    yearsLow: (level, min) => `وظائف مستوى «${level}» تطلب عادةً ${arYears(min)} أو أكثر، فستُستبعد أغلبها.`,
+    yearsFix: (n) => `اجعلها ${arYears(n)}`,
     remoteHint: (c) => `تصلك فقط إذا قال الإعلان إنها متاحة لمن يعيش في ${c}.`,
     repoError: "اكتبه بالشكل owner/name، مثل sara-dev/jobsieve.",
     reading: "جارٍ قراءة سيرتك…",
@@ -268,6 +272,8 @@ const state = {
 };
 
 const SUGGESTED_YEARS = { junior: 3, mid: 6, senior: 15 };
+// Below these, the years gate drops most jobs at the level (a senior job rarely asks for under 5).
+const LEVEL_MIN_YEARS = { junior: 0, mid: 3, senior: 5 };
 const GULF = "gulf";
 const STORE = "jobsieve-setup";
 
@@ -620,6 +626,10 @@ function update() {
   save();
   $("years").value = state.years;
   $("yearsHint").textContent = t("yearsHint")(state.years);
+  const min = LEVEL_MIN_YEARS[state.level];
+  $("yearsLow").hidden = state.years >= min;
+  $("yearsLowText").textContent = t("yearsLow")(t("levels")[state.level], min);
+  $("yearsFix").textContent = t("yearsFix")(SUGGESTED_YEARS[state.level]);
   $("remoteHint").textContent = t("remoteHint")(countryName(state.home));
   const yaml = profileYaml();
   $("yaml").innerHTML = highlightYaml(yaml);
@@ -885,6 +895,12 @@ function bindInputs() {
     state.yearsTouched = true;
     update();
   }));
+  $("yearsFix").addEventListener("click", () => {
+    state.years = SUGGESTED_YEARS[state.level];
+    state.yearsTouched = false;
+    update();
+    $("years").focus();
+  });
   $("remote").addEventListener("change", (e) => { state.remote = e.target.checked; update(); });
   $("daily").addEventListener("change", (e) => { state.daily = e.target.checked; update(); });
   $("linkedin").addEventListener("change", (e) => { state.linkedin = e.target.checked; update(); });

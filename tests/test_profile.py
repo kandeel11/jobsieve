@@ -4,7 +4,7 @@ import pytest
 import yaml
 
 from jobsieve.catalog import load_catalog
-from jobsieve.profile import ProfileError, load_profile, parse_profile
+from jobsieve.profile import ProfileError, load_profile, parse_profile, years_warning
 from tests.helpers import make_profile
 
 CATALOG = load_catalog()
@@ -109,3 +109,26 @@ def test_linkedin_is_off_unless_turned_on():
     assert make_profile().linkedin is False
     assert make_profile(linkedin=True).linkedin is True
     assert load_profile(EXAMPLE, CATALOG).linkedin is False
+
+
+@pytest.mark.parametrize("level, years, warned", [
+    ("senior", 1, True),  # the setup page let this through: Senior, then the stepper left at 1
+    ("senior", 4, True),
+    ("senior", 5, False),
+    ("mid", 2, True),
+    ("mid", 3, False),
+    ("junior", 0, False),
+])
+def test_years_too_low_for_the_level_is_a_warning_not_an_error(level, years, warned):
+    profile = make_profile(level=level, max_years_experience=years)
+    warning = years_warning(profile)
+    assert bool(warning) is warned
+    if warned:
+        assert "max_years_experience" in warning and level in warning
+
+
+def test_the_site_warns_at_the_same_years_as_the_hunter():
+    from jobsieve.profile import LEVEL_MIN_YEARS
+    app = (Path(__file__).resolve().parent.parent / "site" / "app.js").read_text(encoding="utf-8")
+    site = ", ".join(f"{level}: {n}" for level, n in LEVEL_MIN_YEARS.items())
+    assert f"const LEVEL_MIN_YEARS = {{ {site} }};" in app

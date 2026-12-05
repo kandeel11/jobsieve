@@ -114,10 +114,14 @@
                 <label for="years" class="legend" data-i18n="yearsLabel">Most years a job may ask for</label>
                 <div class="stepper">
                   <button type="button" data-step="-1" data-i18n-label="fewerYears" aria-label="Fewer years">−</button>
-                  <input type="number" id="years" name="max_years_experience" min="0" max="30" value="3" inputmode="numeric" aria-describedby="yearsHint">
+                  <input type="number" id="years" name="max_years_experience" min="0" max="30" value="3" inputmode="numeric" aria-describedby="yearsHint yearsLowText">
                   <button type="button" data-step="1" data-i18n-label="moreYears" aria-label="More years">+</button>
                 </div>
                 <p class="hint" id="yearsHint"></p>
+                <div class="years-low" id="yearsLow" hidden>
+                  <p class="error" id="yearsLowText" role="status"></p>
+                  <button type="button" class="text-button" id="yearsFix"></button>
+                </div>
               </div>
             </div>
 
