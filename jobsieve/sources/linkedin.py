@@ -1,16 +1,17 @@
 """LinkedIn's public guest job search (no account).
 
 Scraping LinkedIn is against its User Agreement: read the warning in the README before you
-turn this on. Searches come from sources/plan.py; descriptions are read one job at a time,
-later, only for jobs whose title passes.
+turn this on. Searches come from sources/plan.py and run best first (see search_order.py);
+descriptions are read one job at a time, later, only for jobs whose title passes.
 """
 
-from typing import List, Set
+from typing import Dict, List
 from urllib.parse import urlencode
 
 import requests
 from bs4 import BeautifulSoup
 
+from jobsieve import search_order
 from jobsieve.sieve import normalize_text
 from jobsieve.sources import base, plan
 from jobsieve.sources.base import Context, Job
@@ -18,6 +19,10 @@ from jobsieve.sources.base import Context, Job
 NAME = "LinkedIn"
 SEARCH_URL = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
 POSTING_URL = "https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{job_id}"
+# Seconds between search pages, after a blocked page too. At 1.2 s LinkedIn refused 1 to 6 of
+# 10 searches a run, at scattered positions: a rate limit, not a block of the later searches.
+# seen_jobs.json meta "linkedin_blocks" keeps the count per run with the delay it used.
+PAGE_DELAY = 3.0
 
 
 def parse_search_page(page_html: str) -> List[Job]:
@@ -59,13 +64,19 @@ def fetch_description(session: requests.Session, raw_id: str) -> str:
 
 
 def scrape(ctx: Context, session: requests.Session) -> List[Job]:
-    searches = plan.linkedin_searches(ctx.profile)
+    """Recent jobs for each search, best first. Each job lists in "searches" the searches that
+    found it; `ctx.search_log(NAME)` gets the pages each search read and the ones refused."""
+    searches = search_order.order_searches(plan.linkedin_searches(ctx.profile), ctx.search_stats.get(NAME, {}))
+    print("[INFO] LinkedIn search order (best first): " + "; ".join(search.key for search in searches))
+    log = ctx.search_log(NAME)
+    log.searches = len(searches)
     jobs: List[Job] = []
-    seen: Set[str] = set()
+    by_id: Dict[str, Job] = {}
     failed: List[str] = []
     seconds = max(3600, ctx.lookback_hours * 3600)
 
-    for search in searches:
+    for position, search in enumerate(searches, 1):
+        key = search.key
         for page in range(search.pages):
             params = {"keywords": search.keywords, "location": search.location, "f_TPR": f"r{seconds}",
                       "sortBy": "DD", "start": page * 10}
@@ -73,14 +84,22 @@ def scrape(ctx: Context, session: requests.Session) -> List[Job]:
                 params["f_WT"] = "2"
             resp, error = base.http_get(f"{SEARCH_URL}?{urlencode(params)}", session=session)
             if resp is None:
-                failed.append(f"{search.keywords} / {search.location}: {error}")
+                failed.append(f"{key}: {error}")
+                log.blocked.append(key)
+                print(f"[WARN] LinkedIn search {position} of {len(searches)} blocked: {key} ({error})")
+                base.pause(PAGE_DELAY)
                 break
+            log.page_read(key)
             found = parse_search_page(resp.text)
             for item in found:
-                if item["id"] not in seen:
-                    seen.add(item["id"])
-                    jobs.append(item)
-            base.pause(1.2)
+                if item["id"] in by_id:
+                    if key not in by_id[item["id"]]["searches"]:
+                        by_id[item["id"]]["searches"].append(key)
+                    continue
+                item["searches"] = [key]
+                by_id[item["id"]] = item
+                jobs.append(item)
+            base.pause(PAGE_DELAY)
             if len(found) < 10:  # the last page
                 break
 

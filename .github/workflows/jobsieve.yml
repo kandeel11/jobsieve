@@ -2,10 +2,11 @@ name: jobsieve
 
 on:
   schedule:
-    # Every three hours from 05:17 to 20:17 UTC. GitHub runs scheduled jobs late, and on
-    # quiet repositories it drops some, so six a day still covers the day. Not on the hour:
+    # Six runs a day, from 05:17 to 20:17 UTC. GitHub runs scheduled jobs late, and on
+    # quiet repositories it drops some, so six still cover the day. Not on the hour:
     # :00 is when GitHub is busiest. Repeats cost nothing: a job is never sent twice.
-    # Change the hours to suit your time zone (cron here is always UTC).
+    # Change the hours to suit your time zone (cron here is always UTC). A scheduled run
+    # that starts between 00:00 and 07:00 your time sends nothing (quiet_hours in profile.yml).
     - cron: '17 5-20/3 * * *'
   workflow_dispatch: # run it by hand from the Actions tab
     inputs:

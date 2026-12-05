@@ -25,11 +25,21 @@ class LinkedInSearch:
     remote_only: bool = False
     pages: int = 1
 
+    @property
+    def key(self) -> str:
+        """The name the search order and the yield report keep its numbers under."""
+        key = f"{self.keywords} / {self.location}"
+        return f"{key} (remote)" if self.remote_only else key
+
 
 @dataclass(frozen=True)
 class CountrySearch:
     keywords: str
     country: Country
+
+    @property
+    def key(self) -> str:
+        return f"{self.keywords} / {self.country.name}"
 
 
 @dataclass(frozen=True)
