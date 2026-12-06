@@ -18,7 +18,7 @@
     "regions": ["emea", "mena", "middle east", "gcc", "gulf", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
     "talent_site": "sa",
-    "companies": {"greenhouse": ["hala", "tamara"], "ashby": ["leantech", "qlub", "thndr"],
+    "companies": {"greenhouse": ["tamara"], "ashby": ["leantech", "qlub", "thndr"],
                   "smartrecruiters": ["deliveryhero"]}
   },
   "AE": {
