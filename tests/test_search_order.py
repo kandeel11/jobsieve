@@ -241,8 +241,8 @@ DOTNET_DESC = ("We build web APIs with C#, ASP.NET Core, Entity Framework Core a
                "1 year of experience.")
 
 
-def _run_main(monkeypatch, tmp_path, local_time, event="schedule", linkedin=False):
-    """One run of the example profile with a single matching Talent.com job and nothing else."""
+def _run_main(monkeypatch, tmp_path, local_time, event="schedule", linkedin=False, match=True):
+    """One run of the example profile with a single matching Talent.com job (or none)."""
     sent = []
     profile_path = tmp_path / "profile.yml"
     profile_path.write_text(EXAMPLE.read_text(encoding="utf-8").replace("linkedin: false", f"linkedin: {str(linkedin).lower()}"),
@@ -252,6 +252,8 @@ def _run_main(monkeypatch, tmp_path, local_time, event="schedule", linkedin=Fals
         key = plan.talent_searches(ctx.profile)[0].key
         ctx.health.record(talent.NAME, STATUS_OK, 1)
         ctx.search_log(talent.NAME).page_read(key)
+        if not match:
+            return []
         return [{"id": "talent:1", "raw_id": "1", "source": talent.NAME, "title": "Junior .NET Developer",
                  "company": "Acme Software", "location": "Cairo, Egypt", "remote_hint": False,
                  "url": "https://eg.talent.com/view?id=1", "description": DOTNET_DESC, "searches": [key]}]
@@ -271,11 +273,21 @@ def _run_main(monkeypatch, tmp_path, local_time, event="schedule", linkedin=Fals
     return sent, json.loads((data / "seen_jobs.json").read_text(encoding="utf-8"))
 
 
-def test_a_scheduled_run_after_midnight_sends_nothing_and_keeps_the_match_for_morning(monkeypatch, tmp_path):
+def test_a_scheduled_run_after_midnight_still_sends_a_match(monkeypatch, tmp_path):
+    # Holding it for the morning made it hours late when GitHub dropped the morning runs.
     sent, seen = _run_main(monkeypatch, tmp_path, _cairo(1, 17))
+    assert len(sent) == 1 and "talent:1" in seen["ids"]
+
+
+def test_a_scheduled_run_after_midnight_with_no_match_sends_no_nothing_new_email(monkeypatch, tmp_path):
+    sent, seen = _run_main(monkeypatch, tmp_path, _cairo(1, 17), match=False)
     assert sent == []
-    assert "talent:1" not in seen["ids"]
-    assert "talent_searches" not in seen["meta"] and "last_email_date" not in seen["meta"]
+    assert "last_email_date" not in seen["meta"]  # the first daytime run still sends it
+
+
+def test_the_nothing_new_email_goes_out_in_the_day(monkeypatch, tmp_path):
+    sent, seen = _run_main(monkeypatch, tmp_path, _cairo(9, 30), match=False)
+    assert len(sent) == 1
 
 
 def test_a_run_started_by_hand_after_midnight_still_sends(monkeypatch, tmp_path):

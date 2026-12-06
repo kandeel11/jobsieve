@@ -2,6 +2,7 @@
 // CV PDF (read in the browser with pdf.js, never uploaded), and writes profile.yml.
 
 import { fromDates } from "./cv_years.js";
+import { fillScript, looksLikeToken, scriptSummary, tokenLink } from "./exact_times.js";
 
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
 const PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
@@ -87,6 +88,26 @@ const I18N = {
     help1: "Open Actions and then the latest run. A red run names the step that failed.",
     help2: "Look in Spam, and mark the first email as not spam.",
     help3: "Changed your Google password? That cancels every App Password. Create a new one and put it in the GMAIL_APP_PASSWORD secret again.",
+    exactTitle: "Optional: start it at exact times",
+    exactIntro: "GitHub starts scheduled runs late, sometimes hours late. A free Google Apps Script in your Google account can start them on time instead: at 7:17, 10:17, 13:17, 16:17, 19:17 and 22:17 your time. It takes about three minutes, with no server to run.",
+    e1Title: "Make a token for it",
+    e1Text: "The form opens filled in. Under Repository access, choose Only select repositories and pick your jobsieve repository. Then press Generate token and copy it.",
+    e1Button: "Create the token",
+    e2Title: "Paste the token here",
+    e2Text: "It stays on this page: it is not saved or sent anywhere. Your script is written with it.",
+    e2Button: "Copy the script",
+    scriptCopyFailed: "The browser blocked copying. Press the button again, or allow the clipboard for this page.",
+    tokenShow: "Show",
+    tokenHide: "Hide",
+    tokenError: "This is not a GitHub token. A new one starts with github_pat_.",
+    scriptWaitRepo: "Write your repository's name in step b first.",
+    scriptWaitToken: "Paste the token to write your script.",
+    scriptReady: (zone) => `Your script is ready, for ${zone} time, with these values in it. The token is shortened here; Copy gives the whole script with all of it.`,
+    scriptSource: "Read the whole script",
+    e3Title: "Start it from Google",
+    e3Text: "In the new script, replace what is there with yours and save. Choose setup next to Debug, then press Run.",
+    e3Allow: "Google asks for permission and says the app is not verified, because the script is yours and not published: press Advanced, then Go to, then Allow. A run then starts in your Actions tab.",
+    e3Button: "Open Apps Script",
     startOver: "Start over",
     noStackSkills: "Pick what you do above and its skills show here.",
     detectedHint: "The dot marks skills found in your CV.",
@@ -200,6 +221,26 @@ const I18N = {
     help1: "افتح Actions ثم آخر تشغيل. التشغيل الأحمر يذكر الخطوة التي فشلت.",
     help2: "انظر في الرسائل غير المرغوب فيها (Spam)، وعلّم أول رسالة بأنها ليست كذلك.",
     help3: "غيّرت كلمة مرور Google؟ هذا يلغي كل كلمات مرور التطبيقات. أنشئ واحدة جديدة وضعها في سر GMAIL_APP_PASSWORD من جديد.",
+    exactTitle: "اختياري: شغّله في مواعيد مضبوطة",
+    exactIntro: "يبدأ GitHub التشغيل المجدول متأخرًا، وأحيانًا بساعات. يمكن لسكربت مجاني من Google Apps Script في حسابك على Google أن يبدأه في موعده، بتوقيتك في الساعات: \u20667:17, 10:17, 13:17, 16:17, 19:17, 22:17\u2069. يستغرق ذلك نحو ثلاث دقائق، ولا يحتاج إلى خادم.",
+    e1Title: "أنشئ رمزًا له",
+    e1Text: "يُفتح النموذج مملوءًا. في Repository access اختر Only select repositories ثم اختر مستودع jobsieve الخاص بك. بعدها اضغط Generate token وانسخ الرمز.",
+    e1Button: "أنشئ الرمز",
+    e2Title: "الصق الرمز هنا",
+    e2Text: "يبقى في هذه الصفحة: لا يُحفظ ولا يُرسل إلى أي مكان. يُكتب به السكربت الخاص بك.",
+    e2Button: "انسخ السكربت",
+    scriptCopyFailed: "منع المتصفح النسخ. اضغط الزر مرة أخرى، أو اسمح لهذه الصفحة باستخدام الحافظة.",
+    tokenShow: "إظهار",
+    tokenHide: "إخفاء",
+    tokenError: "هذا ليس رمز GitHub. الرمز الجديد يبدأ بـ github_pat_.",
+    scriptWaitRepo: "اكتب اسم مستودعك في الخطوة ب أولًا.",
+    scriptWaitToken: "الصق الرمز ليُكتب السكربت الخاص بك.",
+    scriptReady: (zone) => `سكربتك جاهز، بتوقيت \u2066${zone}\u2069، وفيه هذه القيم. الرمز مختصر هنا، والنسخ يأخذ السكربت كله والرمز كاملًا.`,
+    scriptSource: "اقرأ السكربت كاملًا",
+    e3Title: "ابدأه من Google",
+    e3Text: "في السكربت الجديد ضع سكربتك مكان ما فيه واحفظه. اختر setup بجوار Debug ثم اضغط Run.",
+    e3Allow: "يطلب Google الإذن ويقول إن التطبيق غير موثَّق، لأن السكربت لك وغير منشور: اضغط Advanced ثم Go to ثم Allow. بعدها يبدأ تشغيل في صفحة Actions.",
+    e3Button: "افتح Apps Script",
     startOver: "ابدأ من جديد",
     noStackSkills: "اختر مجال عملك بالأعلى فتظهر مهاراته هنا.",
     detectedHint: "النقطة تعني أن المهارة موجودة في سيرتك.",
@@ -284,6 +325,8 @@ const state = {
   exclude: "",
   also: new Set(),
   repo: "",
+  token: "", // the GitHub token for "Exact times": never saved (not in SAVED)
+  tokenShown: false,
   found: null, // what the CV reading found, kept so it can be shown again in the other language
   detected: { skills: new Set() },
 };
@@ -569,6 +612,54 @@ function parseRepo(value) {
   return /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(cleaned) ? cleaned : "";
 }
 
+// ------------------------------------------------------------------ exact times
+
+let scriptTemplate = null;
+
+async function loadScriptTemplate() {
+  if (scriptTemplate !== null) return;
+  try {
+    scriptTemplate = await (await fetch("apps_script.gs")).text();
+  } catch (err) {
+    console.warn("apps_script.gs not loaded:", err);
+    scriptTemplate = "";
+  }
+  update();
+}
+
+// The script with the user's values, or null with the reason in scriptWait.
+function exactScript() {
+  const repo = parseRepo(state.repo);
+  const token = state.token.trim();
+  if (!repo || !token || !looksLikeToken(token) || !scriptTemplate) return null;
+  const [owner, name] = repo.split("/");
+  return fillScript(scriptTemplate, { owner, repo: name, token, timeZone: catalog.countries[state.home].timezone });
+}
+
+function renderExact() {
+  const repo = parseRepo(state.repo);
+  const token = state.token.trim();
+  const link = $("tokenLink");
+  link.href = tokenLink(repo ? repo.split("/")[0] : "");
+
+  const badToken = Boolean(token) && !looksLikeToken(token);
+  $("tokenError").hidden = !badToken;
+  $("tokenError").textContent = t("tokenError");
+  $("token").setAttribute("aria-invalid", badToken ? "true" : "false");
+  $("token").type = state.tokenShown ? "text" : "password";
+  $("tokenShow").textContent = state.tokenShown ? t("tokenHide") : t("tokenShow");
+  $("tokenShow").setAttribute("aria-pressed", String(state.tokenShown));
+
+  const script = exactScript();
+  const zone = catalog.countries[state.home].timezone;
+  $("scriptWait").textContent = !repo ? t("scriptWaitRepo") : script ? t("scriptReady")(zone) : t("scriptWaitToken");
+  $("scriptPreview").hidden = !script;
+  $("scriptPreview").textContent = script ? scriptSummary(script, token) : "";
+  $("scriptSource").hidden = !script;
+  $("scriptSource").href = `https://github.com/${templateRepo()}/blob/main/site/apps_script.gs`;
+  $("scriptCopy").disabled = !script;
+}
+
 function updateLinks(yaml) {
   const tpl = templateRepo();
   $("templateLink").href = `https://github.com/${tpl}/generate`;
@@ -651,6 +742,7 @@ function update() {
   const yaml = profileYaml();
   $("yaml").innerHTML = highlightYaml(yaml);
   updateLinks(yaml);
+  renderExact();
 }
 
 function applyLanguage() {
@@ -936,6 +1028,20 @@ function bindInputs() {
   $("excludeCompanies").addEventListener("input", (e) => { state.exclude = e.target.value; update(); });
   $("repo").addEventListener("input", (e) => { state.repo = e.target.value; update(); });
   $("repo").addEventListener("blur", () => { state.repoBlurred = true; update(); });
+  $("exact").addEventListener("toggle", () => { if ($("exact").open) loadScriptTemplate(); });
+  $("token").addEventListener("input", (e) => { state.token = e.target.value; renderExact(); });
+  $("tokenShow").addEventListener("click", () => { state.tokenShown = !state.tokenShown; renderExact(); });
+  $("scriptCopy").addEventListener("click", async () => {
+    const script = exactScript();
+    if (!script) return;
+    try {
+      await navigator.clipboard.writeText(script);
+      $("scriptCopied").textContent = t("copiedMsg");
+    } catch (_) {
+      $("scriptCopied").textContent = t("scriptCopyFailed");
+    }
+    setTimeout(() => { $("scriptCopied").textContent = ""; }, 2500);
+  });
   document.querySelectorAll(".needs-repo").forEach((link) => link.addEventListener("click", (e) => {
     if (link.getAttribute("aria-disabled") === "true") e.preventDefault();
   }));

@@ -65,6 +65,32 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
 If you change your Google password, Google revokes every App Password: create a new one
 and update `GMAIL_APP_PASSWORD`.
 
+### Exact times (optional)
+
+GitHub starts scheduled runs late, sometimes hours late, and on a quiet repository it skips
+some. Nothing is lost, since every run looks back 24 hours, but a job can reach you hours after
+it was posted. A free Google Apps Script in your Google account can start the runs on time
+instead: at 7:17, 10:17, 13:17, 16:17, 19:17 and 22:17 your time. There is no server to run.
+
+The setup page does most of it under **Optional: start it at exact times** in step 3:
+
+1. **Create the token.** The link opens GitHub's form already filled in: Actions read and
+   write, for one year. Under **Repository access**, pick your jobsieve repository, then
+   **Generate token**.
+2. **Paste it on the page.** It stays in your browser. The page writes your script, with your
+   repository, token and time zone in it. Press **Copy the script**.
+3. **Start it from Google.** Open <https://script.new>, replace what is there with your script
+   and save. Choose `setup` next to **Debug** and press **Run**. Google says the app is not
+   verified, because the script is yours and not published: **Advanced**, then **Go to**, then
+   **Allow**. A run then starts in your Actions tab.
+
+By hand instead: copy [`site/apps_script.gs`](site/apps_script.gs) and fill in `OWNER`, `REPO`,
+`TOKEN` and `TIME_ZONE` at the top.
+
+The token can start workflows in that one repository only. It cannot read your code or your
+secrets. When it expires, Google emails you the error: make a new token and put it in the
+script. The scheduled runs in the workflow stay as a backup.
+
 ## Your profile
 
 `profile.yml` is the only file you edit. Every field but two (`stack` or `role`, and
@@ -83,7 +109,7 @@ and update `GMAIL_APP_PASSWORD`.
 | `email_language` | `en` or `ar` | `en` |
 | `daily_report` | the short "nothing new" email on a quiet day | `true` |
 | `linkedin` | also read LinkedIn's public job search. Read the warning at the top first | `false` |
-| `quiet_hours` | no email at night: a scheduled run that starts between 00:00 and 07:00 your time sends nothing, and the first morning run sends what it found. Runs you start by hand always send. `false` turns it off | `true` |
+| `quiet_hours` | no "nothing new" email at night: a scheduled run that starts between 00:00 and 07:00 your time and finds nothing sends no email. Jobs that match are sent at any hour. `false` turns it off | `true` |
 | `extra_search_terms` | more searches in your country, e.g. `["Blazor"]` | `[]` |
 | `exclude_companies` | companies you never want to see | `[]` |
 | `also_accept_stacks` | other stacks or roles whose jobs you accept, e.g. `[frontend]` or `[qa]` | `[]` |
@@ -173,7 +199,9 @@ Ashby or SmartRecruiters; check first that
 
 GitHub Actions is free for public repositories. A private repository gets 2,000 free
 minutes a month. A run takes 3 to 5 minutes and there are six a day, so expect 550 to 900
-minutes a month.
+minutes a month. With exact times on, the scheduled runs that GitHub still starts come on top:
+if that is too much for a private repository, delete the `schedule:` lines in
+`.github/workflows/jobsieve.yml`.
 
 ## License
 

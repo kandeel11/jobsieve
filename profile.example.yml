@@ -39,9 +39,9 @@ email_language: en
 # On a day with nothing new, send one short email saying the hunter ran (true or false).
 daily_report: true
 
-# No email at night: a scheduled run that starts between 00:00 and 07:00 in your home
-# country sends nothing, and the first morning run sends what it found. Runs you start by
-# hand always send. false turns this off.
+# No "nothing new" email at night: a scheduled run that starts between 00:00 and 07:00 in
+# your home country and finds nothing sends no email. Jobs that match are sent at any hour.
+# false turns this off.
 quiet_hours: true
 
 # LinkedIn's public job search, without an account. Off unless you set it to true:
