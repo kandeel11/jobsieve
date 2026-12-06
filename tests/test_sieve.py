@@ -445,3 +445,33 @@ def test_nationals_only_in_the_title_is_rejected():
     assert not result.accepted
     assert "Nationals only" in result.reason
 
+
+
+# Real LinkedIn listing (NOK Human Capital, 10th of Ramadan, 2026-12-06), emailed by the private
+# tool as an entry-level Egypt lead: Oracle E-Business Suite is an ERP, built on PL/SQL.
+ORACLE_EBS_DESC = (
+    "Job Title: Junior Oracle EBS Developer Job Description Develop, customize, and maintain Oracle "
+    "E-Business Suite (EBS) applications based on business requirements. Develop and maintain SQL "
+    "queries, PL/SQL scripts, stored procedures, packages, functions, and triggers. Create and maintain "
+    "Oracle Reports, Forms, and XML Publisher reports. Build interactive dashboards and reports using "
+    "Microsoft Power BI to support business decision-making. Customize and enhance Oracle EBS modules and "
+    "support existing applications. Optimize SQL queries and PL/SQL code to improve system performance. "
+    "Support integrations between Oracle EBS and other systems using APIs, Open Interface Tables, and Web "
+    "ADI. Job Requirements 2–3 years of hands-on experience in Oracle Applications Development. Strong "
+    "knowledge of SQL and PL/SQL, including queries, stored procedures, packages, functions, and triggers. "
+    "Hands-on experience with Oracle E-Business Suite (EBS) customization, development, and support. "
+    "Practical experience with Oracle Forms, Oracle Reports, and XML Publisher. Knowledge of Oracle APEX "
+    "is a plus. Work Location: 10th of Ramadan"
+)
+
+
+def test_oracle_ebs_is_an_erp_role():
+    ok, reason = SIEVE.is_title_acceptable("Junior Oracle EBS Developer")
+    assert not ok
+    assert "Different kind of role" in reason
+
+
+def test_an_oracle_stack_entry_job_is_another_stack():
+    ok, reason = SIEVE.is_open_entry_role("Junior Software Developer", ORACLE_EBS_DESC)
+    assert not ok
+    assert "another stack" in reason

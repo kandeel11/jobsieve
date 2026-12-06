@@ -32,6 +32,8 @@ EXCLUDED_ROLES = [
     "devops", "devsecops", "security engineer", "sre", "designer", "instructor", "trainer",
     "ai training", "sales", "recruiter", "consultant", "gis", "unity", "game", "bpm", "baw",
     "mainframe",
+    # Oracle's ERP ("Junior Oracle EBS Developer", LinkedIn Egypt, 2026-12-06).
+    "ebs", "e-business suite", "oracle apps", "oracle applications",
 ]
 
 # Stacks that are not in the catalog but still mean "not your stack" in a title.
@@ -41,6 +43,7 @@ OTHER_TITLE_WORDS = ["c++", "rust", "embedded", "cobol", "shopify", "scala", "el
 NON_WEB_DESCRIPTION_WORDS = [
     "c++", "embedded", "autosar", "matlab", "simulink", "abap", "odoo", "salesforce", "fpga",
     "verilog", "plc", "power automate", "copilot studio", "rpa", "uipath", "low-code", "no-code",
+    "pl/sql", "plsql", "oracle forms", "oracle reports", "oracle apex", "e-business suite",
 ]
 
 # Signs that a job with no named stack is still web / backend development: (name, regex).
