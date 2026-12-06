@@ -273,6 +273,45 @@
               <a class="button needs-repo" id="actionsLink" href="#" target="_blank" rel="noopener" aria-describedby="linksWait" data-i18n="a5Button">Open Actions</a>
             </li>
           </ol>
+          <details class="exact" id="exact">
+            <summary data-i18n="exactTitle">Optional: start it at exact times</summary>
+            <p class="exact-intro" data-i18n="exactIntro">GitHub starts scheduled runs late, sometimes hours late. A free Google Apps Script in your Google account can start them on time instead: at 7:17, 10:17, 13:17, 16:17, 19:17 and 22:17 your time. It takes about three minutes, with no server to run.</p>
+            <ol class="actions">
+              <li>
+                <div>
+                  <strong data-i18n="e1Title">Make a token for it</strong>
+                  <p data-i18n="e1Text">The form opens filled in. Under Repository access, choose Only select repositories and pick your jobsieve repository. Then press Generate token and copy it.</p>
+                </div>
+                <a class="button" id="tokenLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" data-i18n="e1Button">Create the token</a>
+              </li>
+              <li>
+                <div>
+                  <label for="token"><strong data-i18n="e2Title">Paste the token here</strong></label>
+                  <p data-i18n="e2Text">It stays on this page: it is not saved or sent anywhere. Your script is written with it.</p>
+                  <div class="token-row">
+                    <input type="password" id="token" translate="no" placeholder="github_pat_…" autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="tokenError scriptWait">
+                    <button type="button" class="text-button" id="tokenShow" aria-pressed="false" aria-controls="token" data-i18n="tokenShow">Show</button>
+                  </div>
+                  <p class="error" id="tokenError" hidden></p>
+                  <p class="wait" id="scriptWait"></p>
+                  <pre class="script" id="scriptPreview" dir="ltr" translate="no" hidden></pre>
+                  <a class="script-source" id="scriptSource" href="#" target="_blank" rel="noopener" data-i18n="scriptSource" hidden>Read the whole script</a>
+                </div>
+                <div class="script-actions">
+                  <button type="button" class="button" id="scriptCopy" aria-describedby="scriptWait" data-i18n="e2Button">Copy the script</button>
+                  <span class="copied" id="scriptCopied" role="status" aria-live="polite"></span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong data-i18n="e3Title">Start it from Google</strong>
+                  <p data-i18n="e3Text">In the new script, replace what is there with yours and save. Choose setup next to Debug, then press Run.</p>
+                  <p data-i18n="e3Allow">Google asks for permission and says the app is not verified, because the script is yours and not published: press Advanced, then Go to, then Allow. A run then starts in your Actions tab.</p>
+                </div>
+                <a class="button" href="https://script.new" target="_blank" rel="noopener" data-i18n="e3Button">Open Apps Script</a>
+              </li>
+            </ol>
+          </details>
           <details class="help">
             <summary data-i18n="helpTitle">No email after ten minutes?</summary>
             <ul>

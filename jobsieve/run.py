@@ -26,7 +26,8 @@ from jobsieve.texts import rejection_group
 # Jobs past the budget wait for the next run instead of being judged without a description.
 MAX_DESCRIPTION_FETCHES = {linkedin.NAME: 60, talent.NAME: 40}
 
-# Local hours (start, end) in which a scheduled run sends nothing (profile: quiet_hours).
+# Local hours (start, end) in which a scheduled run sends no "nothing new" email (profile:
+# quiet_hours). Jobs that match are still sent at once.
 QUIET_HOURS: Tuple[int, int] = (0, 7)
 
 # Where seen_jobs.json keeps each source's numbers per search (see search_order.py).
@@ -125,8 +126,8 @@ def local_now(timezone: str) -> datetime.datetime:
 
 
 def quiet_hours_now(now_local: datetime.datetime, event: str, enabled: bool) -> bool:
-    """A scheduled run that started in QUIET_HOURS, your time, sends nothing. GitHub starts
-    scheduled runs hours late, so an evening run often lands after midnight."""
+    """A scheduled run that started in QUIET_HOURS, your time, sends no "nothing new" email.
+    GitHub starts scheduled runs hours late, so an evening run often lands after midnight."""
     if not enabled or event != "schedule":
         return False
     start, end = QUIET_HOURS
@@ -257,14 +258,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"[DRY-RUN] {len(outcome.matched)} jobs would be sent. Preview: {preview}")
         return 0
 
-    if quiet_hours_now(now_local, os.getenv("GITHUB_EVENT_NAME", ""), profile.quiet_hours):
-        # Nothing is marked as sent, so the next run finds these jobs again (it looks back 24
-        # hours). The search numbers wait too, so the morning run credits the matches once.
-        print(f"[INFO] Quiet hours ({now_local:%H:%M} in {profile.home.name}): no email. "
-              f"{len(outcome.matched)} matching jobs wait for the morning run.")
-        store.save(seen, seen_path, now_utc)
-        return 0
-
     if outcome.matched:
         subject = digest.subject(len(outcome.matched), day)
         sent = mailer.send(secrets, subject, digest.plain_text(subject, outcome.matched, ctx.health),
@@ -278,7 +271,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         seen["meta"]["last_email_date"] = today
     else:
         print("[INFO] No new matching jobs this run.")
-        kind = quiet_report_kind(seen["meta"], today, bool(ctx.health.failures), now_utc, profile.daily_report)
+        # Jobs are sent whatever the hour: holding them for a morning run that GitHub may
+        # drop made them hours late. Only the "nothing new" email waits for the day.
+        quiet = quiet_hours_now(now_local, os.getenv("GITHUB_EVENT_NAME", ""), profile.quiet_hours)
+        if quiet:
+            print(f"[INFO] Quiet hours ({now_local:%H:%M} in {profile.home.name}): "
+                  f"the \"nothing new\" email waits for a daytime run.")
+        kind = None if quiet else quiet_report_kind(seen["meta"], today, bool(ctx.health.failures), now_utc,
+                                                    profile.daily_report)
         if kind:
             subject, body = digest.quiet_report(kind, ctx.health, outcome.stats, outcome.reasons, run_time, day)
             if mailer.send(secrets, subject, body):

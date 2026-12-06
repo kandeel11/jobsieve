@@ -110,7 +110,7 @@ h1 {
 .button:hover { background: var(--ink); color: var(--paper); }
 .button.primary { background: var(--ink); color: var(--paper); font-size: var(--step-0); padding: .85rem 1.6rem; }
 .button.primary:hover { background: var(--focus); border-color: var(--focus); }
-.button[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.button[aria-disabled="true"], .button:disabled { opacity: .45; pointer-events: none; }
 
 /* The sieve: listings on top, a band of wire mesh, your email below. */
 .sieve {
@@ -312,11 +312,11 @@ legend, .legend { display: block; font-weight: 600; margin-bottom: .55rem; paddi
 .empty { margin: 0; font-size: var(--step--1); color: var(--ink-2); }
 .hint.after { margin: .6rem 0 0; }
 
-select, input[type="text"], input[type="number"] {
+select, input[type="text"], input[type="number"], input[type="password"] {
   font: inherit; color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: var(--r-m);
   padding: .6rem .8rem; width: 100%; max-width: 26rem;
 }
-select:hover, input[type="text"]:hover { border-color: var(--ink-2); }
+select:hover, input[type="text"]:hover, input[type="password"]:hover { border-color: var(--ink-2); }
 input::placeholder { color: #5f766d; }
 
 .stepper { display: inline-flex; align-items: stretch; border: 1.5px solid var(--ink); border-radius: var(--r-m); overflow: hidden; }
@@ -378,6 +378,23 @@ input::placeholder { color: #5f766d; }
 .copy-name svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 .copy-name:hover { background: #fff; color: var(--ink); }
 .copy-name.done { color: var(--focus); background: #fff; }
+/* Exact times: an optional extra under step 3, closed until wanted. */
+.exact { margin-top: 1.25rem; border: 1.5px solid var(--line); border-radius: var(--r-m); background: var(--paper); }
+.exact summary { cursor: pointer; font-weight: 600; padding: .85rem 1rem; min-height: 44px; }
+.exact[open] summary { border-bottom: 1px solid var(--line); }
+.exact-intro { margin: 1rem 1rem 0; font-size: var(--step--1); color: var(--ink-2); max-width: 60ch; }
+.exact .actions { padding: 1rem; }
+.token-row { display: flex; align-items: center; gap: .5rem; max-width: 26rem; margin-top: .6rem; }
+.token-row input { margin-top: 0; font-family: var(--mono); font-size: .85rem; min-width: 0; }
+.token-row .text-button { margin: 0; padding: .6rem .25rem; min-height: 44px; }
+.script {
+  margin: .75rem 0 0; padding: .8rem 1rem; border-radius: var(--r-m); background: #fff; border: 1px solid var(--line);
+  font-family: var(--mono); font-size: .75rem; line-height: 1.6; text-align: left; color: var(--ink);
+  white-space: pre-wrap; overflow-wrap: anywhere; max-width: 30rem;
+}
+.script-source { display: inline-block; margin-top: .4rem; font-size: var(--step--1); }
+.script-actions { display: grid; justify-items: start; gap: .4rem; }
+.script-actions .copied { color: var(--focus); font-weight: 500; }
 .help { margin-top: 1.25rem; border-top: 1.5px solid var(--line); padding-top: 1rem; }
 .help summary { cursor: pointer; font-weight: 600; }
 .help ul { margin: .75rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: .4rem; font-size: var(--step--1); color: var(--ink-2); max-width: 60ch; }
@@ -424,7 +441,8 @@ input::placeholder { color: #5f766d; }
   .secrets div { grid-template-columns: minmax(0, 1fr); }
   .bar-links .repo-link { display: none; }
   .actions li { grid-template-columns: 1.2rem minmax(0, 1fr); }
-  .actions .button { grid-column: 2; justify-self: start; }
+  .actions .button, .script-actions { grid-column: 2; justify-self: start; }
+  .exact .actions { padding: 1rem .75rem; }
   .paths { grid-template-columns: minmax(0, 1fr); }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .slip-why { font-size: .68rem; }
