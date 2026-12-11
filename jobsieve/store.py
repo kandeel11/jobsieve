@@ -1,4 +1,4 @@
-"""data/seen_jobs.json: the jobs already sent, the ones already turned down, and a few dates.
+"""data/seen_jobs.json: the jobs already sent, their repeats, the ones turned down, and a few dates.
 
 The workflow commits this file after every run, so a job is never emailed twice and a job
 that cost a request to judge is not fetched again for a while.
@@ -49,10 +49,29 @@ def save(seen: Seen, path: Path, now: datetime.datetime) -> None:
         f.write("\n")
 
 
+def _entry(job: Dict[str, Any], now_iso: str) -> Dict[str, Any]:
+    entry = {"title": job["title"], "company": job["company"], "source": job.get("source", ""),
+             "url": job["url"], "seen_at": now_iso}
+    # A fingerprint of the description, to know the job again under another company name.
+    if job.get("sketch"):
+        entry["sketch"] = job["sketch"]
+    return entry
+
+
 def remember_sent(seen: Seen, job: Dict[str, Any], now_iso: str) -> None:
-    seen["ids"][job["id"]] = {"title": job["title"], "company": job["company"], "source": job.get("source", ""),
-                              "url": job["url"], "seen_at": now_iso}
+    seen["ids"][job["id"]] = _entry(job, now_iso)
     seen["signatures"][job["signature"]] = {"title": job["title"], "company": job["company"], "seen_at": now_iso}
+
+
+def remember_repeat(seen: Seen, job: Dict[str, Any], other: Dict[str, Any], now_iso: str) -> None:
+    """A listing of a job that was already sent (see same_job.py). It is kept with the sent
+    jobs, marked with what it repeats, so the next listing of the same job is known through it."""
+    seen["ids"][job["id"]] = {**_entry(job, now_iso), "repeat_of": f"{other['title']} @ {other['company']}"}
+
+
+def sent_count(seen: Seen) -> int:
+    """Jobs that went out. A repeat is remembered beside them but was not sent."""
+    return sum(1 for entry in seen["ids"].values() if not entry.get("repeat_of"))
 
 
 def remember_rejected(seen: Seen, job: Dict[str, Any], reason: str, now_iso: str) -> None:

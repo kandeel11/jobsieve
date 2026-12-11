@@ -475,3 +475,217 @@ def test_an_oracle_stack_entry_job_is_another_stack():
     ok, reason = SIEVE.is_open_entry_role("Junior Software Developer", ORACLE_EBS_DESC)
     assert not ok
     assert "another stack" in reason
+
+
+# Real LinkedIn listing (Egis in Africa, Cairo, 2026-12-10), emailed by the private tool as an
+# entry-level Egypt lead: scientific computing in an engineering consultancy (simulations, numerical analysis,
+# CFD / FEA), not web or backend development. Only Python is named.
+COMPUTATIONAL_ENGINEER_DESC = (
+    "Job Description We are seeking a talented Graduate Computational Engineer to join our "
+    "organization in Cairo, Egypt. In this role, you will apply your computational expertise to "
+    "develop, implement, and optimize algorithms and simulations that solve complex engineering "
+    "problems. You will work with cutting-edge tools and technologies to model physical systems, "
+    "analyze data, and contribute to innovative projects that drive our organization forward. "
+    "Develop and implement computational models and simulations using industry-standard programming "
+    "languages and scientific computing frameworks Analyze complex engineering problems and design "
+    "efficient algorithms to solve them Perform numerical analysis and validation of computational "
+    "results against theoretical predictions and experimental data Optimize code performance and "
+    "ensure computational efficiency across various platforms and architectures Participate in code "
+    "reviews and contribute to maintaining high standards of code quality and best practices "
+    "Qualifications Strong proficiency in Python Proficiency in at least one programming language "
+    "such as CSS, HTML and JavaScript Strong understanding of numerical analysis, algorithms, and "
+    "computational mathematics Experience with computational modeling and simulation techniques "
+    "Familiarity with version control systems, particularly Git Solid grasp of data analysis and "
+    "visualization tools Ability to write clean, well-organized, and documented code "
+    "**Preferred Qualifications:** Experience with high-performance computing (HPC) or parallel "
+    "computing Knowledge of computational fluid dynamics (CFD) or finite element analysis (FEA) "
+    "Familiarity with cloud computing platforms and distributed computing environments Previous "
+    "internship or research experience in computational engineering or related fields Experience "
+    "with scientific computing libraries and frameworks Understanding of software development best "
+    "practices and agile methodologies"
+)
+
+
+def test_a_computational_engineer_is_another_kind_of_role():
+    result = SIEVE.evaluate("Graduate Computational Engineer", "Egis in Africa",
+                                  "Cairo, Cairo, Egypt", COMPUTATIONAL_ENGINEER_DESC)
+    assert not result.accepted
+    assert "Different kind of role" in result.reason
+    assert SIEVE.is_title_acceptable("Graduate Software Engineer")[0]
+
+
+def test_a_scientific_computing_entry_job_with_a_plain_title_is_not_a_lead():
+    ok, reason = SIEVE.is_open_entry_role("Graduate Software Engineer", COMPUTATIONAL_ENGINEER_DESC)
+    assert not ok
+    assert "another stack" in reason
+
+
+def test_one_other_language_alone_does_not_drop_an_entry_lead():
+    description = ("Graduate program for fresh graduates. You will build REST APIs and web applications, "
+                   "work with SQL databases and Git. Knowledge of any language such as Python is welcome.")
+    assert SIEVE.is_open_entry_role("Graduate Software Engineer", description)[0]
+
+# Real LinkedIn listing (Areeb Technology, Cairo, 2026-12-07), emailed by the private tool as an
+# entry-level Egypt lead: a software testing job. "QC" was not a title word, and the description reads like web
+# development (APIs, web applications, Git, SQL, JavaScript).
+QC_ENGINEER_DESC = (
+    "Role Overview: We are seeking a Software QC Engineer with hands-on experience in manual and "
+    "automated testing across web and mobile applications. In this role, you will design and execute "
+    "test cases, identify and report defects, and ensure software quality before release. You will also "
+    "contribute to test automation and use AI-assisted tools to improve testing workflows. Job "
+    "Responsibilities: Analyze requirements and user stories, then design clear test cases and test "
+    "scenarios that cover positive, negative and edge cases. Execute manual functional, regression, "
+    "smoke and exploratory testing on web and mobile apps and Report defects. Requirements Bachelor's "
+    "degree in Computer Science, Information Technology, Engineering or a related field (or equivalent "
+    "practical experience). 1–3 years of hands-on experience testing for different platform API, web "
+    "applications and mobile apps. Solid understanding of the software testing life cycle (STLC), the "
+    "SDLC and Agile/Scrum. Strong knowledge of testing types and techniques. Basic programming language "
+    "knowledge in JavaScript or TypeScript. Experience with test automation frameworks such as "
+    "Playwright or Selenium for web, or Appium for mobile. Experience with Git. Familiarity with CI/CD "
+    "like (GitHub Actions, Azure DevOps). Understanding of SQL for data validation. Nice to Have "
+    "Experience testing on real devices, cloud device farms (BrowserStack, LambdaTest or similar), "
+    "emulators and simulators. ISTQB Foundation Level certification."
+)
+
+
+def test_a_qc_engineer_is_a_testing_role():
+    result = SIEVE.evaluate("Software Engineer - QC", "Areeb Technology", "Cairo, Cairo, Egypt",
+                                  QC_ENGINEER_DESC)
+    assert not result.accepted
+    assert "Different kind of role" in result.reason
+    assert not SIEVE.is_title_acceptable("Quality Control Engineer")[0]
+    assert not SIEVE.is_title_acceptable("Junior SDET")[0]
+
+
+def test_a_testing_entry_job_with_a_plain_title_is_not_a_lead():
+    ok, reason = SIEVE.is_open_entry_role("Junior Software Engineer", QC_ENGINEER_DESC)
+    assert not ok
+    assert "another stack" in reason
+
+
+# Real LinkedIn listing (Henkel, Cairo, 2026-12-10), emailed by the private tool as an entry-level Egypt lead:
+# low-code AI agents in Microsoft Copilot Studio and Power Platform.
+COPILOT_STUDIO_DESC = (
+    "About this Position Design, develop, and maintain enterprise AI agents using Microsoft Copilot "
+    "Studio while providing technical guidance and support to business functions developing their own "
+    "AI agents. What You´ll Do Design, develop, and implement AI agents using Microsoft Copilot Studio, "
+    "including advanced agent capabilities, tools, actions, workflows, and orchestration patterns. "
+    "Implement integrations with enterprise applications, knowledge sources, and backend services using "
+    "connectors, APIs, and custom integrations. What makes you a good fit Bachelor’s degree in computer "
+    "science, Information Systems, Engineering, Data Analytics, Business, or a related field. 1–3 years "
+    "of experience in AI, business intelligence, or related data roles. Hands-on experience with "
+    "Microsoft Copilot Studio and AI agent development, Familiarity with pro-code agent development, "
+    "Microsoft 365 Agents SDK, and Visual Studio Code. Experience with Microsoft Power Platform and "
+    "familiarity with Microsoft Azure services. Understanding of APIs, connectors, authentication "
+    "mechanisms, and enterprise integrations."
+)
+
+
+def test_a_copilot_studio_engineer_is_a_low_code_role():
+    result = SIEVE.evaluate("Copilot Studio Engineer", "Henkel", "Cairo, Cairo, Egypt",
+                                  COPILOT_STUDIO_DESC)
+    assert not result.accepted
+    assert "Different kind of role" in result.reason
+    assert not SIEVE.is_title_acceptable("Power Automate Developer")[0]
+
+
+def test_a_copilot_studio_entry_job_with_a_plain_title_is_not_a_lead():
+    ok, reason = SIEVE.is_open_entry_role("Junior Software Engineer", COPILOT_STUDIO_DESC)
+    assert not ok
+    assert "another stack" in reason
+
+
+# Real LinkedIn listing (QuantumBlack, AI by McKinsey, Cairo, 2026-12-08), emailed by the private tool as a .NET job:
+# C# and .NET sit side by side once, in a list of twenty technologies to pick "some of".
+LANGUAGE_LIST_DESC = (
+    "You will be part of the QuantumBlack Studio team in Cairo. This group brings together the best of "
+    "McKinsey’s Tech & AI capabilities to help our clients use digital technology to transform their "
+    "businesses. Your Qualifications and Skills Undergraduate or master’s degree; or equivalent "
+    "experience Professional experience in software development, with significant full-stack web "
+    "application development experience strongly preferred Demonstrated knowledge and hands-on "
+    "experience across the full application stack with some of the following languages/frameworks: "
+    "JavaScript, TypeScript, React, Angular, Vue, jQuery, Java, Sprint, C#, .NET, Node.js, SQL, MySQL, "
+    "SQL Server, MongoDB, cloud-native databases, AWS, Azure, GCP, Jenkins, Docker, Circle CI, Travis"
+)
+
+# Real Talent.com listing (Coca-Cola Hellenic, New Cairo, 2026-12-04), emailed by the private tool as a .NET job:
+# data engineering on Azure Databricks; .NET appears once, as an alternative to Scala.
+AZURE_DATA_DESC = (
+    "We are looking for a skilled Azure Developer with solid technical skills in Azure and good business "
+    "acumen to join Coca-Cola Hellenic Digital & Technology Platform Services (DTPS) and be part of the "
+    "Reporting Factory team. Build and maintain scalable ELT/ETL pipelines using Azure Data Factory and "
+    "Azure Databricks. Develop data transformation logic and business rules using Python (PySpark) and "
+    "Spark SQL. 3+ years of experience in data engineering with hands-on Azure experience (Azure Data "
+    "Factory, Azure Data Lake Storage, Fabric). Preferred Skills & Experience Exposure to real-time or "
+    "near-real-time streaming (Azure Event Hubs, Apache Kafka, Spark Streaming). Exposure to big data "
+    "technologies such as Hadoop, Spark and Hive. Working knowledge of Scala or C#/.NET. Experience with "
+    "Power BI and DAX for building analytical models and connecting to enterprise data."
+)
+
+
+@pytest.mark.parametrize("title, description", [
+    ("Software Engineer II - QuantumBlack", LANGUAGE_LIST_DESC),
+    ("Software Engineer I - QuantumBlack", LANGUAGE_LIST_DESC),
+    ("Azure Developer", AZURE_DATA_DESC),
+])
+def test_dotnet_named_once_in_a_list_of_other_stacks_is_not_a_dotnet_role(title, description):
+    ok, reason = SIEVE.is_stack_role(title, description)
+    assert not ok
+    assert "named once" in reason
+    assert not SIEVE.evaluate(title, "Company", "Cairo, Cairo, Egypt", description).accepted
+
+
+@pytest.mark.parametrize("description", [
+    # one mention, no other stack beside it
+    "Requirements: 2 years of experience with C#/.NET, SQL Server and REST APIs.",
+    # other stacks in the same line, but .NET is named in two places
+    "We build our services in C# and .NET. Experience with Java or Python is a plus. "
+    "You will maintain .NET microservices and review code.",
+    # a third family: real listing (Cigna, Dubai, 2026-12-11)
+    "In-depth understanding of modern software development technologies like .Net 6, Angular, JQuery, "
+    "Blazor. Good command in programming languages C# and PL/SQL is a must.",
+])
+def test_a_real_dotnet_requirement_still_counts(description):
+    assert SIEVE.is_stack_role("Software Engineer", description)[0]
+
+
+def test_one_other_stack_beside_it_still_counts():
+    # Real listing (talabat, Dubai).
+    description = "Solid backend experience, preferably with .NET, Golang or C#, and SQL databases."
+    assert SIEVE.is_stack_role("Software Engineer", description)[0]
+
+
+def test_two_names_of_one_other_stack_count_once():
+    assert SIEVE.is_stack_role("Software Engineer", "Backend experience in C#/.NET; Java with Spring is fine too.")[0]
+    # Android and iOS are one stack (mobile): a .NET MAUI job is still a .NET job.
+    assert SIEVE.is_stack_role("Software Engineer", "You will build apps in C# and .NET MAUI for Android and iOS.")[0]
+
+
+def test_the_list_rule_holds_for_any_stack_that_needs_two_names():
+    java = make_sieve(stack="java", highlight_skills=[])
+    ok, reason = java.is_stack_role("Software Engineer", "Experience in one of: Java, Spring, C#, .NET, Node.js or Python.")
+    assert not ok and "Java is named once" in reason
+    assert java.is_stack_role("Software Engineer", "We use Java and Spring Boot. Hibernate, Maven. Python is a plus.")[0]
+    # One mention is enough for Python (min_families 1 in the catalog), list or not.
+    python = make_sieve(stack="python", highlight_skills=[])
+    assert python.is_stack_role("Software Engineer", "Experience in one of: Java, Spring, C#, .NET, Node.js or Python.")[0]
+
+
+def test_the_new_reason_is_grouped_as_not_your_stack():
+    from jobsieve.texts import rejection_group
+    assert rejection_group(SIEVE.is_stack_role("Software Engineer II", LANGUAGE_LIST_DESC)[1]) == "not_stack"
+
+
+def test_a_qa_profile_still_gets_testing_jobs():
+    qa = make_sieve(stack=None, role="qa", highlight_skills=[])
+    assert qa.is_title_acceptable("Quality Assurance Engineer")[0]
+    assert qa.is_title_acceptable("Junior SDET")[0]
+    assert qa.evaluate("QA Engineer", "Areeb Technology", "Cairo, Cairo, Egypt", QC_ENGINEER_DESC).accepted
+    # "QC" alone is as often a factory as a test team: the QA role leaves it out.
+    assert not qa.is_title_acceptable("QC Inspector")[0]
+
+
+def test_a_developer_who_also_takes_qa_keeps_a_testing_entry_lead():
+    both = make_sieve(also_accept_stacks=["qa"])
+    assert both.is_open_entry_role("Junior Software Engineer", QC_ENGINEER_DESC)[0]
+    assert both.is_title_acceptable("Junior SDET")[0]

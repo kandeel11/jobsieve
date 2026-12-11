@@ -34,6 +34,13 @@ EXCLUDED_ROLES = [
     "mainframe",
     # Oracle's ERP ("Junior Oracle EBS Developer", LinkedIn Egypt, 2026-12-06).
     "ebs", "e-business suite", "oracle apps", "oracle applications",
+    # Scientific computing in an engineering office ("Graduate Computational Engineer",
+    # LinkedIn Egypt, 2026-12-10).
+    "computational",
+    # Testing ("Software Engineer - QC", LinkedIn Egypt, 2026-12-07).
+    "qc", "quality control", "quality assurance", "sdet",
+    # Low-code ("Copilot Studio Engineer", LinkedIn Egypt, 2026-12-10).
+    "copilot studio", "power automate", "low-code", "low code",
 ]
 
 # Stacks that are not in the catalog but still mean "not your stack" in a title.
@@ -44,6 +51,15 @@ NON_WEB_DESCRIPTION_WORDS = [
     "c++", "embedded", "autosar", "matlab", "simulink", "abap", "odoo", "salesforce", "fpga",
     "verilog", "plc", "power automate", "copilot studio", "rpa", "uipath", "low-code", "no-code",
     "pl/sql", "plsql", "oracle forms", "oracle reports", "oracle apex", "e-business suite",
+    # Scientific computing: simulations and numerical methods, not web or backend development.
+    "numerical analysis", "numerical methods", "scientific computing", "finite element",
+    "computational fluid dynamics", "cfd", "fea", "high-performance computing", "hpc",
+    # Low-code on Microsoft's platform.
+    "power platform", "power apps",
+    # Software testing (the QA role takes these back: "unblock" in catalog/roles.json).
+    "test cases", "manual testing", "selenium", "appium", "istqb", "stlc",
+    # Data engineering.
+    "scala", "hadoop", "pyspark", "databricks",
 ]
 
 # Signs that a job with no named stack is still web / backend development: (name, regex).
