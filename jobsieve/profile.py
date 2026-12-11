@@ -1,7 +1,7 @@
 """profile.yml: the one file a user edits. Read, checked, and turned into a Profile.
 
-Secrets (Gmail, API keys) never live in the profile: they come from the environment, set
-as GitHub Actions secrets or in a local .env file.
+Secrets (Gmail, a Telegram bot token, a Discord webhook, API keys) never live in the profile:
+they come from the environment, set as GitHub Actions secrets or in a local .env file.
 """
 
 import os
@@ -18,6 +18,8 @@ LEVELS = ("junior", "mid", "senior")
 # under 5 years. The setup page warns with the same numbers (LEVEL_MIN_YEARS in site/app.js).
 LEVEL_MIN_YEARS = {"junior": 0, "mid": 3, "senior": 5}
 LANGUAGES = ("en", "ar")
+# Where the jobs are sent (notify.py). One or more.
+CHANNELS = ("email", "telegram", "discord")
 
 
 class ProfileError(ValueError):
@@ -34,7 +36,9 @@ class Profile:
     remote: bool
     highlight_skills: List[str] = field(default_factory=list)
     email_language: str = "en"
-    # Send a short "nothing new" email on a day with no match (at most one a day).
+    # Where the jobs are sent: any of "email", "telegram", "discord".
+    notify: List[str] = field(default_factory=lambda: ["email"])
+    # Send a short "nothing new" message on a day with no match (at most one a day).
     daily_report: bool = True
     # A scheduled run that starts between 00:00 and 07:00 in your home country sends nothing;
     # the first morning run sends what it found. Runs started by hand always send.
@@ -54,6 +58,9 @@ class Secrets:
     gmail_app_password: str = ""
     recipient_email: str = ""
     jsearch_key: str = ""
+    telegram_bot_token: str = ""
+    telegram_chat_id: str = ""
+    discord_webhook_url: str = ""
 
     @classmethod
     def from_environment(cls) -> "Secrets":
@@ -65,6 +72,9 @@ class Secrets:
             gmail_app_password=os.getenv("GMAIL_APP_PASSWORD", "").replace(" ", "").strip(),
             recipient_email=os.getenv("RECIPIENT_EMAIL", "").strip() or user,
             jsearch_key=os.getenv("JSEARCH_RAPIDAPI_KEY", "").strip(),
+            telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN", "").strip(),
+            telegram_chat_id=os.getenv("TELEGRAM_CHAT_ID", "").strip(),
+            discord_webhook_url=os.getenv("DISCORD_WEBHOOK_URL", "").strip(),
         )
 
 
@@ -137,6 +147,14 @@ def parse_profile(raw: Dict[str, Any], catalog: Catalog) -> Profile:
     if language not in LANGUAGES:
         raise ProfileError(f"email_language: use one of {', '.join(LANGUAGES)}")
 
+    notify = []
+    for name in _string_list(raw, "notify") or ["email"]:
+        channel = name.lower()
+        if channel not in CHANNELS:
+            raise ProfileError(f"notify: '{name}' is not a way jobsieve can reach you. Use any of: {', '.join(CHANNELS)}")
+        if channel not in notify:
+            notify.append(channel)
+
     home = _country(catalog, raw.get("home_country"), "home_country")
     relocate_to = [_country(catalog, code, "relocate_to") for code in _string_list(raw, "relocate_to")]
     relocate_to = [c for c in relocate_to if c.code != home.code]
@@ -169,6 +187,7 @@ def parse_profile(raw: Dict[str, Any], catalog: Catalog) -> Profile:
         remote=bool(raw.get("remote", True)),
         highlight_skills=highlight,
         email_language=language,
+        notify=notify,
         daily_report=bool(raw.get("daily_report", True)),
         quiet_hours=bool(raw.get("quiet_hours", True)),
         linkedin=bool(raw.get("linkedin", False)),

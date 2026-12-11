@@ -30,7 +30,7 @@
     <section class="hero">
       <div class="hero-text">
         <h1 data-i18n="heroTitle">Only the jobs that fit you get through.</h1>
-        <p class="lede" data-i18n="heroLede">Every day, jobsieve reads a dozen job boards and emails you the few that match your stack or role, your level and the places you can work from. It runs free in your own GitHub repository.</p>
+        <p class="lede" data-i18n="heroLede">Every day, jobsieve reads a dozen job boards and sends you the few that match your stack or role, your level and the places you can work from: by email, on Telegram or on Discord. It runs free in your own GitHub repository.</p>
         <a class="button primary" href="#setup" data-i18n="heroCta">Make my profile</a>
       </div>
 
@@ -160,17 +160,23 @@
           </div>
 
           <div class="group">
-            <h4 class="group-title" data-i18n="groupEmail">The email</h4>
+            <h4 class="group-title" data-i18n="groupEmail">How it reaches you</h4>
+            <fieldset class="field">
+              <legend data-i18n="notifyLabel">Where your jobs are sent</legend>
+              <p class="hint" id="notifyHint" data-i18n="notifyHint">Pick one or more. Step 3 shows how to set up each one.</p>
+              <div class="channels" id="notifyTiles" aria-describedby="notifyHint"></div>
+              <p class="error" id="notifyKeep" role="status" aria-live="polite"></p>
+            </fieldset>
             <div class="field-row">
               <fieldset class="field">
-                <legend data-i18n="emailLangLabel">Email language</legend>
+                <legend data-i18n="emailLangLabel">Language of the messages</legend>
                 <div class="segmented" id="emailLangSeg"></div>
               </fieldset>
               <div class="field switch-field">
                 <label class="switch">
                   <input type="checkbox" id="daily" checked>
                   <span class="track" aria-hidden="true"></span>
-                  <span><strong data-i18n="dailyLabel">Daily note on quiet days</strong> <span class="hint inline" data-i18n="dailyHint">One short email when nothing new was found.</span></span>
+                  <span><strong data-i18n="dailyLabel">Daily note on quiet days</strong> <span class="hint inline" data-i18n="dailyHint">One short message when nothing new was found.</span></span>
                 </label>
               </div>
             </div>
@@ -219,7 +225,7 @@
         <!-- Step 3 -->
         <section class="step" id="stepRepo" aria-labelledby="s4" hidden>
           <h3 id="s4"><span class="step-no">3</span><span data-i18n="s4Title">Put it in your repository</span></h3>
-          <p class="needs" data-i18n="needs">You need a free GitHub account and a Gmail address. The emails are sent to that Gmail address.</p>
+          <p class="needs" id="needs"></p>
           <ol class="actions">
             <li>
               <div>
@@ -244,7 +250,7 @@
               </div>
               <a class="button needs-repo" id="newFileLink" href="#" target="_blank" rel="noopener" aria-describedby="linksWait" data-i18n="a3Button">Create profile.yml</a>
             </li>
-            <li>
+            <li id="emailSetup">
               <div>
                 <strong data-i18n="a4Title">Add your Gmail secrets</strong>
                 <p data-i18n="a4Text">Turn on 2-Step Verification, then create an App Password. Then add these two secrets to your repository, one at a time.</p>
@@ -263,12 +269,57 @@
                   </div>
                 </dl>
               </div>
-              <a class="button needs-repo" id="secretsLink" href="#" target="_blank" rel="noopener" aria-describedby="linksWait" data-i18n="a4Button">Add a secret</a>
+              <a class="button needs-repo secrets-link" href="#" target="_blank" rel="noopener" aria-describedby="linksWait" data-i18n="a4Button">Add a secret</a>
+            </li>
+            <li id="telegramSetup" hidden>
+              <div>
+                <strong data-i18n="tgTitle">Make your Telegram bot</strong>
+                <p data-i18n="tg1"></p>
+                <p data-i18n="tg2"></p>
+                <p class="links">
+                  <a href="https://t.me/BotFather" target="_blank" rel="noopener" data-i18n="tgBotFather">Open @BotFather</a>
+                </p>
+                <label for="tgToken" class="sub-label" data-i18n="tgTokenLabel">Paste the token to find your chat ID</label>
+                <p data-i18n="tgTokenText"></p>
+                <div class="token-row">
+                  <input type="password" id="tgToken" translate="no" placeholder="123456789:AAH…" autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="tgError tgStatus">
+                  <button type="button" class="text-button" id="tgShow" aria-pressed="false" aria-controls="tgToken" data-i18n="tokenShow">Show</button>
+                </div>
+                <p class="error" id="tgError" hidden></p>
+                <button type="button" class="button small" id="tgFind" data-i18n="tgFind">Find my chat ID</button>
+                <p class="wait" id="tgStatus" role="status" aria-live="polite"></p>
+                <ul class="chat-ids" id="tgChats" hidden></ul>
+                <dl class="secrets">
+                  <div>
+                    <dt><code dir="ltr" translate="no">TELEGRAM_BOT_TOKEN</code><button type="button" class="copy-name" data-copy="TELEGRAM_BOT_TOKEN"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v11H8z M5 16V5h11"/></svg></button></dt>
+                    <dd data-i18n="secretTgToken"></dd>
+                  </div>
+                  <div>
+                    <dt><code dir="ltr" translate="no">TELEGRAM_CHAT_ID</code><button type="button" class="copy-name" data-copy="TELEGRAM_CHAT_ID"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v11H8z M5 16V5h11"/></svg></button></dt>
+                    <dd data-i18n="secretTgChat"></dd>
+                  </div>
+                </dl>
+              </div>
+              <a class="button needs-repo secrets-link" href="#" target="_blank" rel="noopener" aria-describedby="linksWait" data-i18n="a4Button">Add a secret</a>
+            </li>
+            <li id="discordSetup" hidden>
+              <div>
+                <strong data-i18n="dcTitle">Make a Discord webhook</strong>
+                <p data-i18n="dc1"></p>
+                <p data-i18n="dc2"></p>
+                <dl class="secrets">
+                  <div>
+                    <dt><code dir="ltr" translate="no">DISCORD_WEBHOOK_URL</code><button type="button" class="copy-name" data-copy="DISCORD_WEBHOOK_URL"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v11H8z M5 16V5h11"/></svg></button></dt>
+                    <dd data-i18n="secretDc"></dd>
+                  </div>
+                </dl>
+              </div>
+              <a class="button needs-repo secrets-link" href="#" target="_blank" rel="noopener" aria-describedby="linksWait" data-i18n="a4Button">Add a secret</a>
             </li>
             <li>
               <div>
                 <strong data-i18n="a5Title">Run it once</strong>
-                <p data-i18n="a5Text">On the Actions page press Run workflow. The first email arrives a few minutes later. After that it checks by itself every day.</p>
+                <p data-i18n="a5Text">On the Actions page press Run workflow. The first message arrives a few minutes later. After that it checks by itself every day.</p>
               </div>
               <a class="button needs-repo" id="actionsLink" href="#" target="_blank" rel="noopener" aria-describedby="linksWait" data-i18n="a5Button">Open Actions</a>
             </li>
@@ -313,11 +364,13 @@
             </ol>
           </details>
           <details class="help">
-            <summary data-i18n="helpTitle">No email after ten minutes?</summary>
+            <summary data-i18n="helpTitle">Nothing after ten minutes?</summary>
             <ul>
               <li data-i18n="help1">Open Actions and then the latest run. A red run names the step that failed.</li>
-              <li data-i18n="help2">Look in Spam, and mark the first email as not spam.</li>
-              <li data-i18n="help3">Changed your Google password? That cancels every App Password. Create a new one and put it in the GMAIL_APP_PASSWORD secret again.</li>
+              <li data-i18n="help2" data-channel="email">Look in Spam, and mark the first email as not spam.</li>
+              <li data-i18n="help3" data-channel="email">Changed your Google password? That cancels every App Password. Create a new one and put it in the GMAIL_APP_PASSWORD secret again.</li>
+              <li data-i18n="helpTg" data-channel="telegram"></li>
+              <li data-i18n="helpDc" data-channel="discord"></li>
             </ul>
           </details>
         </section>

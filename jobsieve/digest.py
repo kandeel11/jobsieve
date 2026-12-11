@@ -202,9 +202,12 @@ class Digest:
             return self.text("headline_few", n=count)
         return self.text("headline", n=count)
 
+    def level_name(self) -> str:
+        return LEVEL_NAMES[self.lang][self.profile.level]
+
     def profile_line(self) -> str:
         """Escaped HTML."""
-        return self.html_text("profile_line", level=LEVEL_NAMES[self.lang][self.profile.level])
+        return self.html_text("profile_line", level=self.level_name())
 
     def html(self, jobs: List[Job], run_time: str, health: SourceHealth) -> str:
         counts = {region: sum(1 for j in jobs if j["region"] == region) for region in REGION_ORDER}

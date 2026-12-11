@@ -2,6 +2,7 @@
 // CV PDF (read in the browser with pdf.js, never uploaded), and writes profile.yml.
 
 import { fromDates } from "./cv_years.js";
+import { CHANNELS, chosen, looksLikeBotToken, notifyLine, readUpdates, updatesUrl } from "./channels.js";
 import { fillScript, looksLikeToken, scriptSummary, tokenLink } from "./exact_times.js";
 
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
@@ -12,7 +13,7 @@ const I18N = {
     skip: "Skip to the setup",
     source: "Source on GitHub",
     heroTitle: "Only the jobs that fit you get through.",
-    heroLede: "Every day, jobsieve reads a dozen job boards and emails you the few that match your stack or role, your level and the places you can work from. It runs free in your own GitHub repository.",
+    heroLede: "Every day, jobsieve reads a dozen job boards and sends you the few that match your stack or role, your level and the places you can work from: by email, on Telegram or on Discord. It runs free in your own GitHub repository.",
     heroCta: "Make my profile",
     inbox: "Your email",
     sieveCaption: "Seven job listings fall onto a sieve. Five are caught with the reason: too senior, another stack, not open to your country, nationals only, another role. Two fall through into your email.",
@@ -27,7 +28,16 @@ const I18N = {
     s2Title: "Check your choices",
     groupWork: "Your work",
     groupPlace: "Where you can work",
-    groupEmail: "The email",
+    groupEmail: "How it reaches you",
+    notifyLabel: "Where your jobs are sent",
+    notifyHint: "Pick one or more. Step 3 shows how to set up each one.",
+    notifyKeep: "Keep at least one.",
+    channelNames: { email: "Email", telegram: "Telegram", discord: "Discord" },
+    channelTexts: {
+      email: "The full digest in your Gmail inbox.",
+      telegram: "A message from a bot you make in a minute.",
+      discord: "A message in a channel of your own server.",
+    },
     fromCv: "from your CV",
     stackLabel: "What you do",
     devGroup: "Developer, by stack",
@@ -43,9 +53,9 @@ const I18N = {
     remoteLabel: "Remote jobs",
     skillsLabel: "Skills to highlight",
     skillsHint: "Jobs that ask for these get extra points.",
-    emailLangLabel: "Email language",
+    emailLangLabel: "Language of the messages",
     dailyLabel: "Daily note on quiet days",
-    dailyHint: "One short email when nothing new was found.",
+    dailyHint: "One short message when nothing new was found.",
     linkedinLabel: "Also search LinkedIn",
     linkedinHint: "Off by default: automated access to LinkedIn is against its User Agreement. Turn it on at your own risk.",
     moreTitle: "More options",
@@ -72,20 +82,46 @@ const I18N = {
     a4AppPw: "App Passwords",
     a4Button: "Add a secret",
     a5Title: "Run it once",
-    a5Text: "On the Actions page press Run workflow. The first email arrives a few minutes later. After that it checks by itself every day.",
+    a5Text: "On the Actions page press Run workflow. The first message arrives a few minutes later. After that it checks by itself every day.",
     a5Button: "Open Actions",
     footWarn: "For personal use only. LinkedIn is off unless you turn it on in More options: reading it without an account is against LinkedIn's User Agreement, so you run it at your own risk.",
     footLicense: "Free and open source under the MIT license.",
     footReadme: "Read the README",
     previewNote: "Step 3 puts this file in your repository for you. Download keeps a copy.",
-    needs: "You need a free GitHub account and a Gmail address. The emails are sent to that Gmail address.",
+    needs: (items) => `You need a free GitHub account${items.length > 1 ? `, ${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : ` and ${items[0]}`}.`,
+    needItems: { email: "a Gmail address", telegram: "the Telegram app", discord: "a Discord server where you manage a channel" },
+    needsEmailNote: "The emails are sent to that Gmail address.",
+    tgTitle: "Make your Telegram bot",
+    tg1: "In Telegram, open @BotFather and send /newbot. Choose a name, then a username that ends in bot. BotFather replies with the bot's token.",
+    tg2: "Open your new bot and press Start. A bot cannot write to you before you write to it.",
+    tgBotFather: "Open @BotFather",
+    tgTokenLabel: "Paste the token to find your chat ID",
+    tgTokenText: "It goes from this page straight to Telegram and nowhere else, and it is not saved.",
+    tgFind: "Find my chat ID",
+    tgFinding: "Asking Telegram…",
+    tgTokenError: "This is not a bot token. It looks like 123456789:AAH… and comes from @BotFather.",
+    tgNone: "Telegram has no message for this bot yet. Open the bot, press Start (or send it any word), then try again.",
+    tgBadToken: "Telegram does not know this token. Copy it again from @BotFather.",
+    tgTaken: "Another program already reads this bot's messages, so they cannot be read here. Make a new bot for jobsieve.",
+    tgFailed: "Telegram could not be reached from this page. Check your connection and try again.",
+    tgFound: (n) => (n === 1 ? "Your chat ID:" : "The chats this bot has heard from. Pick the one to write to:"),
+    tgChatKinds: { private: "you", group: "a group", supergroup: "a group", channel: "a channel" },
+    copyChat: (id) => `Copy the chat ID ${id}`,
+    secretTgToken: "the token from @BotFather",
+    secretTgChat: "your chat ID, a number",
+    dcTitle: "Make a Discord webhook",
+    dc1: "In a server you manage, open the channel's settings, then Integrations, then Webhooks. Create a webhook and copy its URL.",
+    dc2: "Whoever has this address can post in that channel, so treat it like a password. It goes only into your repository's secret.",
+    secretDc: "the webhook URL you copied",
     linksWait: "The buttons below open once your repository's name is written above.",
     linksWaitStack: "Pick what you do in step 2 first.",
     secretUser: "your Gmail address",
     secretPw: "the 16-letter App Password, without spaces",
     copyName: (name) => `Copy ${name}`,
-    helpTitle: "No email after ten minutes?",
+    helpTitle: "Nothing after ten minutes?",
     help1: "Open Actions and then the latest run. A red run names the step that failed.",
+    helpTg: "Telegram: open your bot and press Start. Check that TELEGRAM_CHAT_ID holds the number and TELEGRAM_BOT_TOKEN the whole token.",
+    helpDc: "Discord: a deleted webhook stops working. Make a new one and put its URL in the DISCORD_WEBHOOK_URL secret.",
     help2: "Look in Spam, and mark the first email as not spam.",
     help3: "Changed your Google password? That cancels every App Password. Create a new one and put it in the GMAIL_APP_PASSWORD secret again.",
     exactTitle: "Optional: start it at exact times",
@@ -145,7 +181,7 @@ const I18N = {
     skip: "انتقل إلى الإعداد",
     source: "الكود على GitHub",
     heroTitle: "لا يصلك إلا ما يناسبك من وظائف.",
-    heroLede: "يقرأ jobsieve كل يوم أكثر من عشرة مواقع وظائف، ويرسل لك بالبريد القليل الذي يناسب تقنيتك أو دورك ومستواك والأماكن التي يمكنك العمل منها. ويعمل مجانًا في مستودع GitHub خاص بك.",
+    heroLede: "يقرأ jobsieve كل يوم أكثر من عشرة مواقع وظائف، ويرسل لك القليل الذي يناسب تقنيتك أو دورك ومستواك والأماكن التي يمكنك العمل منها: بالبريد أو على Telegram أو على Discord. ويعمل مجانًا في مستودع GitHub خاص بك.",
     heroCta: "أنشئ ملفي",
     inbox: "بريدك",
     sieveCaption: "سبعة إعلانات وظائف تسقط على منخل. يُمسك خمسة منها مع السبب: مستوى أعلى، تقنية أخرى، غير متاحة من بلدك، للمواطنين فقط، دور آخر. ويعبر اثنان إلى بريدك.",
@@ -160,7 +196,16 @@ const I18N = {
     s2Title: "راجع اختياراتك",
     groupWork: "عملك",
     groupPlace: "أين يمكنك العمل",
-    groupEmail: "البريد",
+    groupEmail: "كيف تصلك الوظائف",
+    notifyLabel: "أين تُرسل وظائفك",
+    notifyHint: "اختر وسيلة أو أكثر. الخطوة 3 تشرح إعداد كل واحدة.",
+    notifyKeep: "أبقِ وسيلة واحدة على الأقل.",
+    channelNames: { email: "البريد", telegram: "Telegram", discord: "Discord" },
+    channelTexts: {
+      email: "الرسالة الكاملة في بريدك على Gmail.",
+      telegram: "رسالة من بوت تصنعه في دقيقة.",
+      discord: "رسالة في قناة من خادمك.",
+    },
     fromCv: "من سيرتك",
     stackLabel: "مجال عملك",
     devGroup: "مطوّر، حسب التقنية",
@@ -176,9 +221,9 @@ const I18N = {
     remoteLabel: "وظائف عن بُعد",
     skillsLabel: "مهارات تريد إبرازها",
     skillsHint: "الوظائف التي تطلبها تحصل على نقاط إضافية.",
-    emailLangLabel: "لغة البريد",
+    emailLangLabel: "لغة الرسائل",
     dailyLabel: "رسالة يومية في الأيام الهادئة",
-    dailyHint: "بريد قصير واحد عندما لا يوجد جديد.",
+    dailyHint: "رسالة قصيرة واحدة عندما لا يوجد جديد.",
     linkedinLabel: "ابحث في LinkedIn أيضًا",
     linkedinHint: "مغلق في البداية: الوصول الآلي إلى LinkedIn مخالف لاتفاقية المستخدم الخاصة به. فعّله على مسؤوليتك.",
     moreTitle: "خيارات أخرى",
@@ -205,20 +250,46 @@ const I18N = {
     a4AppPw: "كلمات مرور التطبيقات",
     a4Button: "أضف سرًّا",
     a5Title: "شغّله مرة",
-    a5Text: "في صفحة Actions اضغط Run workflow. يصل أول بريد بعد دقائق، وبعدها يتابع وحده كل يوم.",
+    a5Text: "في صفحة Actions اضغط Run workflow. تصل أول رسالة بعد دقائق، وبعدها يتابع وحده كل يوم.",
     a5Button: "افتح Actions",
     footWarn: "للاستخدام الشخصي فقط. LinkedIn مغلق ما لم تفعّله من خيارات أخرى: قراءته دون حساب مخالفة لاتفاقية مستخدم LinkedIn، فتشغّله على مسؤوليتك.",
     footLicense: "مجاني ومفتوح المصدر بترخيص MIT.",
     footReadme: "اقرأ الشرح",
     previewNote: "الخطوة 3 تضع هذا الملف في مستودعك بدلًا منك. التنزيل يحفظ نسخة عندك.",
-    needs: "تحتاج حسابًا مجانيًا على GitHub وعنوان Gmail. تصلك الرسائل على عنوان Gmail هذا.",
+    needs: (items) => `تحتاج حسابًا مجانيًا على GitHub ${items.map((item) => `و${item}`).join(" ")}.`,
+    needItems: { email: "عنوان Gmail", telegram: "تطبيق Telegram", discord: "خادم Discord تدير فيه قناة" },
+    needsEmailNote: "تصلك رسائل البريد على عنوان Gmail هذا.",
+    tgTitle: "اصنع بوت Telegram خاصًّا بك",
+    tg1: "في Telegram افتح \u200e@BotFather وأرسل \u200e/newbot. اختر اسمًا، ثم اسم مستخدم ينتهي بـ bot. يرد BotFather برمز البوت (token).",
+    tg2: "افتح البوت الجديد واضغط Start. لا يستطيع البوت أن يراسلك قبل أن تراسله أنت.",
+    tgBotFather: "افتح \u200e@BotFather",
+    tgTokenLabel: "الصق الرمز لمعرفة رقم محادثتك (chat ID)",
+    tgTokenText: "يذهب من هذه الصفحة إلى Telegram مباشرة ولا يذهب إلى أي مكان آخر، ولا يُحفظ.",
+    tgFind: "اعثر على رقم محادثتي",
+    tgFinding: "جارٍ سؤال Telegram…",
+    tgTokenError: "هذا ليس رمز بوت. شكله \u2066123456789:AAH…\u2069 ويأتي من \u200e@BotFather.",
+    tgNone: "لا توجد رسالة لهذا البوت بعد. افتح البوت واضغط Start (أو أرسل له أي كلمة)، ثم حاول مرة أخرى.",
+    tgBadToken: "لا يعرف Telegram هذا الرمز. انسخه مرة أخرى من \u200e@BotFather.",
+    tgTaken: "برنامج آخر يقرأ رسائل هذا البوت، فلا يمكن قراءتها هنا. اصنع بوتًا جديدًا لـ jobsieve.",
+    tgFailed: "تعذّر الوصول إلى Telegram من هذه الصفحة. تحقق من اتصالك ثم حاول مرة أخرى.",
+    tgFound: (n) => (n === 1 ? "رقم محادثتك:" : "المحادثات التي وصلت البوت منها رسالة. اختر التي يكتب فيها:"),
+    tgChatKinds: { private: "أنت", group: "مجموعة", supergroup: "مجموعة", channel: "قناة" },
+    copyChat: (id) => `انسخ رقم المحادثة \u2066${id}\u2069`,
+    secretTgToken: "الرمز الذي أعطاك إياه \u200e@BotFather",
+    secretTgChat: "رقم محادثتك",
+    dcTitle: "أنشئ Webhook في Discord",
+    dc1: "في خادم تديره، افتح إعدادات القناة، ثم Integrations، ثم Webhooks. أنشئ Webhook وانسخ عنوانه (URL).",
+    dc2: "من يملك هذا العنوان يستطيع النشر في تلك القناة، فعامله ككلمة مرور. مكانه الوحيد سرّ في مستودعك.",
+    secretDc: "عنوان الـ Webhook الذي نسخته",
     linksWait: "تعمل الأزرار التالية بعد كتابة اسم مستودعك بالأعلى.",
     linksWaitStack: "اختر مجال عملك في الخطوة 2 أولًا.",
     secretUser: "عنوان Gmail الخاص بك",
     secretPw: "كلمة مرور التطبيق ذات الستة عشر حرفًا، دون مسافات",
     copyName: (name) => `انسخ ${name}`,
-    helpTitle: "لم يصل بريد بعد عشر دقائق؟",
+    helpTitle: "لم يصلك شيء بعد عشر دقائق؟",
     help1: "افتح Actions ثم آخر تشغيل. التشغيل الأحمر يذكر الخطوة التي فشلت.",
+    helpTg: "Telegram: افتح البوت واضغط Start. وتأكد أن سر TELEGRAM_CHAT_ID فيه الرقم، وأن سر TELEGRAM_BOT_TOKEN فيه الرمز كاملًا.",
+    helpDc: "Discord: الـ Webhook المحذوف يتوقف عن العمل. أنشئ واحدًا جديدًا وضع عنوانه في سر DISCORD_WEBHOOK_URL.",
     help2: "انظر في الرسائل غير المرغوب فيها (Spam)، وعلّم أول رسالة بأنها ليست كذلك.",
     help3: "غيّرت كلمة مرور Google؟ هذا يلغي كل كلمات مرور التطبيقات. أنشئ واحدة جديدة وضعها في سر GMAIL_APP_PASSWORD من جديد.",
     exactTitle: "اختياري: شغّله في مواعيد مضبوطة",
@@ -319,6 +390,10 @@ const state = {
   remote: true,
   skills: new Set(),
   emailLang: null, // null: follow the page language
+  notify: new Set(["email"]), // where the jobs are sent: email, telegram, discord
+  botToken: "", // the Telegram bot token for "Find my chat ID": never saved (not in SAVED)
+  botTokenShown: false,
+  chats: null, // what Telegram answered: { kind, chats }, or { kind: "asking" }
   daily: true,
   linkedin: false, // off unless chosen: against LinkedIn's terms
   extraTerms: "",
@@ -377,7 +452,7 @@ function templateRepo() {
 
 const SAVED = ["start", "relocateOn", "cvRead", "stack", "level", "years", "yearsTouched", "home",
   "remote", "emailLang", "daily", "linkedin", "extraTerms", "exclude", "repo", "found"];
-const SAVED_SETS = ["relocate", "skills", "also"];
+const SAVED_SETS = ["relocate", "skills", "also", "notify"];
 
 function save() {
   const data = Object.fromEntries(SAVED.map((k) => [k, state[k]]));
@@ -395,6 +470,7 @@ function restore() {
   if (Array.isArray(data.detected)) state.detected.skills = new Set(data.detected);
   if (state.stack && !catalog.stacks[state.stack]) state.stack = null;
   if (!catalog.countries[state.home]) state.home = "EG";
+  state.notify = new Set(chosen(state.notify));
   if (state.found?.kind === "reading") state.found = null;
   const radio = document.querySelector(`input[name="start"][value="${state.start}"]`);
   if (radio) radio.checked = true;
@@ -520,6 +596,7 @@ function renderForm() {
     update();
   });
   radioGroup($("emailLangSeg"), "emailLang", Object.entries(t("langs")), emailLang(), (v) => { state.emailLang = v; update(); });
+  renderChannelTiles();
 
   // Flags are left out: Windows shows them as two letters.
   const codes = Object.keys(catalog.countries);
@@ -584,6 +661,7 @@ function profileYaml() {
     `remote: ${state.remote}`,
     `highlight_skills: ${list(skills)}`,
     `email_language: ${emailLang()}`,
+    notifyLine(state.notify),
     `daily_report: ${state.daily}`,
     `linkedin: ${state.linkedin}`,
   ];
@@ -610,6 +688,119 @@ function highlightYaml(text) {
 function parseRepo(value) {
   const cleaned = value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/, "").replace(/\/+$/, "");
   return /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(cleaned) ? cleaned : "";
+}
+
+// ------------------------------------------------------------------ how it reaches you
+
+const CHANNEL_ICONS = {
+  email: "M3 6h18v12H3z M3 6l9 7 9-7",
+  telegram: "M21 4 3 11l6 2.5 2.5 6.5L21 4z M9 13.5 21 4",
+  discord: "M4 5h16v11h-9l-5 4v-4H4z M9 10.5h.01 M12 10.5h.01 M15 10.5h.01",
+};
+
+function renderChannelTiles() {
+  $("notifyTiles").replaceChildren(...CHANNELS.map((channel) => {
+    const wrap = document.createElement("label");
+    wrap.className = "channel";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = channel;
+    input.checked = state.notify.has(channel);
+    input.addEventListener("change", () => {
+      // One channel always stays: a profile that sends nowhere would run for nothing.
+      const last = !input.checked && state.notify.size === 1;
+      if (last) input.checked = true;
+      else if (input.checked) state.notify.add(channel);
+      else state.notify.delete(channel);
+      $("notifyKeep").textContent = last ? t("notifyKeep") : "";
+      update();
+    });
+    const card = document.createElement("span");
+    card.className = "channel-card";
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", CHANNEL_ICONS[channel]);
+    icon.append(path);
+    const name = document.createElement("strong");
+    name.textContent = t("channelNames")[channel];
+    const text = document.createElement("span");
+    text.textContent = t("channelTexts")[channel];
+    card.append(icon, name, text);
+    wrap.append(input, card);
+    return wrap;
+  }));
+}
+
+// Step 3 shows the steps of the chosen channels only.
+function renderChannels() {
+  const channels = chosen(state.notify);
+  for (const channel of CHANNELS) $(`${channel}Setup`).hidden = !channels.includes(channel);
+  document.querySelectorAll("[data-channel]").forEach((el) => { el.hidden = !channels.includes(el.dataset.channel); });
+  $("needs").textContent = t("needs")(channels.map((c) => t("needItems")[c]))
+    + (channels.includes("email") ? ` ${t("needsEmailNote")}` : "");
+
+  const token = state.botToken.trim();
+  const badToken = Boolean(token) && !looksLikeBotToken(token);
+  $("tgError").hidden = !badToken;
+  $("tgError").textContent = t("tgTokenError");
+  $("tgToken").setAttribute("aria-invalid", badToken ? "true" : "false");
+  $("tgToken").type = state.botTokenShown ? "text" : "password";
+  $("tgShow").textContent = state.botTokenShown ? t("tokenHide") : t("tokenShow");
+  $("tgShow").setAttribute("aria-pressed", String(state.botTokenShown));
+  const asking = state.chats?.kind === "asking";
+  $("tgFind").disabled = asking || !looksLikeBotToken(token);
+  $("tgFind").textContent = asking ? t("tgFinding") : t("tgFind");
+
+  const kind = state.chats?.kind;
+  const found = kind === "ok" ? state.chats.chats : [];
+  const messages = { none: t("tgNone"), token: t("tgBadToken"), taken: t("tgTaken"), failed: t("tgFailed") };
+  $("tgStatus").textContent = kind === "ok" ? t("tgFound")(found.length) : (messages[kind] || "");
+  $("tgChats").hidden = !found.length;
+  $("tgChats").replaceChildren(...found.map((chat) => {
+    const item = document.createElement("li");
+    const id = document.createElement("code");
+    id.dir = "ltr";
+    id.translate = false;
+    id.textContent = chat.id;
+    const who = document.createElement("span");
+    who.textContent = [chat.name, t("tgChatKinds")[chat.kind]].filter(Boolean).join(", ");
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "copy-name";
+    copy.setAttribute("aria-label", t("copyChat")(chat.id));
+    copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v11H8z M5 16V5h11"/></svg>';
+    copy.addEventListener("click", () => copyText(copy, chat.id));
+    item.append(id, copy, who);
+    return item;
+  }));
+}
+
+async function copyText(button, text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    button.classList.add("done");
+    setTimeout(() => button.classList.remove("done"), 1500);
+  } catch (_) { /* the text is on the page and can be selected */ }
+}
+
+// The bot's recent messages, read from Telegram by this page. The token goes nowhere else.
+async function findChats() {
+  const token = state.botToken.trim();
+  if (!looksLikeBotToken(token)) return;
+  state.chats = { kind: "asking" };
+  renderChannels();
+  let answer;
+  try {
+    const response = await fetch(updatesUrl(token), { cache: "no-store", referrerPolicy: "no-referrer" });
+    answer = readUpdates(response.status, await response.json().catch(() => null));
+  } catch (_) {
+    answer = { kind: "failed", chats: [] };
+  }
+  // The token may have been changed while Telegram was answering.
+  if (state.botToken.trim() === token) state.chats = answer;
+  renderChannels();
 }
 
 // ------------------------------------------------------------------ exact times
@@ -678,11 +869,15 @@ function updateLinks(yaml) {
   wait.textContent = repo ? t("linksWaitStack") : t("linksWait");
   const targets = {
     newFileLink: `https://github.com/${repo}/new/main?filename=profile.yml&value=${encodeURIComponent(yaml)}`,
-    secretsLink: `https://github.com/${repo}/settings/secrets/actions/new`,
     actionsLink: `https://github.com/${repo}/actions/workflows/jobsieve.yml`,
   };
-  for (const [id, href] of Object.entries(targets)) {
-    const link = $(id);
+  const links = Object.entries(targets).map(([id, href]) => [$(id), href]);
+  // One "Add a secret" button under each channel's steps.
+  for (const link of document.querySelectorAll(".secrets-link")) {
+    links.push([link, `https://github.com/${repo}/settings/secrets/actions/new`]);
+  }
+  for (const [link, href] of links) {
+    const id = link.id;
     // Off links stay in the tab order, with the reason read out (aria-describedby="linksWait").
     if (repo && (id !== "newFileLink" || state.stack)) {
       link.href = href;
@@ -742,6 +937,7 @@ function update() {
   const yaml = profileYaml();
   $("yaml").innerHTML = highlightYaml(yaml);
   updateLinks(yaml);
+  renderChannels();
   renderExact();
 }
 
@@ -1045,13 +1241,10 @@ function bindInputs() {
   document.querySelectorAll(".needs-repo").forEach((link) => link.addEventListener("click", (e) => {
     if (link.getAttribute("aria-disabled") === "true") e.preventDefault();
   }));
-  document.querySelectorAll("[data-copy]").forEach((button) => button.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy);
-      button.classList.add("done");
-      setTimeout(() => button.classList.remove("done"), 1500);
-    } catch (_) { /* the name is plain text and can be selected */ }
-  }));
+  document.querySelectorAll("[data-copy]").forEach((button) => button.addEventListener("click", () => copyText(button, button.dataset.copy)));
+  $("tgToken").addEventListener("input", (e) => { state.botToken = e.target.value; state.chats = null; renderChannels(); });
+  $("tgShow").addEventListener("click", () => { state.botTokenShown = !state.botTokenShown; renderChannels(); });
+  $("tgFind").addEventListener("click", findChats);
   $("startOver").addEventListener("click", startOver);
 
   document.querySelectorAll('input[name="start"]').forEach((radio) => radio.addEventListener("change", () => {

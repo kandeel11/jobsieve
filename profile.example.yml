@@ -3,7 +3,8 @@
 # This is the only file you need to edit. Copy it to profile.yml (or let the setup page
 # write it for you), change the values, and commit. Everything below has a sensible default.
 #
-# Secrets do NOT go here. Your Gmail address and App Password are GitHub Actions secrets.
+# Secrets do NOT go here. Your Gmail App Password, Telegram bot token or Discord webhook
+# address are GitHub Actions secrets.
 
 # What you do. A developer sets stack:, anyone else in tech sets role: instead (one of the two).
 #   stack: dotnet, java, python, node, php, go, ruby, frontend, mobile
@@ -33,14 +34,21 @@ remote: true
 # Names come from your stack's skill list in catalog/stacks.json (roles: catalog/roles.json).
 highlight_skills: [Angular]
 
-# Language of the email: en (English) or ar (Arabic).
+# Language of the messages: en (English) or ar (Arabic).
 email_language: en
 
-# On a day with nothing new, send one short email saying the hunter ran (true or false).
+# Where your jobs are sent: any of email, telegram, discord, for example [email, telegram].
+# Each needs its own secrets in your repository (see "Set it up" in the README):
+#   email    - GMAIL_USER, GMAIL_APP_PASSWORD
+#   telegram - TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (your own bot, made with @BotFather)
+#   discord  - DISCORD_WEBHOOK_URL (a webhook of a channel in your own server)
+notify: [email]
+
+# On a day with nothing new, send one short message saying jobsieve ran (true or false).
 daily_report: true
 
-# No "nothing new" email at night: a scheduled run that starts between 00:00 and 07:00 in
-# your home country and finds nothing sends no email. Jobs that match are sent at any hour.
+# No "nothing new" message at night: a scheduled run that starts between 00:00 and 07:00 in
+# your home country and finds nothing sends nothing. Jobs that match are sent at any hour.
 # false turns this off.
 quiet_hours: true
 

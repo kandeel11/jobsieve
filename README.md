@@ -2,8 +2,8 @@
 
 **Your own job alert, running free on GitHub Actions.** Every day jobsieve reads a dozen
 job boards, throws away what does not fit you (wrong stack or role, too senior, too many
-years asked, a remote job that is not open to your country, nationals only...) and emails
-you the rest, scored and grouped.
+years asked, a remote job that is not open to your country, nationals only...) and sends
+you the rest, scored and grouped: by email, on Telegram or on Discord.
 
 No server, no account, no database. It all lives in a repository you own.
 
@@ -31,7 +31,10 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
   experience it asks for, and the skills it mentions that you have.
 - On a quiet day, one short "nothing new" email, so you know it ran (you can turn it off).
 - An alert when a source stops working, instead of silence.
-- English or Arabic emails.
+- English or Arabic.
+- By **email**, on **Telegram** or on **Discord**: pick one or more. The email is the full
+  digest; Telegram and Discord get the same jobs as short messages, from a bot or a webhook
+  that is yours alone.
 
 ## Set it up (about 10 minutes)
 
@@ -43,27 +46,59 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
    [`profile.example.yml`](profile.example.yml) to `profile.yml` and edit it by hand.
 
    <img src="docs/setup.png" alt="The setup page: pick a stack or role, level and skills, and see profile.yml written next to it" width="720">
-3. **Let it send email from Gmail.**
+3. **Choose how it reaches you.** `notify` in your profile names one or more of `email`,
+   `telegram` and `discord`; the setup page writes it for you and shows the steps of the
+   ones you picked. Each has its own secrets, added in your repository under **Settings →
+   Secrets and variables → Actions → New repository secret**.
+
+   **Email (Gmail)**
    1. Turn on [2-Step Verification](https://myaccount.google.com/signinoptions/two-step-verification)
       for your Google account (App Passwords need it).
    2. Create an [App Password](https://myaccount.google.com/apppasswords). Google shows 16
       letters.
-   3. In your repository: **Settings → Secrets and variables → Actions → New repository
-      secret**. Add:
+   3. Add the secrets `GMAIL_USER` (your Gmail address) and `GMAIL_APP_PASSWORD` (the 16
+      letters, with or without the spaces).
 
-      | Secret | Value |
-      |---|---|
-      | `GMAIL_USER` | your Gmail address |
-      | `GMAIL_APP_PASSWORD` | the 16 letters (with or without the spaces) |
-      | `RECIPIENT_EMAIL` | optional: send the email to another address |
-      | `JSEARCH_RAPIDAPI_KEY` | optional: adds Google Jobs, see below |
+   **Telegram**
+   1. In Telegram, open [@BotFather](https://t.me/BotFather) and send `/newbot`. Choose a
+      name, then a username that ends in `bot`. BotFather replies with the bot's token.
+   2. Open your new bot and press **Start**: a bot cannot write to you before you write to
+      it.
+   3. Find your chat ID. On the setup page, paste the token and press **Find my chat ID**
+      (the token goes from the page straight to Telegram, and is not saved). By hand: open
+      `https://api.telegram.org/bot<token>/getUpdates` in your browser and read the number
+      after `"chat":{"id":`.
+   4. Add the secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
+
+   **Discord**
+   1. In a server you manage, open the channel's settings, then **Integrations**, then
+      **Webhooks**. Create a webhook and copy its URL (you need the Manage Webhooks
+      permission; a server you made yourself has it).
+   2. Add the secret `DISCORD_WEBHOOK_URL`. Whoever has that address can post in the
+      channel, so keep it nowhere else.
+
+   All the secrets:
+
+   | Secret | Value |
+   |---|---|
+   | `GMAIL_USER` | email: your Gmail address |
+   | `GMAIL_APP_PASSWORD` | email: the 16 letters (with or without the spaces) |
+   | `RECIPIENT_EMAIL` | email, optional: send it to another address |
+   | `TELEGRAM_BOT_TOKEN` | Telegram: the token from @BotFather |
+   | `TELEGRAM_CHAT_ID` | Telegram: your chat ID, a number |
+   | `DISCORD_WEBHOOK_URL` | Discord: the webhook URL |
+   | `JSEARCH_RAPIDAPI_KEY` | optional: adds Google Jobs, see below |
 
 4. **Start it.** Open the **Actions** tab, enable workflows if GitHub asks, pick
-   **jobsieve → Run workflow**. The first email arrives a few minutes later. After that it
-   checks by itself every day.
+   **jobsieve → Run workflow**. The first message arrives a few minutes later. After that
+   it checks by itself every day.
 
 If you change your Google password, Google revokes every App Password: create a new one
 and update `GMAIL_APP_PASSWORD`.
+
+With more than one channel, a job counts as sent once it reached you on any of them, so it
+is never sent twice; a channel that failed is named in the run's log and summary. A run
+fails only when nothing could be sent at all.
 
 ### Exact times (optional)
 
@@ -106,10 +141,11 @@ script. The scheduled runs in the workflow stay as a backup.
 | `relocate_to` | countries you would move to, e.g. `[SA, AE, DE]` | `[]` |
 | `remote` | also send remote jobs open to your country | `true` |
 | `highlight_skills` | skills that earn extra points (names from your stack's or role's list) | `[]` |
-| `email_language` | `en` or `ar` | `en` |
-| `daily_report` | the short "nothing new" email on a quiet day | `true` |
+| `email_language` | language of the messages: `en` or `ar` | `en` |
+| `notify` | where the jobs are sent: any of `email`, `telegram`, `discord`, e.g. `[email, telegram]` | `[email]` |
+| `daily_report` | the short "nothing new" message on a quiet day | `true` |
 | `linkedin` | also read LinkedIn's public job search. Read the warning at the top first | `false` |
-| `quiet_hours` | no "nothing new" email at night: a scheduled run that starts between 00:00 and 07:00 your time and finds nothing sends no email. Jobs that match are sent at any hour. `false` turns it off | `true` |
+| `quiet_hours` | no "nothing new" message at night: a scheduled run that starts between 00:00 and 07:00 your time and finds nothing sends nothing. Jobs that match are sent at any hour. `false` turns it off | `true` |
 | `extra_search_terms` | more searches in your country, e.g. `["Blazor"]` | `[]` |
 | `exclude_companies` | companies you never want to see | `[]` |
 | `also_accept_stacks` | other stacks or roles whose jobs you accept, e.g. `[frontend]` or `[qa]` | `[]` |
@@ -185,6 +221,9 @@ before), `--skip-google-jobs`. For a real run on your computer, put the secrets 
 GMAIL_USER=you@gmail.com
 GMAIL_APP_PASSWORD=abcdabcdabcdabcd
 ```
+
+(or `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, or `DISCORD_WEBHOOK_URL`, for the channels
+your profile names).
 
 Run the tests with `.venv/bin/python -m pytest -q`.
 
