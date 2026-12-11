@@ -54,13 +54,16 @@ jobs:
         if: steps.profile.outputs.found == 'true'
         run: pip install -r requirements.txt
 
-      - name: Find jobs and send the email
+      - name: Find jobs and send them
         id: hunt
         if: steps.profile.outputs.found == 'true'
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           JSEARCH_RAPIDAPI_KEY: ${{ secrets.JSEARCH_RAPIDAPI_KEY }}
         # A run started by hand skips Google Jobs unless you untick the box, to save the quota.
         run: python -m jobsieve --lookback-hours 24 ${{ inputs.skip_google_jobs && '--skip-google-jobs' || '' }}

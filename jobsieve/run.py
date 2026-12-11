@@ -1,6 +1,6 @@
-"""One run: fetch new jobs, keep the ones that fit profile.yml, email them.
+"""One run: fetch new jobs, keep the ones that fit profile.yml, send them to you.
 
-    python -m jobsieve                 # a normal run (needs the Gmail secrets)
+    python -m jobsieve                 # a normal run (needs the secrets of the channels you chose)
     python -m jobsieve --dry-run       # fetch and filter, write data/latest_digest.html, send nothing
 """
 
@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 import requests
 
-from jobsieve import mailer, same_job, search_order, store
+from jobsieve import notify, same_job, search_order, store
 from jobsieve.catalog import load_catalog
 from jobsieve.digest import Digest, quiet_report_kind
 from jobsieve.profile import Profile, ProfileError, Secrets, load_profile, years_warning
@@ -204,8 +204,16 @@ def write_step_summary(outcome: Outcome, health: SourceHealth) -> None:
         f.write("\n".join(lines) + "\n")
 
 
+def write_delivery_summary(sent: Dict[str, bool]) -> None:
+    path = os.getenv("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(f"\n- Sent by: {notify.summary(sent)}\n")
+
+
 def parse_args(argv: Optional[List[str]]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(prog="jobsieve", description="Fetch new jobs, keep the ones that fit you, email them.")
+    parser = argparse.ArgumentParser(prog="jobsieve", description="Fetch new jobs, keep the ones that fit you, send them to you.")
     parser.add_argument("--profile", type=Path, default=Path("profile.yml"), help="Your profile (default: profile.yml)")
     parser.add_argument("--data-dir", type=Path, default=Path("data"), help="Where seen_jobs.json lives (default: data)")
     parser.add_argument("--lookback-hours", type=int, default=24, help="How far back to search (default: 24)")
@@ -226,9 +234,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
 
     secrets = Secrets.from_environment()
-    if not args.dry_run and not (secrets.gmail_user and secrets.gmail_app_password):
-        print("[ERROR] GMAIL_USER and GMAIL_APP_PASSWORD must be set (repository secrets, or .env on your "
-              "machine). Use --dry-run to try it without sending.")
+    missing = notify.missing_secrets(profile, secrets)
+    if not args.dry_run and missing:
+        names = " and ".join([", ".join(missing[:-1]), missing[-1]] if len(missing) > 1 else missing)
+        print(f"[ERROR] {names} must be set (repository secrets, or .env on your machine): profile.yml "
+              f"sends your jobs by {', '.join(profile.notify)}. Use --dry-run to try it without sending.")
         return 1
 
     now_local = local_now(profile.home.timezone)
@@ -283,12 +293,16 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     if outcome.matched:
         subject = digest.subject(len(outcome.matched), day)
-        sent = mailer.send(secrets, subject, digest.plain_text(subject, outcome.matched, ctx.health),
-                           digest.html(outcome.matched, run_time, ctx.health))
-        if not sent:
-            print("[WARN] The email was not sent, so these jobs will be tried again next run.")
+        sent = notify.send_digest(profile, secrets, digest, outcome.matched, ctx.health, run_time, subject)
+        write_delivery_summary(sent)
+        if not any(sent.values()):
+            print("[WARN] Nothing was sent, so these jobs will be tried again next run.")
             store.save(seen, seen_path, now_utc)
             return 1
+        if notify.failed(sent):
+            # Sent again, they would arrive twice where they did arrive.
+            print(f"[WARN] Not sent on {', '.join(notify.failed(sent))}. The jobs reached you another way, "
+                  f"so they will not be sent again.")
         for job in outcome.matched:
             store.remember_sent(seen, job, now_utc.isoformat())
         seen["meta"]["last_email_date"] = today
@@ -304,7 +318,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                                                     profile.daily_report)
         if kind:
             subject, body = digest.quiet_report(kind, ctx.health, outcome.stats, outcome.reasons, run_time, day)
-            if mailer.send(secrets, subject, body):
+            if any(notify.send_report(profile, secrets, subject, body).values()):
                 seen["meta"]["last_email_date"] = today
                 if kind == "alert":
                     seen["meta"]["last_alert_at"] = now_utc.isoformat()
