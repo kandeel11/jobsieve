@@ -138,6 +138,7 @@ REJECTION_GROUPS = [
     ("Not a developer title", "not_dev"),
     ("does not read like", "not_dev"),
     ("No real ", "not_stack"),
+    ("in a list with other stacks", "not_stack"),
     ("Company you skip", "company"),
     ("or a country you would move to", "location"),
 ]

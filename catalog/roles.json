@@ -98,7 +98,10 @@
       "sdet": "\\bsdet\\b",
       "automation": "\\b(?:ui|web|mobile|qa|test|e2e) automation\\b"
     },
-    "unblock": ["qa", "tester", "test engineer", "test automation"],
+    "unblock": [
+      "qa", "tester", "test engineer", "test automation", "quality assurance", "sdet",
+      "test cases", "manual testing", "selenium", "appium", "istqb", "stlc"
+    ],
     "excluded_title_words": [
       "food", "pharma", "pharmaceutical", "production", "qc", "quality control", "textile", "construction",
       "civil", "mep", "manufacturing", "laboratory", "lab", "chemical", "garment", "factory", "welding",

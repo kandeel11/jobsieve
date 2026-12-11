@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 import requests
 
-from jobsieve import mailer, search_order, store
+from jobsieve import mailer, same_job, search_order, store
 from jobsieve.catalog import load_catalog
 from jobsieve.digest import Digest, quiet_report_kind
 from jobsieve.profile import Profile, ProfileError, Secrets, load_profile, years_warning
@@ -39,6 +39,9 @@ class Outcome:
     matched: List[Job] = field(default_factory=list)
     stats: Dict[str, int] = field(default_factory=lambda: {"fetched": 0, "new": 0, "rejected": 0, "deferred": 0})
     reasons: Dict[str, int] = field(default_factory=dict)
+    # Listings of a job that was already sent, or of a better listing of this run, each with
+    # what it repeats and why (same_job.py). Remembered, not sent.
+    repeats: List[same_job.Repeat] = field(default_factory=list)
 
 
 def fetch_description(job: Job, session: requests.Session) -> str:
@@ -64,14 +67,25 @@ def new_candidates(candidates: List[Job], seen: store.Seen, recheck: bool) -> Li
 
 
 def judge(candidates: List[Job], sieve: Sieve, seen: store.Seen, session: requests.Session,
-          now_iso: str, recheck: bool = False) -> Outcome:
+          now_iso: str, recheck: bool = False, known: Optional[List[Job]] = None) -> Outcome:
+    """`known` holds the jobs sent lately (same_job.recent_jobs): a listing that repeats one of
+    them under another title or company name is set aside instead of being sent again."""
     outcome = Outcome()
     fresh = new_candidates(candidates, seen, recheck)
     outcome.stats.update(fetched=len(candidates), new=len(fresh))
     fetches: Dict[str, int] = {}
+    known = list(known or [])
 
     for job in fresh:
         description = job.get("description", "")
+        job["sketch"] = same_job.sketch(description)
+        repeat = same_job.find_same(job, known)
+        if repeat:
+            # Known again through this listing too, for the rest of the run and later ones.
+            outcome.repeats.append((job, repeat[0], repeat[1]))
+            known.append(job)
+            print(f"  [SAME] {job['title']} @ {job['company']} -> {same_job.describe(repeat)}")
+            continue
         missing = fetched = False
 
         # The title and company are free to check, so check them before spending a request.
@@ -107,12 +121,19 @@ def judge(candidates: List[Job], sieve: Sieve, seen: store.Seen, session: reques
             print(f"  [SKIP] {job['title']} @ {job['company']} ({job['location']}) -> {result.reason}")
             continue
 
-        job.update(description=description, match_score=result.score, matched_skills=result.skills,
+        job.update(description=description, sketch=same_job.sketch(description),
+                   match_score=result.score, matched_skills=result.skills,
                    region=result.region, min_years=result.min_years, junior=result.junior,
                    stack_not_named=result.stack_not_named)
         outcome.matched.append(job)
         print(f"  [MATCH {result.score}] {job['title']} @ {job['company']} ({job['location']}, {source})")
 
+    # One job listed twice in this run, or known only now that its page was read: the best
+    # listing is sent, the others are set aside.
+    outcome.matched, late = same_job.split_repeats(outcome.matched, known)
+    for job, other, reason in late:
+        print(f"  [SAME] {job['title']} @ {job['company']} -> {same_job.describe((other, reason))}")
+    outcome.repeats += late
     outcome.matched.sort(key=lambda j: (REGION_ORDER.index(j["region"]), -j["match_score"]))
     return outcome
 
@@ -171,7 +192,8 @@ def write_step_summary(outcome: Outcome, health: SourceHealth) -> None:
     lines = [
         "## jobsieve", "",
         f"- Fetched: **{s['fetched']}** · new: **{s['new']}** · matched: **{len(outcome.matched)}** · "
-        f"rejected: **{s['rejected']}** · left for next run: **{s['deferred']}**",
+        f"rejected: **{s['rejected']}** · left for next run: **{s['deferred']}** · "
+        f"repeats of a sent job: **{len(outcome.repeats)}**",
         f"- Sources: {health.as_text()}", "",
     ]
     if outcome.matched:
@@ -219,7 +241,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     seen_path = args.data_dir / "seen_jobs.json"
     seen = store.load(seen_path)
-    print(f"[INFO] {len(seen['ids'])} sent and {len(seen['rejected'])} rejected jobs remembered")
+    print(f"[INFO] {store.sent_count(seen)} sent and {len(seen['rejected'])} rejected jobs remembered")
 
     sieve = Sieve(profile, catalog)
     meta = seen["meta"]
@@ -243,7 +265,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     if linkedin_log and linkedin_log.searches:
         search_order.record_blocks(meta, len(linkedin_log.blocked), linkedin_log.searches, linkedin.PAGE_DELAY, now_utc)
         print(f"[INFO] {search_order.block_summary(meta['linkedin_blocks'])}")
-    outcome = judge(candidates, sieve, seen, session, now_utc.isoformat(), args.recheck)
+    outcome = judge(candidates, sieve, seen, session, now_utc.isoformat(), args.recheck,
+                    known=same_job.recent_jobs(seen["ids"], now_utc))
     write_step_summary(outcome, ctx.health)
 
     if ctx.health.all_failed:
@@ -285,6 +308,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                 seen["meta"]["last_email_date"] = today
                 if kind == "alert":
                     seen["meta"]["last_alert_at"] = now_utc.isoformat()
+
+    # From here on the run sent what it had to. A repeat is remembered only now: after a failed
+    # send, the job it repeats may be a listing of this run that never went out.
+    for job, other, _reason in outcome.repeats:
+        store.remember_repeat(seen, job, other, now_utc.isoformat())
 
     # Learn only from runs whose matches were sent (a failed send tries them again).
     learn_from_run(meta, profile, candidates, outcome.matched, ctx.search_logs)

@@ -143,8 +143,9 @@ Four gates, then a score.
    DevOps, support...), other stacks, and titles written for another country's market,
    such as `(m/w/d)` or `Entwickler` when you do not live in Germany.
 2. **Stack.** Your stack in the title, or a developer title whose description really
-   asks for it. For a junior, an entry-level developer job in your country that names no
-   stack is kept as a low-score "possible" lead.
+   asks for it: your stack named once in a list of several ("Java, C#, .NET or Node.js")
+   does not count. For a junior, an entry-level developer job in your country that names
+   no stack is kept as a low-score "possible" lead.
 3. **Location.** In your country; in a country you would move to, unless it is for
    nationals or people already living there; remote only when the text says it is open
    to your country, your region or anywhere. "Remote, US only" and "anywhere in Brazil"
@@ -160,6 +161,11 @@ Four gates, then a score.
 The score (0-100) goes up when your stack is in the title, the job is entry level (for
 juniors), it is in your country, and it mentions your highlight skills. There is no
 minimum: everything that passes the gates is sent.
+
+**One job, once.** Companies list a job again under a longer title, or under the name of
+another of their legal entities. Such a listing is compared with what you were sent in the
+last 30 days, by title, company name and the wording of the description, and is not sent
+again. The run log marks it `[SAME]`.
 
 ## Run it on your computer
 

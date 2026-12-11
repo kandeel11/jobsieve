@@ -42,7 +42,9 @@ def test_a_role_has_no_catch_all_software_engineer_search():
 
 def test_talent_searches_use_the_country_sites():
     searches = plan.talent_searches(EGYPT)
-    assert [s.country.talent_site for s in searches] == ["eg", "eg", "sa", "ae", "qa", "kw", "bh", "om"]
+    assert [s.country.talent_site for s in searches] == ["eg", "eg", "eg", "sa", "ae", "qa", "kw", "bh", "om"]
+    # "c# developer" finds jobs the ".net developer" page misses (tried on real pages, 2026-12-11).
+    assert [s.keywords for s in searches[:3]] == [".net developer", "asp.net", "c# developer"]
     # Jordan has no Talent.com site: nothing to search there.
     assert plan.talent_searches(make_profile(home_country="JO", relocate_to=[])) == []
 

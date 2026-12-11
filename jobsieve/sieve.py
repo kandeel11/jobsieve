@@ -42,12 +42,17 @@ _COMPANY_SUFFIXES = {
 }
 
 
-def _company_key(company: str) -> str:
-    """"Smart Hatch Technologies FZE" and "Smart Hatch" give the same key."""
+def company_words(company: str) -> List[str]:
+    """The words of a company name without its trailing legal or generic words."""
     words = re.findall(r"[a-z0-9؀-ۿ]+", company.lower())
     while len(words) > 1 and words[-1] in _COMPANY_SUFFIXES:
         words.pop()
-    return "".join(words)
+    return words
+
+
+def _company_key(company: str) -> str:
+    """"Smart Hatch Technologies FZE" and "Smart Hatch" give the same key."""
+    return "".join(company_words(company))
 
 
 def make_job_signature(company: str, title: str) -> str:
@@ -158,6 +163,11 @@ _TECH_TITLE = re.compile(
 
 _JUNIOR_TITLE = re.compile(r"\b(?:junior|jr|entry|fresh|fresher|graduate|grad|trainee|intern|internship|associate)\b")
 
+# A stack's names written side by side are one mention: "C#, .NET", "C#/.NET", ".NET Core (C#)".
+_SAME_MENTION_GAP = 15
+# How far around that mention the other stacks of a list are looked for.
+_OTHER_STACK_WINDOW = 150
+
 
 @dataclass
 class Evaluation:
@@ -203,11 +213,14 @@ class Sieve:
             if w not in own_words
         ]
         own_description = {w for key in accepted for w in catalog.stacks[key].description_words}
-        self.other_stack_description_words = [
-            w for w in _unique([w for s in others for w in s.description_words] + wordlists.NON_WEB_DESCRIPTION_WORDS)
-            if w not in own_description
-        ]
         unblocked = {w for entry in self._entries for w in entry.unblock}
+        # Per stack, so "Java, Spring" counts as one other stack and not as two.
+        self._other_stack_words = {
+            s.key: [w for w in s.description_words if w not in own_description] for s in others}
+        self._non_web_words = [w for w in wordlists.NON_WEB_DESCRIPTION_WORDS
+                               if w not in own_description and w not in unblocked]
+        self.other_stack_description_words = _unique(
+            [w for words in self._other_stack_words.values() for w in words] + self._non_web_words)
         self.seniority_words = [w for w in wordlists.SENIORITY_EXCLUDED[profile.level] if w not in unblocked]
         self.excluded_roles = [w for w in wordlists.EXCLUDED_ROLES if w not in unblocked]
         self.other_industry_words = list(self.stack.excluded_title_words)
@@ -329,10 +342,45 @@ class Sieve:
         if not _DEVELOPER_TITLE.search(title.lower()):
             return False, f"Not a developer title and {self.label} is not in the title"
         lowered = description.lower()
+        listed = None
         for stack in self._entries:
-            if not stack.is_role and self._families_found(stack, lowered) >= stack.min_families:
-                return True, "OK"
+            if stack.is_role:
+                continue
+            found = self._families_found(stack, lowered)
+            if found < stack.min_families:
+                continue
+            # Just enough names, all in one place, in a list of stacks: one option of several.
+            if found == stack.min_families and self.named_once_among_other_stacks(stack, lowered):
+                listed = listed or stack
+                continue
+            return True, "OK"
+        if listed is not None:
+            return False, f"{listed.label} is named once, in a list with other stacks"
         return False, f"No real {self.label} requirement in the description"
+
+    def named_once_among_other_stacks(self, stack: Stack, description: str) -> bool:
+        """True when a stack that needs more than one of its names to count has them in one
+        place only, with at least two other stacks next to them: "some of the following: Java,
+        C#, .NET, Node.js", or "Hadoop, Spark ... Scala or C#/.NET". That is one option in a
+        list, not a job for the stack. One other stack beside it ("preferably with .NET, Golang
+        or C#") still reads as a team that uses it."""
+        if stack.min_families < 2:
+            return False
+        lowered = description.lower()
+        spans = sorted(m.span() for pattern in self._entry_families[stack.key] for m in pattern.finditer(lowered))
+        places: List[List[int]] = []
+        for start, end in spans:
+            if places and start - places[-1][1] <= _SAME_MENTION_GAP:
+                places[-1][1] = max(places[-1][1], end)
+            else:
+                places.append([start, end])
+        if len(places) != 1:
+            return False
+        start, end = places[0]
+        nearby = lowered[max(0, start - _OTHER_STACK_WINDOW):end + _OTHER_STACK_WINDOW]
+        others = sum(1 for words in self._other_stack_words.values() if _first_word_hit(nearby, words))
+        others += sum(1 for word in self._non_web_words if _has_word(nearby, word))
+        return others >= 2
 
     def other_stack_hits(self, description: str) -> List[str]:
         lowered = description.lower()
