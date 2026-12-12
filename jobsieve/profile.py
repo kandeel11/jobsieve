@@ -46,6 +46,9 @@ class Profile:
     # LinkedIn's public job search is off unless turned on: automated access to LinkedIn is
     # against its User Agreement (see the README warning).
     linkedin: bool = False
+    # Read the job-alert emails that blocked sites (Indeed, Bayt, ...) send to the Gmail of
+    # GMAIL_USER, read-only (jobsieve/sources/inbox_alerts.py). Off unless turned on.
+    inbox_alerts: bool = False
     extra_search_terms: List[str] = field(default_factory=list)
     exclude_companies: List[str] = field(default_factory=list)
     also_accept_stacks: List[str] = field(default_factory=list)
@@ -191,6 +194,7 @@ def parse_profile(raw: Dict[str, Any], catalog: Catalog) -> Profile:
         daily_report=bool(raw.get("daily_report", True)),
         quiet_hours=bool(raw.get("quiet_hours", True)),
         linkedin=bool(raw.get("linkedin", False)),
+        inbox_alerts=bool(raw.get("inbox_alerts", False)),
         extra_search_terms=_string_list(raw, "extra_search_terms"),
         exclude_companies=[c.lower() for c in _string_list(raw, "exclude_companies")],
         also_accept_stacks=also_accept,

@@ -57,6 +57,13 @@ quiet_hours: true
 # in the README first. You run it at your own risk, and LinkedIn may block it.
 linkedin: false
 
+# The job alerts that Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor email you. Those sites block
+# jobsieve, but their alerts reach your inbox: with true, each run reads them in the Gmail of
+# GMAIL_USER with GMAIL_APP_PASSWORD (needed even if your jobs come on Telegram or Discord).
+# Read-only, and only mail from those five sites. Sign up for their alerts first. A job from
+# an alert has no description, so it is sent only when its title names your stack or role.
+inbox_alerts: false
+
 # Optional ---------------------------------------------------------------------------------
 
 # Extra phrases to search for, on top of the ones your stack already uses.

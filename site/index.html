@@ -205,6 +205,13 @@
                 <span><strong data-i18n="linkedinLabel">Also search LinkedIn</strong> <span class="hint inline" data-i18n="linkedinHint">Off by default: automated access to LinkedIn is against its User Agreement. Turn it on at your own risk.</span></span>
               </label>
             </div>
+            <div class="field switch-field">
+              <label class="switch">
+                <input type="checkbox" id="inboxAlerts">
+                <span class="track" aria-hidden="true"></span>
+                <span><strong data-i18n="inboxLabel">Also read job alerts from your inbox</strong> <span class="hint inline" data-i18n="inboxHint">Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor block jobsieve, but they email you job alerts. jobsieve reads those alerts in your Gmail: only mail from these five sites, and nothing is marked as read.</span></span>
+              </label>
+            </div>
           </details>
         </section>
 
@@ -254,6 +261,7 @@
               <div>
                 <strong data-i18n="a4Title">Add your Gmail secrets</strong>
                 <p data-i18n="a4Text">Turn on 2-Step Verification, then create an App Password. Then add these two secrets to your repository, one at a time.</p>
+                <p id="inboxNote" data-i18n="a4Inbox" hidden>For the job alerts: sign up for them on each site with this Gmail address. The same App Password lets jobsieve read them, so you need these two secrets even if your jobs come on Telegram or Discord.</p>
                 <p class="links">
                   <a href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener" data-i18n="a4TwoStep">2-Step Verification</a>
                   <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" data-i18n="a4AppPw">App Passwords</a>

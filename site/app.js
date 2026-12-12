@@ -58,6 +58,8 @@ const I18N = {
     dailyHint: "One short message when nothing new was found.",
     linkedinLabel: "Also search LinkedIn",
     linkedinHint: "Off by default: automated access to LinkedIn is against its User Agreement. Turn it on at your own risk.",
+    inboxLabel: "Also read job alerts from your inbox",
+    inboxHint: "Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor block jobsieve, but they email you job alerts. jobsieve reads those alerts in your Gmail: only mail from these five sites, and nothing is marked as read.",
     moreTitle: "More options",
     extraLabel: "Extra search terms",
     excludeLabel: "Companies to skip",
@@ -78,6 +80,7 @@ const I18N = {
     a3Button: "Create profile.yml",
     a4Title: "Add your Gmail secrets",
     a4Text: "Turn on 2-Step Verification, then create an App Password. Then add these two secrets to your repository, one at a time.",
+    a4Inbox: "For the job alerts: sign up for them on each site with this Gmail address. The same App Password lets jobsieve read them, so you need these two secrets even if your jobs come on Telegram or Discord.",
     a4TwoStep: "2-Step Verification",
     a4AppPw: "App Passwords",
     a4Button: "Add a secret",
@@ -91,6 +94,7 @@ const I18N = {
     needs: (items) => `You need a free GitHub account${items.length > 1 ? `, ${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : ` and ${items[0]}`}.`,
     needItems: { email: "a Gmail address", telegram: "the Telegram app", discord: "a Discord server where you manage a channel" },
     needsEmailNote: "The emails are sent to that Gmail address.",
+    needsInboxNote: "jobsieve reads the job alerts in that Gmail.",
     tgTitle: "Make your Telegram bot",
     tg1: "In Telegram, open @BotFather and send /newbot. Choose a name, then a username that ends in bot. BotFather replies with the bot's token.",
     tg2: "Open your new bot and press Start. A bot cannot write to you before you write to it.",
@@ -226,6 +230,8 @@ const I18N = {
     dailyHint: "رسالة قصيرة واحدة عندما لا يوجد جديد.",
     linkedinLabel: "ابحث في LinkedIn أيضًا",
     linkedinHint: "مغلق في البداية: الوصول الآلي إلى LinkedIn مخالف لاتفاقية المستخدم الخاصة به. فعّله على مسؤوليتك.",
+    inboxLabel: "اقرأ تنبيهات الوظائف من بريدك أيضًا",
+    inboxHint: "تحجب Indeed وBayt وTanqeeb وWuzzuf وGlassdoor أداة jobsieve، لكنها ترسل إليك تنبيهات الوظائف بالبريد. يقرأ jobsieve هذه التنبيهات في Gmail: رسائل هذه المواقع الخمسة فقط، ولا يعلّم أي رسالة كمقروءة.",
     moreTitle: "خيارات أخرى",
     extraLabel: "كلمات بحث إضافية",
     excludeLabel: "شركات تريد تجاهلها",
@@ -246,6 +252,7 @@ const I18N = {
     a3Button: "أنشئ profile.yml",
     a4Title: "أضف أسرار Gmail",
     a4Text: "فعّل التحقق بخطوتين، ثم أنشئ كلمة مرور تطبيق. بعدها أضف هذين السرّين إلى مستودعك، واحدًا تلو الآخر.",
+    a4Inbox: "لتنبيهات الوظائف: اشترك فيها على كل موقع بعنوان Gmail هذا. كلمة مرور التطبيق نفسها تتيح لـ jobsieve قراءتها، لذا تحتاج هذين السرّين حتى لو كانت وظائفك تصلك على Telegram أو Discord.",
     a4TwoStep: "التحقق بخطوتين",
     a4AppPw: "كلمات مرور التطبيقات",
     a4Button: "أضف سرًّا",
@@ -259,6 +266,7 @@ const I18N = {
     needs: (items) => `تحتاج حسابًا مجانيًا على GitHub ${items.map((item) => `و${item}`).join(" ")}.`,
     needItems: { email: "عنوان Gmail", telegram: "تطبيق Telegram", discord: "خادم Discord تدير فيه قناة" },
     needsEmailNote: "تصلك رسائل البريد على عنوان Gmail هذا.",
+    needsInboxNote: "ويقرأ jobsieve تنبيهات الوظائف في Gmail هذا.",
     tgTitle: "اصنع بوت Telegram خاصًّا بك",
     tg1: "في Telegram افتح \u200e@BotFather وأرسل \u200e/newbot. اختر اسمًا، ثم اسم مستخدم ينتهي بـ bot. يرد BotFather برمز البوت (token).",
     tg2: "افتح البوت الجديد واضغط Start. لا يستطيع البوت أن يراسلك قبل أن تراسله أنت.",
@@ -396,6 +404,7 @@ const state = {
   chats: null, // what Telegram answered: { kind, chats }, or { kind: "asking" }
   daily: true,
   linkedin: false, // off unless chosen: against LinkedIn's terms
+  inboxAlerts: false, // off unless chosen: jobsieve then reads the alert emails in your Gmail
   extraTerms: "",
   exclude: "",
   also: new Set(),
@@ -451,7 +460,7 @@ function templateRepo() {
 // The setup sends you to GitHub and Google several times; a phone may drop this tab meanwhile.
 
 const SAVED = ["start", "relocateOn", "cvRead", "stack", "level", "years", "yearsTouched", "home",
-  "remote", "emailLang", "daily", "linkedin", "extraTerms", "exclude", "repo", "found"];
+  "remote", "emailLang", "daily", "linkedin", "inboxAlerts", "extraTerms", "exclude", "repo", "found"];
 const SAVED_SETS = ["relocate", "skills", "also", "notify"];
 
 function save() {
@@ -476,7 +485,8 @@ function restore() {
   if (radio) radio.checked = true;
   $("years").value = state.years;
   for (const [id, key, prop] of [["remote", "remote", "checked"], ["daily", "daily", "checked"], ["linkedin", "linkedin", "checked"],
-    ["extraTerms", "extraTerms", "value"], ["excludeCompanies", "exclude", "value"], ["repo", "repo", "value"]]) {
+    ["inboxAlerts", "inboxAlerts", "checked"], ["extraTerms", "extraTerms", "value"], ["excludeCompanies", "exclude", "value"],
+    ["repo", "repo", "value"]]) {
     $(id)[prop] = state[key];
   }
 }
@@ -664,6 +674,7 @@ function profileYaml() {
     notifyLine(state.notify),
     `daily_report: ${state.daily}`,
     `linkedin: ${state.linkedin}`,
+    `inbox_alerts: ${state.inboxAlerts}`,
   ];
   const extra = listFromText(state.extraTerms);
   const exclude = listFromText(state.exclude);
@@ -738,8 +749,14 @@ function renderChannels() {
   const channels = chosen(state.notify);
   for (const channel of CHANNELS) $(`${channel}Setup`).hidden = !channels.includes(channel);
   document.querySelectorAll("[data-channel]").forEach((el) => { el.hidden = !channels.includes(el.dataset.channel); });
-  $("needs").textContent = t("needs")(channels.map((c) => t("needItems")[c]))
-    + (channels.includes("email") ? ` ${t("needsEmailNote")}` : "");
+  // The job alerts are read with the Gmail secrets, so their step shows whatever the channels.
+  $("emailSetup").hidden = !(channels.includes("email") || state.inboxAlerts);
+  $("inboxNote").hidden = !state.inboxAlerts;
+  const needs = channels.map((c) => t("needItems")[c]);
+  if (state.inboxAlerts && !channels.includes("email")) needs.push(t("needItems").email);
+  $("needs").textContent = t("needs")(needs)
+    + (channels.includes("email") ? ` ${t("needsEmailNote")}` : "")
+    + (state.inboxAlerts ? ` ${t("needsInboxNote")}` : "");
 
   const token = state.botToken.trim();
   const badToken = Boolean(token) && !looksLikeBotToken(token);
@@ -1220,6 +1237,7 @@ function bindInputs() {
   $("remote").addEventListener("change", (e) => { state.remote = e.target.checked; update(); });
   $("daily").addEventListener("change", (e) => { state.daily = e.target.checked; update(); });
   $("linkedin").addEventListener("change", (e) => { state.linkedin = e.target.checked; update(); });
+  $("inboxAlerts").addEventListener("change", (e) => { state.inboxAlerts = e.target.checked; update(); });
   $("extraTerms").addEventListener("input", (e) => { state.extraTerms = e.target.value; update(); });
   $("excludeCompanies").addEventListener("input", (e) => { state.exclude = e.target.value; update(); });
   $("repo").addEventListener("input", (e) => { state.repo = e.target.value; update(); });
