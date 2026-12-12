@@ -35,6 +35,8 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
 - By **email**, on **Telegram** or on **Discord**: pick one or more. The email is the full
   digest; Telegram and Discord get the same jobs as short messages, from a bot or a webhook
   that is yours alone.
+- If you like, the job alerts that Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor email you,
+  read from your inbox and put through the same filter.
 
 ## Set it up (about 10 minutes)
 
@@ -126,6 +128,33 @@ The token can start workflows in that one repository only. It cannot read your c
 secrets. When it expires, Google emails you the error: make a new token and put it in the
 script. The scheduled runs in the workflow stay as a backup.
 
+### Job alerts from your inbox (optional)
+
+Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor refuse requests from GitHub's servers, but each of
+them emails job alerts to the people who sign up. With `inbox_alerts: true` (on the setup page:
+**More options → Also read job alerts from your inbox**), every run reads those emails in your
+Gmail and puts their jobs through the same filter as the rest.
+
+1. **Sign up for job alerts** on the sites you use, with the Gmail address of `GMAIL_USER`.
+2. **Turn it on** in your profile: `inbox_alerts: true`.
+3. **Add the Gmail secrets** `GMAIL_USER` and `GMAIL_APP_PASSWORD` (step 3 above), even if your
+   jobs come on Telegram or Discord: the alerts are read with them.
+
+What it reads: only mail sent from those five sites' own addresses in the last two days, at
+most 15 emails per site. The inbox is opened read-only, so nothing is marked as read, moved or
+deleted. The code is in [`jobsieve/sources/inbox_alerts.py`](jobsieve/sources/inbox_alerts.py).
+
+What to expect:
+
+- An alert has a title, a company and a place, but no description, and the job pages are
+  blocked. So a job from an alert is sent only when its title names your stack or role:
+  "Junior .NET Developer" gets through, a bare "Software Engineer" does not.
+- It was built on English alerts from Egypt, the Gulf and the US. Alerts from other countries
+  or in other languages may be laid out differently. If yours give no jobs, open an issue with
+  one alert saved as a file, your address taken out.
+- An App Password gives full access to your Gmail account. It is kept in your repository's
+  secrets either way; with this switch on, jobsieve also uses it to read the alerts.
+
 ## Your profile
 
 `profile.yml` is the only file you edit. Every field but two (`stack` or `role`, and
@@ -145,6 +174,7 @@ script. The scheduled runs in the workflow stay as a backup.
 | `notify` | where the jobs are sent: any of `email`, `telegram`, `discord`, e.g. `[email, telegram]` | `[email]` |
 | `daily_report` | the short "nothing new" message on a quiet day | `true` |
 | `linkedin` | also read LinkedIn's public job search. Read the warning at the top first | `false` |
+| `inbox_alerts` | also read the job alerts that Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor email you: see [Job alerts from your inbox](#job-alerts-from-your-inbox-optional) | `false` |
 | `quiet_hours` | no "nothing new" message at night: a scheduled run that starts between 00:00 and 07:00 your time and finds nothing sends nothing. Jobs that match are sent at any hour. `false` turns it off | `true` |
 | `extra_search_terms` | more searches in your country, e.g. `["Blazor"]` | `[]` |
 | `exclude_companies` | companies you never want to see | `[]` |
@@ -166,10 +196,11 @@ States, Canada. The codes are in [`catalog/countries.json`](catalog/countries.js
 | Greenhouse, Ashby, SmartRecruiters | company hiring pages listed per country in the catalog, plus your own |
 | Himalayas, Remotive, RemoteOK, WeWorkRemotely | remote jobs |
 | Arbeitnow | mostly Germany |
+| Your inbox (off unless `inbox_alerts: true`) | the job alerts that Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor email you, judged on the title alone |
 | Google Jobs (optional) | through [JSearch](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch) on RapidAPI. The free plan is small, so it is read once a day. It brings in boards that block servers (Indeed, Glassdoor, Wuzzuf, Bayt) |
 
 Sites that block GitHub's servers are not read directly, and jobsieve does not try to get
-around their blocks.
+around their blocks. The job alerts they email you can be read from your own inbox instead.
 
 ## How a job is judged
 
