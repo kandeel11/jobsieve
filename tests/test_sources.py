@@ -447,6 +447,14 @@ def test_google_jobs_without_a_key_is_skipped():
     assert ctx.health.entries[0]["status"] == STATUS_SKIPPED
 
 
+def test_markup_escaped_twice_is_read_as_text():
+    # Arbeitnow passes some companies' descriptions on escaped (IDnow, 2026-12-22). A tag left
+    # between the number and the word would hide the years from the filter.
+    escaped = "&lt;p&gt;You bring &lt;strong&gt;5+&lt;/strong&gt; years of experience &amp;amp; React.&lt;/p&gt;"
+    assert base.html_to_text(escaped) == "You bring 5+ years of experience & React."
+    assert base.html_to_text("<p>Use List&lt;T&gt; and 5 &lt; 6.</p>") == "Use List<T> and 5 < 6."
+
+
 # ------------------------------------------------------------------ one source that breaks
 
 def test_a_source_that_breaks_does_not_cost_you_the_others(monkeypatch, capsys):
