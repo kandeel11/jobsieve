@@ -27,7 +27,7 @@ jobs:
       - name: Check profile.yml if there is one
         run: |
           if [ -f profile.yml ]; then
-            python -c "from pathlib import Path; from jobsieve.catalog import load_catalog; from jobsieve.profile import load_profile; p = load_profile(Path('profile.yml'), load_catalog()); print('profile.yml is valid:', p.stack.label, 'in', p.home.name)"
+            python -m jobsieve --check
           fi
 
       - name: Run the tests

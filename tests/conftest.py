@@ -1,12 +1,12 @@
-"""No test reaches Telegram, Discord or Gmail: each way out is replaced by a refusal, and a
-test that sends, or reads the inbox, puts its own stand-in over it.
+"""No test reaches Telegram, Discord, Gmail or GitHub: each way out is replaced by a refusal, and
+a test that sends, or reads the inbox or a release, puts its own stand-in over it.
 
 pytest.fail and not an exception: the code under test catches exceptions, so that one broken
 channel or source does not stop the others, and would hide the refusal."""
 
 import pytest
 
-from jobsieve import mailer, notify
+from jobsieve import mailer, notify, update
 from jobsieve.sources import inbox_alerts
 
 
@@ -22,3 +22,9 @@ def no_real_sending(monkeypatch):
         pytest.fail("a test tried to open a real inbox")
 
     monkeypatch.setattr(inbox_alerts.imaplib, "IMAP4_SSL", refuse_inbox)
+
+    def refuse_github(*args, **kwargs):
+        pytest.fail("a test tried to reach GitHub")
+
+    monkeypatch.setattr(update.urllib.request, "urlopen", refuse_github)
+    monkeypatch.setattr(update, "TEMPLATE_URL", "no-template-in-this-test")

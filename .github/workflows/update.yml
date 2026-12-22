@@ -1,0 +1,47 @@
+name: Update jobsieve
+
+# Installs the latest release of kandeel11/jobsieve in your copy, as one commit. Your profile.yml,
+# data/ and the files in this folder are left alone. See "Updates" in the README.
+on:
+  # Every Monday. The new code then runs with your secrets without asking you first. To decide
+  # yourself, delete the next two lines: the Run workflow button stays.
+  schedule:
+    - cron: '43 3 * * 1'
+  workflow_dispatch: # the button in the Actions tab
+    inputs:
+      release:
+        description: 'Leave empty for the latest release. To go back to an older one, type its name, e.g. v1.0.0'
+        type: string
+        default: ''
+      overwrite:
+        description: "Where my edits clash with the release, take the release's version"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # to commit the update
+  issues: write # to tell you when a file has to be changed by hand
+
+# Not while a run is saving seen_jobs.json: both push to this repository.
+concurrency:
+  group: jobsieve
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Not in the template itself, nor in a fork, which has GitHub's Sync fork button.
+    if: github.repository != 'kandeel11/jobsieve' && !github.event.repository.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0 # the first commit shows which files you edited
+
+      - name: Install the latest release
+        uses: ./.github/actions/update
+        with:
+          release: ${{ inputs.release }}
+          overwrite: ${{ inputs.overwrite }}

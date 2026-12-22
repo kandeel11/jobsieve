@@ -32,32 +32,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # The template itself has no profile.yml: do nothing there instead of failing.
-      - name: Check for profile.yml
-        id: profile
-        run: |
-          if [ -f profile.yml ]; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::No profile.yml yet. Create one with the setup page or from profile.example.yml."
-            echo "found=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Set up Python
-        if: steps.profile.outputs.found == 'true'
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: 'pip'
-
-      - name: Install dependencies
-        if: steps.profile.outputs.found == 'true'
-        run: pip install -r requirements.txt
-
+      # The steps are in .github/actions/hunt: updates can change them there, but not here.
       - name: Find jobs and send them
-        id: hunt
-        if: steps.profile.outputs.found == 'true'
-        env:
+        uses: ./.github/actions/hunt
+        with:
+          # A run started by hand skips Google Jobs unless you untick the box, to save the quota.
+          skip_google_jobs: ${{ inputs.skip_google_jobs }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
@@ -65,20 +45,3 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           JSEARCH_RAPIDAPI_KEY: ${{ secrets.JSEARCH_RAPIDAPI_KEY }}
-        # A run started by hand skips Google Jobs unless you untick the box, to save the quota.
-        run: python -m jobsieve --lookback-hours 24 ${{ inputs.skip_google_jobs && '--skip-google-jobs' || '' }}
-
-      # Runs even when the step above failed, so jobs already judged are not fetched again.
-      - name: Save seen_jobs.json
-        if: always() && steps.hunt.conclusion != 'skipped' && hashFiles('data/seen_jobs.json') != ''
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/seen_jobs.json
-          if git diff --staged --quiet; then
-            echo "Nothing new to save."
-          else
-            git commit -m "chore: update seen_jobs.json [skip ci]"
-            git pull --rebase
-            git push
-          fi
