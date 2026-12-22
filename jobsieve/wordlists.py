@@ -41,6 +41,9 @@ EXCLUDED_ROLES = [
     "qc", "quality control", "quality assurance", "sdet",
     # Low-code ("Copilot Studio Engineer", LinkedIn Egypt, 2026-12-10).
     "copilot studio", "power automate", "low-code", "low code",
+    # Security ("Cyber Security I Identity and Access Management Engineer", LinkedIn Egypt,
+    # 2026-11-19).
+    "cyber security", "cybersecurity", "information security", "identity and access",
 ]
 
 # Stacks that are not in the catalog but still mean "not your stack" in a title.
