@@ -158,3 +158,35 @@ def test_profile_can_skip_companies():
     sieve = make_sieve(exclude_companies=["Acme"])
     ok, reason = sieve.is_company_acceptable("ACME Corp")
     assert not ok and "skip" in reason
+
+
+# ------------------------------------------------------------------ your country in a list of offices
+
+GERMANY_FRONTEND = make_sieve(stack="frontend", level="mid", max_years_experience=5, home_country="DE", relocate_to=[],
+                              highlight_skills=[])
+# From a real listing on Arbeitnow (IDnow, 2026-12-22), sent to a front-end developer in Germany.
+RENNES_DESC = (
+    "The company has offices in Germany, United Kingdom, Romania and France, and is backed by renowned institutional "
+    "investors. This position is based in Rennes, France. Our team is split between Rennes and Berlin, and we work "
+    "together in English. Strong experience using TypeScript, Node.js, React, and PostgreSQL to build applications "
+    "deployed to production. We make your remote work comfy: we provide support on equipment and offer flexible hours.")
+
+
+def test_an_office_job_abroad_that_lists_your_country_among_its_offices_is_rejected():
+    result = GERMANY_FRONTEND.evaluate("Product Engineer (f/m/d)", "IDnow", "Rennes, Ille-et-Vilaine", RENNES_DESC)
+    assert not result.accepted and "not stated as open to Germany" in result.reason
+    # The same with a city the catalog knows, and nothing said about where the job is.
+    offices = "We have offices in Paris, Germany and Spain. You will build our web app with React and TypeScript."
+    assert GERMANY_FRONTEND.classify_location("Paris", offices)[0] is None
+
+
+def test_a_remote_job_that_names_your_country_is_still_open_to_you():
+    text = "This is a remote role. We hire in France, Germany and Spain."
+    assert GERMANY_FRONTEND.classify_location("Paris", text)[0] == REGION_REMOTE
+    assert GERMANY_FRONTEND.classify_location("Paris (remote)", "Our team is in France, Germany and Spain.")[0] == REGION_REMOTE
+    assert GERMANY_FRONTEND.classify_location("France", "Our team is in Germany.", remote_hint=True)[0] == REGION_REMOTE
+
+
+def test_a_town_the_catalog_does_not_know_is_not_taken_for_a_place_abroad():
+    # Arbeitnow writes the town and no country: "Ditzingen" is near Stuttgart.
+    assert GERMANY_FRONTEND.classify_location("Ditzingen", "We are a software company in the south of Germany.")[0] == REGION_REMOTE

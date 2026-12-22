@@ -374,3 +374,24 @@ def test_a_dry_run_remembers_nothing(monkeypatch, tmp_path):
     preview = (tmp_path / "data" / "latest_digest.html").read_text(encoding="utf-8")
     assert preview.count("Application Developer</a>") == 1  # one of the two listings is shown
     assert not (tmp_path / "data" / "seen_jobs.json").exists()
+
+
+# ------------------------------------------------------------------ one job in two languages
+
+def test_the_german_and_the_english_listing_of_one_job_are_one_job():
+    # Himalayas, 2026-12-22: both were sent to a front-end developer in Germany. The two texts
+    # share no wording, so only the titles and the company can tell.
+    german = {"title": "Senior Full-Stack Software Engineer (w/m/div.)", "company": "Bosch Group"}
+    english = {"title": "Senior Full-Stack Software Engineer (m/f/div.)", "company": "Bosch Group"}
+    assert same_job.same_job(german, english) == "same company"
+
+
+@pytest.mark.parametrize("mark", ["(m/w/d)", "(w/m/d)", "(f/m/x)", "(m/f/div.)", "[m|w|d]", "(all genders)", "(gn)", "m/w/d", "(h/f)", "(M/W/D)"])
+def test_a_gender_mark_is_not_a_word_of_the_title(mark):
+    assert same_job.title_words(f"Frontend Developer {mark}") == same_job.title_words("Frontend Developer")
+
+
+@pytest.mark.parametrize("title, word", [("C/C++ Developer", "c++"), ("Software Engineer I", "i"), ("Software Engineer (II)", "ii"),
+                                         ("Engineer (R&D)", "d"), ("Developer (F#)", "f#")])
+def test_other_letters_and_brackets_stay(title, word):
+    assert word in same_job.title_words(title)

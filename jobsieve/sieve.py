@@ -214,6 +214,10 @@ _TECH_TITLE = re.compile(
     r"platform|product|systems?|e-?commerce|fintech|online)\b"
 )
 
+# The job itself is remote. "We make your remote work comfy" or "remote work options" is a benefit.
+_REMOTE_JOB = re.compile(
+    r"\b(?:fully|100 ?%|completely|entirely) remote\b|\bremote(?:ly)?[- ](?:role|position|job|opportunity|first|based)\b"
+    r"|\bwork(?:ing)? (?:fully |entirely )?remotely (?:from|within|across|in)\b")
 _JUNIOR_TITLE = re.compile(r"\b(?:junior|jr|entry|fresh|fresher|graduate|grad|trainee|intern|internship|associate)\b")
 
 # A stack's names written side by side are one mention: "C#, .NET", "C#/.NET", ".NET Core (C#)".
@@ -286,10 +290,14 @@ class Sieve:
 
         # Location: the names of every other country, to keep "South Africa" from reading as
         # the region "Africa".
-        self._other_country_names = [c.name.lower() for c in catalog.countries.values() if c.code != self.home.code]
+        self._other_countries = [c for c in catalog.countries.values() if c.code != self.home.code]
+        self._other_country_names = [c.name.lower() for c in self._other_countries]
+        self._based_abroad = re.compile(
+            rf"\b(?:position|role|job|vacancy) is (?:based|located) in [^.]{{0,40}}\b(?:{_alternation(self._other_country_names)})\b")
         self.open_region_terms = _unique(wordlists.OPEN_ANYWHERE_TERMS + self.home.regions)
         self.restricted_patterns = self._restricted_patterns()
         self.open_remote_patterns = self._open_remote_patterns()
+        self._home_named = self._named_home()
         self.local_only_patterns = self._local_only_patterns()
 
     # ----------------------------------------------------------------- patterns per profile
@@ -322,10 +330,12 @@ class Sieve:
             rf"open to (?:candidates|applicants) (?:in|from|across) [^.]{{0,60}}(?:{home_alt}|anywhere|worldwide)",
             rf"(?:based|located|living) in [^.]{{0,40}}(?:{home_alt})",
             rf"remote (?:in|within|across|from) (?:the )?(?:{home_alt})",
-            # Your country named anywhere in a remote job's text. Of the regions only "MENA":
-            # "customers across Africa" or "EMEA clients" say nothing about who can apply.
-            rf"\b(?:{_alternation([self.home.name.lower()] + [r for r in self.home.regions if r == 'mena'])})\b",
         ]
+
+    def _named_home(self) -> "re.Pattern[str]":
+        """Your country, named anywhere in a text. Of the regions only "MENA": "customers across
+        Africa" or "EMEA clients" say nothing about who can apply."""
+        return re.compile(rf"\b(?:{_alternation([self.home.name.lower()] + [r for r in self.home.regions if r == 'mena'])})\b")
 
     def _local_only_patterns(self) -> List[str]:
         places = [t for c in self.profile.relocate_to for t in c.terms if t.isascii()]
@@ -521,6 +531,10 @@ class Sieve:
             return True
         return any(re.search(pattern, location) for pattern in country.location_patterns)
 
+    def _is_abroad(self, loc: str, text: str) -> bool:
+        """The place is in another country, by its name or by "this position is based in Rennes, France"."""
+        return any(self._in_country(loc, country) for country in self._other_countries) or bool(self._based_abroad.search(text))
+
     def is_home(self, location: str) -> bool:
         return self._in_country(location.lower(), self.home)
 
@@ -566,6 +580,13 @@ class Sieve:
 
         if _first_pattern_hit(text, self.open_remote_patterns):
             return REGION_REMOTE, "OK"
+        # Your country named in the text is enough for a remote job, and for a town no country in
+        # the catalog knows (a board that writes "Ditzingen" and no country). An office job in
+        # another country names yours in a list: "offices in Germany, Romania and France".
+        if self._home_named.search(text):
+            remote_job = remote_hint or "remote" in loc or _REMOTE_JOB.search(text)
+            if remote_job or not self._is_abroad(loc, text):
+                return REGION_REMOTE, "OK"
 
         shown = location or "unknown location"
         return None, f"Listed in '{shown}' and not stated as open to {self.home.name}"

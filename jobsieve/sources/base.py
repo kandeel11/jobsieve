@@ -1,6 +1,7 @@
 """What every source shares: the HTTP client, the source health report and the run context."""
 
 import datetime
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
@@ -159,7 +160,12 @@ def pause(seconds: float) -> None:
 
 
 def html_to_text(fragment: str) -> str:
-    return normalize_text(BeautifulSoup(fragment or "", "html.parser").get_text(" "))
+    text = BeautifulSoup(fragment or "", "html.parser").get_text(" ")
+    # Some boards escape the markup once more ("&lt;strong&gt;5+&lt;/strong&gt; years"), so the
+    # first reading gives markup again: 122 of 900 Arbeitnow jobs, 2026-12-22.
+    if re.search(r"</\w+>", text):
+        text = BeautifulSoup(text, "html.parser").get_text(" ")
+    return normalize_text(text)
 
 
 def parse_time(stamp: str) -> Optional[datetime.datetime]:

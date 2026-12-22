@@ -32,6 +32,11 @@ _LEVELS = frozenset({
 })
 # Some ads write the Roman numeral with the letter l: "Software Engineer ll - Backend".
 _ROMAN = {"l": "i", "ll": "ii", "lll": "iii"}
+# "(m/w/d)", "(w/m/div.)", "(all genders)": who may apply, by law anyone. The German and the
+# English listing of one job write it differently.
+_GENDER_MARK = re.compile(
+    r"[(\[]\s*(?:all genders?|gn|[mwfdxhi](?:\s*[/|,*]\s*(?:[mwfdxi]|div|gn)\.?){1,3})\s*[)\]]"
+    r"|\b[mwf]\s*/\s*[mwf]\s*/\s*(?:[dxi]|div)\b\.?", re.IGNORECASE)
 _SPELLINGS = (("fullstack", "full stack"), ("frontend", "front end"), ("backend", "back end"), ("dotnet", "net"))
 
 # Names that are not a company: some boards list many employers as "Confidential".
@@ -56,8 +61,9 @@ SAME_TEXT = 0.8           # one job under two company names: 0.94. Two unrelated
 
 
 def title_words(title: str) -> FrozenSet[str]:
-    """The words of a title, with the usual spellings read alike (Fullstack / Full-Stack, .Net / .NET)."""
-    text = title.lower()
+    """The words of a title without its gender mark, with the usual spellings read alike
+    (Fullstack / Full-Stack, .Net / .NET)."""
+    text = _GENDER_MARK.sub(" ", title).lower()
     for written, read_as in _SPELLINGS:
         text = text.replace(written, read_as)
     words = re.findall(r"[a-z0-9#+؀-ۿ]+", text)

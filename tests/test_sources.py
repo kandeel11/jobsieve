@@ -267,6 +267,14 @@ def test_weworkremotely_splits_company_and_keeps_your_stack():
     assert job["id"].startswith("wwr:")
 
 
+def test_markup_escaped_twice_is_read_as_text():
+    # Arbeitnow passes some companies' descriptions on escaped (IDnow, 2026-12-22). A tag left
+    # between the number and the word would hide the years from the filter.
+    escaped = "&lt;p&gt;You bring &lt;strong&gt;5+&lt;/strong&gt; years of experience &amp;amp; React.&lt;/p&gt;"
+    assert base.html_to_text(escaped) == "You bring 5+ years of experience & React."
+    assert base.html_to_text("<p>Use List&lt;T&gt; and 5 &lt; 6.</p>") == "Use List<T> and 5 < 6."
+
+
 def test_arbeitnow_keeps_only_your_stack():
     data = {"data": [
         {"slug": "a", "title": "Junior .NET Developer", "company_name": "A", "location": "Berlin",
