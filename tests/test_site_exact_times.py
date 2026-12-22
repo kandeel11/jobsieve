@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 SITE = Path(__file__).resolve().parent.parent / "site"
 NODE = shutil.which("node")
@@ -138,6 +139,8 @@ def test_a_refused_run_fails_loudly_with_a_hint(status, hint):
 def test_the_workflow_takes_the_input_the_script_sends():
     workflow = (SITE.parent / ".github" / "workflows" / "jobsieve.yml").read_text(encoding="utf-8")
     assert "workflow_dispatch:" in workflow and "skip_google_jobs:" in workflow
+    # The first run is one the user starts by hand: it must read Google Jobs like the others.
+    assert yaml.safe_load(workflow)[True]["workflow_dispatch"]["inputs"]["skip_google_jobs"]["default"] is False
 
 
 def test_the_page_shows_only_the_filled_in_values():

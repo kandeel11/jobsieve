@@ -40,8 +40,8 @@ function runJobsieve() {
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
     },
-    // Runs started by hand skip Google Jobs unless asked; these replace the scheduled runs,
-    // which read it on the first run of your day.
+    // These replace the scheduled runs, which read Google Jobs on the first run of your day.
+    // Said outright, because copies made from v1.0.0 skip it in runs started from outside.
     payload: JSON.stringify({ ref: BRANCH, inputs: { skip_google_jobs: "false" } }),
     muteHttpExceptions: true,
   });

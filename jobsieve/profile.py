@@ -74,8 +74,9 @@ class Secrets:
         user = os.getenv("GMAIL_USER", "").strip()
         return cls(
             gmail_user=user,
-            # Google shows App Passwords in groups of four; the spaces are not part of it.
-            gmail_app_password=os.getenv("GMAIL_APP_PASSWORD", "").replace(" ", "").strip(),
+            # Google shows App Passwords in groups of four; the spaces are not part of it. Copied
+            # from a page they can be non-breaking spaces, which Gmail's login cannot even send.
+            gmail_app_password="".join(os.getenv("GMAIL_APP_PASSWORD", "").split()),
             recipient_email=os.getenv("RECIPIENT_EMAIL", "").strip() or user,
             jsearch_key=os.getenv("JSEARCH_RAPIDAPI_KEY", "").strip(),
             telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN", "").strip(),

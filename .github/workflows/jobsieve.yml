@@ -11,9 +11,9 @@ on:
   workflow_dispatch: # run it by hand from the Actions tab
     inputs:
       skip_google_jobs:
-        description: 'Skip Google Jobs (saves the monthly JSearch quota)'
+        description: 'Skip Google Jobs (it is read once a day at most)'
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write # to commit data/seen_jobs.json, so a job is never sent twice
@@ -36,7 +36,8 @@ jobs:
       - name: Find jobs and send them
         uses: ./.github/actions/hunt
         with:
-          # A run started by hand skips Google Jobs unless you untick the box, to save the quota.
+          # Google Jobs is read on the first run of your day, started by hand or not. Tick the
+          # box to leave it for a later run.
           skip_google_jobs: ${{ inputs.skip_google_jobs }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
