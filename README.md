@@ -24,7 +24,7 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
 
 ## What you get
 
-<img src="docs/email.png" alt="A jobsieve email: four jobs grouped as Egypt, remote and relocation, each with a score, the years asked for and the matching skills" width="320" align="right">
+<img src="docs/email.png" alt="A jobsieve email: jobs grouped as Egypt, remote, relocation and worth a look, each with a score, the years asked for and the matching skills" width="320" align="right">
 
 - One email when there is something new, grouped as **your country**, **remote and open to
   you**, and **countries you would move to**. Each job has a score out of 100, the years of
@@ -328,6 +328,13 @@ local spellings) and its regions. A company is added by its board name on Greenh
 Ashby or SmartRecruiters; check first that
 `https://boards-api.greenhouse.io/v1/boards/<name>/jobs` (or
 `https://api.ashbyhq.com/posting-api/job-board/<name>`) answers.
+
+## When it gets a job wrong
+
+A job it should not have sent, or a good one it missed:
+[report it here](https://github.com/kandeel11/jobsieve/issues/new/choose), not in your own copy.
+Paste what the ad says: it becomes a test, so the same mistake does not come back. Issues are
+public, so leave your CV and your secrets out.
 
 ## Cost
 

@@ -1,0 +1,60 @@
+name: A job it judged wrongly
+description: It sent you a job that does not fit, or it missed one that does
+title: "Job: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every report with the ad's own words becomes a test, so the same mistake does not come back.
+
+        **Issues are public.** Paste the job ad, not your CV, your address or a secret. If you are
+        in your own copy of jobsieve, report at https://github.com/kandeel11/jobsieve/issues instead.
+  - type: dropdown
+    id: what
+    attributes:
+      label: What happened?
+      options:
+        - It sent me a job that does not fit
+        - It missed a job that fits me
+        - It sent me the same job twice
+    validations:
+      required: true
+  - type: textarea
+    id: job
+    attributes:
+      label: The job
+      description: Title, company and place as the ad writes them, and its link.
+      placeholder: |
+        Product Engineer (f/m/d)
+        Acme
+        Rennes, Ille-et-Vilaine
+        https://...
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: What the ad says
+      description: The lines that make it fit or not fit, copied from the ad. The whole text is fine too.
+    validations:
+      required: true
+  - type: textarea
+    id: profile
+    attributes:
+      label: Your profile
+      description: These lines of your profile.yml are enough.
+      placeholder: |
+        stack: dotnet
+        level: junior
+        max_years_experience: 3
+        home_country: EG
+        relocate_to: [SA, AE]
+        remote: true
+      render: yaml
+    validations:
+      required: true
+  - type: input
+    id: log
+    attributes:
+      label: The line in the run's log
+      description: "If you find it: Actions, the run, Find jobs and send them. It starts with [MATCH], [SKIP] or [SAME]."
