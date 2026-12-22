@@ -68,10 +68,11 @@ def scrape(ctx: Context) -> List[Job]:
         return []
     headers = {"X-RapidAPI-Key": key, "X-RapidAPI-Host": "jsearch.p.rapidapi.com"}
     queries = plan.google_queries(ctx.profile)
+    posted = "3days" if ctx.lookback_hours <= 72 else "week"
     jobs: List[Job] = []
     errors: List[str] = []
     for query in queries:
-        params = {"query": query.query, "page": "1", "num_pages": "1", "country": query.country, "date_posted": "3days"}
+        params = {"query": query.query, "page": "1", "num_pages": "1", "country": query.country, "date_posted": posted}
         # No retries: every attempt spends a request of a small monthly quota.
         resp, error = base.http_get("https://jsearch.p.rapidapi.com/search-v2", retries=1, headers=headers, params=params)
         if resp is None:

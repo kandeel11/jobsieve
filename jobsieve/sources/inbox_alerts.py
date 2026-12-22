@@ -287,7 +287,7 @@ def jobs_from_messages(messages: List[Dict[str, Any]], hints: CountryHints,
 
 
 def scrape(ctx: Context) -> List[Job]:
-    """Jobs from the alert emails of the last two look-back periods (ctx.cutoff)."""
+    """Jobs from the alert emails since ctx.cutoff."""
     secrets = ctx.secrets
     if not (secrets.gmail_user and secrets.gmail_app_password):
         ctx.health.record(NAME, STATUS_FAILED, 0,

@@ -30,6 +30,15 @@ MAX_DESCRIPTION_FETCHES = {linkedin.NAME: 60, talent.NAME: 40}
 # quiet_hours). Jobs that match are still sent at once.
 QUIET_HOURS: Tuple[int, int] = (0, 7)
 
+# How far back a run searches. A copy's first run reads a week, so the first message is not an
+# empty one; from then on a day is enough, since runs are a few hours apart.
+LOOKBACK_HOURS = 24
+FIRST_LOOKBACK_HOURS = 7 * 24
+# The first week can hold more jobs than one run may read (MAX_DESCRIPTION_FETCHES). The runs
+# after it go on reading the week while jobs are left, but no longer than this: a job page that
+# never opens would otherwise keep them at it.
+MAX_WEEK_RUNS = 3
+
 # Where seen_jobs.json keeps each source's numbers per search (see search_order.py).
 SEARCH_STATS_KEYS = {linkedin.NAME: "linkedin_searches", talent.NAME: "talent_searches"}
 
@@ -157,6 +166,22 @@ def quiet_hours_now(now_local: datetime.datetime, event: str, enabled: bool) -> 
     return start <= now_local.hour < end
 
 
+def week_runs(meta: Dict[str, Any]) -> int:
+    """How many runs of this copy have read a whole week. MAX_WEEK_RUNS: done with it, also for
+    a copy that was running before the count was kept (every finished run saves search numbers)."""
+    ran_before = any(key in meta for key in SEARCH_STATS_KEYS.values())
+    return meta.get("week_runs", MAX_WEEK_RUNS if ran_before else 0)
+
+
+def lookback_hours(meta: Dict[str, Any]) -> int:
+    return FIRST_LOOKBACK_HOURS if week_runs(meta) < MAX_WEEK_RUNS else LOOKBACK_HOURS
+
+
+def count_week_run(meta: Dict[str, Any], jobs_left: bool) -> None:
+    """After a finished run that read a week: the next one reads it again only for jobs left."""
+    meta["week_runs"] = week_runs(meta) + 1 if jobs_left else MAX_WEEK_RUNS
+
+
 def learn_from_run(meta: Dict[str, Any], profile: Profile, candidates: List[Job], matched: List[Job],
                    logs: Dict[str, SearchLog]) -> None:
     """Fade each search's numbers and add this run's: pages read, jobs listed, matches sent.
@@ -218,7 +243,8 @@ def parse_args(argv: Optional[List[str]]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="jobsieve", description="Fetch new jobs, keep the ones that fit you, send them to you.")
     parser.add_argument("--profile", type=Path, default=Path("profile.yml"), help="Your profile (default: profile.yml)")
     parser.add_argument("--data-dir", type=Path, default=Path("data"), help="Where seen_jobs.json lives (default: data)")
-    parser.add_argument("--lookback-hours", type=int, default=24, help="How far back to search (default: 24)")
+    parser.add_argument("--lookback-hours", type=int, default=None,
+                        help=f"How far back to search (default: {LOOKBACK_HOURS}, and {FIRST_LOOKBACK_HOURS} on the first run)")
     parser.add_argument("--dry-run", action="store_true",
                         help="Fetch and filter, write data/latest_digest.html, send nothing and change nothing")
     parser.add_argument("--skip-google-jobs", action="store_true", help="Do not read Google Jobs this run")
@@ -261,7 +287,10 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     sieve = Sieve(profile, catalog)
     meta = seen["meta"]
-    ctx = Context(sieve=sieve, catalog=catalog, health=SourceHealth(), lookback_hours=args.lookback_hours,
+    hours = args.lookback_hours if args.lookback_hours is not None else lookback_hours(meta)
+    reads_first_week = args.lookback_hours is None and hours == FIRST_LOOKBACK_HOURS
+    print(f"[INFO] Looking back {hours} hours" + (" (first run)" if reads_first_week else ""))
+    ctx = Context(sieve=sieve, catalog=catalog, health=SourceHealth(), lookback_hours=hours,
                   secrets=secrets, search_stats={name: meta.get(key, {}) for name, key in SEARCH_STATS_KEYS.items()})
     session = requests.Session()
 
@@ -340,6 +369,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     for job, other, _reason in outcome.repeats:
         store.remember_repeat(seen, job, other, now_utc.isoformat())
 
+    # Before learn_from_run, whose numbers mark a copy that has run.
+    if reads_first_week:
+        count_week_run(meta, jobs_left=outcome.stats["deferred"] > 0)
     # Learn only from runs whose matches were sent (a failed send tries them again).
     learn_from_run(meta, profile, candidates, outcome.matched, ctx.search_logs)
     write_yield_summary(meta)

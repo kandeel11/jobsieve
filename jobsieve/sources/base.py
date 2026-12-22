@@ -117,9 +117,9 @@ class Context:
 
     @property
     def cutoff(self) -> datetime.datetime:
-        """Oldest posting date the boards keep. Twice the look-back: boards often list a job
-        hours after it was posted, and seen_jobs.json drops the repeats."""
-        return self.now - datetime.timedelta(hours=2 * self.lookback_hours)
+        """Oldest posting date the boards keep: up to a day more than the look-back. Boards often
+        list a job hours after it was posted, and seen_jobs.json drops the repeats."""
+        return self.now - datetime.timedelta(hours=self.lookback_hours + min(self.lookback_hours, 24))
 
     def country_name(self, code: str) -> str:
         """"eg" -> "Egypt"; a code the catalog does not know stays as it is, upper-cased."""
