@@ -30,7 +30,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # The steps are in .github/actions/hunt: updates can change them there, but not here.
       - name: Find jobs and send them
