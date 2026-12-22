@@ -245,6 +245,12 @@ def post(url: str, payload: Dict[str, Any]) -> Tuple[bool, str]:
     return False, error
 
 
+DISCORD_NOT_A_WEBHOOK = ("DISCORD_WEBHOOK_URL is not a Discord webhook address. Copy it again from the channel's "
+                         "settings: Integrations, Webhooks, Copy Webhook URL.")
+DISCORD_UNKNOWN_WEBHOOK = ("Discord does not know this webhook. It may have been deleted: make a new one and update "
+                           "the DISCORD_WEBHOOK_URL secret.")
+
+
 def _telegram_hint(error: str) -> str:
     lowered = error.lower()
     if "401" in error or "404" in error:
@@ -283,8 +289,7 @@ def is_discord_webhook(url: str) -> bool:
 def send_discord(secrets: Secrets, messages: List[str]) -> bool:
     address = secrets.discord_webhook_url
     if not is_discord_webhook(address):
-        print("[ERROR] Discord: DISCORD_WEBHOOK_URL is not a Discord webhook address. Copy it again from "
-              "the channel's settings: Integrations, Webhooks, Copy Webhook URL.")
+        print(f"[ERROR] Discord: {DISCORD_NOT_A_WEBHOOK}")
         return False
     # wait=true: Discord answers only once the message is saved, and says so if it was not.
     url = address.split("?")[0].rstrip("/") + "?wait=true"
@@ -295,11 +300,53 @@ def send_discord(secrets: Secrets, messages: List[str]) -> bool:
         if not sent:
             print(f"[ERROR] Discord: message {number} of {len(messages)} was not sent: {error}")
             if "404" in error or "401" in error:
-                print("[HINT] Discord does not know this webhook. It may have been deleted: make a new one "
-                      "and update the DISCORD_WEBHOOK_URL secret.")
+                print(f"[HINT] {DISCORD_UNKNOWN_WEBHOOK}")
             return False
     print(f"[OK] Sent on Discord ({len(messages)} message{'s' if len(messages) != 1 else ''}).")
     return True
+
+
+# --------------------------------------------------------------------------- before a run
+
+def _check_telegram(secrets: Secrets) -> str:
+    """"typing..." for a few seconds: the only question that also tells whether the bot may write
+    to you. Nothing is left in the chat."""
+    url = f"https://api.telegram.org/bot{secrets.telegram_bot_token}/sendChatAction"
+    return _refusal(lambda: requests.post(url, json={"chat_id": secrets.telegram_chat_id, "action": "typing"}, timeout=30),
+                    "Telegram", _telegram_hint)
+
+
+def _check_discord(secrets: Secrets) -> str:
+    """Reads the webhook's name and channel. It posts nothing."""
+    address = secrets.discord_webhook_url
+    if not is_discord_webhook(address):
+        return DISCORD_NOT_A_WEBHOOK
+    return _refusal(lambda: requests.get(address.split("?")[0].rstrip("/"), timeout=30),
+                    "Discord", lambda error: DISCORD_UNKNOWN_WEBHOOK if "404" in error or "401" in error else "")
+
+
+def _refusal(ask: Callable[[], requests.Response], name: str, hint: Callable[[str], str]) -> str:
+    """Why a service refuses the secret, or "". Only a clear refusal counts: no answer, "slow
+    down" and a fault on its side say nothing about the secret."""
+    try:
+        response = ask()
+    except requests.RequestException as exc:
+        # Only its kind: the text of the error holds the address, and the address the secret.
+        print(f"[WARN] Could not check {name}: {type(exc).__name__}")
+        return ""
+    if response.ok or response.status_code == 429 or response.status_code >= 500:
+        return ""
+    error = _error_text(response)
+    return hint(error) or f"{name} refused the request: {error}"
+
+
+def refused(profile: Profile, secrets: Secrets) -> Dict[str, str]:
+    """The chosen channels that will not take your secrets, each with what to check. Asked before
+    a run: a wrong password is then known in seconds, and costs no job page and none of the
+    Google Jobs quota."""
+    checks = {EMAIL: mailer.check_login, TELEGRAM: _check_telegram, DISCORD: _check_discord}
+    found = {channel: checks[channel](secrets) for channel in profile.notify}
+    return {channel: reason for channel, reason in found.items() if reason}
 
 
 def _send_each(profile: Profile, senders: Dict[str, Callable[[], bool]]) -> Dict[str, bool]:

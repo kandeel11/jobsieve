@@ -239,6 +239,25 @@ def write_delivery_summary(sent: Dict[str, bool]) -> None:
         f.write(f"\n- Sent by: {notify.summary(sent)}\n")
 
 
+def on_run_page(level: str, message: str) -> None:
+    """Print a message, on GitHub also at the top of the run's page: few people open the log."""
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        print(f"::{level}::{message}")
+    else:
+        print(f"[{'WARN' if level == 'warning' else 'ERROR'}] {message}")
+
+
+def can_send(profile: Profile, secrets: Secrets) -> bool:
+    """False when no chosen channel takes your secrets: the run stops there."""
+    refused = notify.refused(profile, secrets)
+    stops = len(refused) == len(profile.notify)
+    for channel, reason in refused.items():
+        on_run_page("error" if stops else "warning", f"{notify.NAMES[channel]}: {reason}")
+    if stops:
+        print("[ERROR] Nothing could be sent, so no job was fetched. Correct the secret and run it again.")
+    return not stops
+
+
 def parse_args(argv: Optional[List[str]]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="jobsieve", description="Fetch new jobs, keep the ones that fit you, send them to you.")
     parser.add_argument("--profile", type=Path, default=Path("profile.yml"), help="Your profile (default: profile.yml)")
@@ -269,8 +288,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     missing = notify.missing_secrets(profile, secrets)
     if not args.dry_run and missing:
         names = " and ".join([", ".join(missing[:-1]), missing[-1]] if len(missing) > 1 else missing)
-        print(f"[ERROR] {names} must be set (repository secrets, or .env on your machine): profile.yml "
-              f"sends your jobs by {', '.join(profile.notify)}. Use --dry-run to try it without sending.")
+        on_run_page("error", f"{names} must be set (repository secrets, or .env on your machine): profile.yml "
+                             f"sends your jobs by {', '.join(profile.notify)}. Use --dry-run to try it without sending.")
+        return 1
+
+    if not args.dry_run and not can_send(profile, secrets):
         return 1
 
     now_local = local_now(profile.home.timezone)
@@ -330,6 +352,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"[DRY-RUN] {len(outcome.matched)} jobs would be sent. Preview: {preview}")
         return 0
 
+    unsent = False
     if outcome.matched:
         subject = digest.subject(outcome.matched, day)
         sent = notify.send_digest(profile, secrets, digest, outcome.matched, ctx.health, run_time, subject, companies)
@@ -363,6 +386,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                 seen["meta"]["last_email_date"] = today
                 if kind == "alert":
                     seen["meta"]["last_alert_at"] = now_utc.isoformat()
+            else:
+                unsent = True
+                on_run_page("error", "No new job this run, and the message that says so could not be sent. "
+                                     "The log says why.")
 
     # From here on the run sent what it had to. A repeat is remembered only now: after a failed
     # send, the job it repeats may be a listing of this run that never went out.
@@ -376,4 +403,4 @@ def main(argv: Optional[List[str]] = None) -> int:
     learn_from_run(meta, profile, candidates, outcome.matched, ctx.search_logs)
     write_yield_summary(meta)
     store.save(seen, seen_path, now_utc)
-    return 0
+    return 1 if unsent else 0

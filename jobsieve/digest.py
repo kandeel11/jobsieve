@@ -6,7 +6,7 @@ an Arabic email are wrapped as left-to-right, or "2 days ago" is drawn as "ago d
 
 import datetime
 import html
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from jobsieve import company_list
 from jobsieve.profile import Profile
@@ -24,6 +24,10 @@ MESH, MESH_SOFT, PASS, PASS_SOFT = "#a7bfb5", "#dfe9e3", "#f2b705", "#fdf1c7"
 CAUGHT, CAUGHT_SOFT = "#8c5a7a", "#f4ecf1"
 
 ALERT_COOLDOWN_HOURS = 24
+
+# Gmail hides the end of a message over 102 KB behind a link. A card is about 3 KB, so past some
+# thirty jobs the ones with the lowest scores become lines of about 1 KB.
+MAX_HTML_BYTES = 95_000
 
 # The group of entry-level jobs that name no stack, shown and counted after the others.
 MAYBE = "maybe"
@@ -187,6 +191,14 @@ class Digest:
   </tr>
 </table>"""
 
+    def job_line(self, job: Job) -> str:
+        """A job in a line instead of a card, for a digest too long for Gmail."""
+        facts = f'{job.get("match_score", 0)} / {self.years_label(job)}'
+        return (f'<div dir="ltr" style="padding:9px 4px;border-bottom:1px solid {MESH_SOFT};font-size:14px;line-height:20px;text-align:left;">'
+                f'<a href="{_esc(job["url"])}" target="_blank" style="color:{INK};font-weight:600;">{_esc(job["title"])}</a><br>'
+                f'<span style="font-size:12px;line-height:18px;color:{INK_2};">{_esc(job["company"])} / {_esc(job.get("location") or "Remote")} / '
+                f'<span dir="{self.t["dir"]}">{_esc(facts)}</span></span></div>')
+
     def footer_text(self) -> str:
         skills = ", ".join(self.profile.highlight_skills)
         return self.text("footer", skills=self.text("footer_skills", skills=skills) if skills else "")
@@ -280,6 +292,17 @@ class Digest:
 
     def html(self, jobs: List[Job], run_time: str, health: SourceHealth,
              companies: Sequence[Dict[str, Any]] = ()) -> str:
+        """The digest, with as many of the best jobs on cards as Gmail shows whole."""
+        best_first = sorted(jobs, key=lambda job: -job.get("match_score", 0))
+        page = ""
+        for cards in range(len(jobs), -1, -1):
+            page = self._page(jobs, {id(job) for job in best_first[:cards]}, run_time, health, companies)
+            if len(page.encode("utf-8")) <= MAX_HTML_BYTES:
+                break
+        return page
+
+    def _page(self, jobs: List[Job], on_cards: Set[int], run_time: str, health: SourceHealth,
+              companies: Sequence[Dict[str, Any]]) -> str:
         found = dict(groups(jobs))
         tally = [r for r in REGION_ORDER if r == REGION_HOME or (r == REGION_REMOTE and self.profile.remote)
                  or (r == REGION_RELOCATION and self.profile.relocate_to)]
@@ -297,7 +320,8 @@ class Digest:
         sections: List[str] = []
         for group, group_jobs in found.items():
             sections.append(self._section_heading(self.html_text("heading_" + group), len(group_jobs)))
-            sections.extend(self.job_card(job) for job in group_jobs)
+            sections.extend(self.job_card(job) for job in group_jobs if id(job) in on_cards)
+            sections.extend(self.job_line(job) for job in group_jobs if id(job) not in on_cards)
 
         problems = ""
         if health.problems:

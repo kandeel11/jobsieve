@@ -1,5 +1,6 @@
 """No test reaches Telegram, Discord, Gmail or GitHub: each way out is replaced by a refusal, and
-a test that sends, or reads the inbox or a release, puts its own stand-in over it.
+a test that sends, or reads the inbox or a release, puts its own stand-in over it. A whole run
+finds its secrets good; the tests of that check use the real one (tests/test_check_secrets.py).
 
 pytest.fail and not an exception: the code under test catches exceptions, so that one broken
 channel or source does not stop the others, and would hide the refusal."""
@@ -16,6 +17,8 @@ def no_real_sending(monkeypatch):
         pytest.fail("a test tried to send for real")
 
     monkeypatch.setattr(notify.requests, "post", refuse)
+    monkeypatch.setattr(notify.requests, "get", refuse)
+    monkeypatch.setattr(notify, "refused", lambda profile, secrets: {})
     monkeypatch.setattr(mailer.smtplib, "SMTP_SSL", refuse)
 
     def refuse_inbox(*args, **kwargs):

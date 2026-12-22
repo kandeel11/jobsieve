@@ -122,8 +122,10 @@ If you change your Google password, Google revokes every App Password: create a 
 and update `GMAIL_APP_PASSWORD`.
 
 With more than one channel, a job counts as sent once it reached you on any of them, so it
-is never sent twice; a channel that failed is named in the run's log and summary. A run
-fails only when nothing could be sent at all.
+is never sent twice; a channel that failed is named in the run's log and summary.
+
+Each run first checks that your channels take their secrets. When none does, it stops before
+reading any job, and the top of its page on GitHub says which secret to check.
 
 ### Exact times (optional)
 
