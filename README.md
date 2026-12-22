@@ -30,6 +30,11 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
   you**, and **countries you would move to**. Each job has a score out of 100, the years of
   experience it asks for, and the skills it mentions that you have.
 - On a quiet day, one short "nothing new" email, so you know it ran (you can turn it off).
+- For a junior: entry-level jobs in your country whose ad names no stack come in a group of
+  their own, after the jobs for your stack, and are counted apart.
+- About once a week, a list of **companies in your country that hire for your stack or role**.
+  Their ads asked for another level, so you were not sent them, but they show who to send your
+  CV to. Each comes with a search for its careers page and one for its recruiters.
 - An alert when a source stops working, instead of silence.
 - English or Arabic.
 - By **email**, on **Telegram** or on **Discord**: pick one or more. The email is the full
@@ -176,6 +181,7 @@ What to expect:
 | `linkedin` | also read LinkedIn's public job search. Read the warning at the top first | `false` |
 | `inbox_alerts` | also read the job alerts that Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor email you: see [Job alerts from your inbox](#job-alerts-from-your-inbox-optional) | `false` |
 | `quiet_hours` | no "nothing new" message at night: a scheduled run that starts between 00:00 and 07:00 your time and finds nothing sends nothing. Jobs that match are sent at any hour. `false` turns it off | `true` |
+| `company_list` | about once a week, end a message with companies in your country that hire for your stack or role at another level. It needs three new ones, and never comes as a message of its own | `true` |
 | `extra_search_terms` | more searches in your country, e.g. `["Blazor"]` | `[]` |
 | `exclude_companies` | companies you never want to see | `[]` |
 | `also_accept_stacks` | other stacks or roles whose jobs you accept, e.g. `[frontend]` or `[qa]` | `[]` |
@@ -212,12 +218,13 @@ Four gates, then a score.
 2. **Stack.** Your stack in the title, or a developer title whose description really
    asks for it: your stack named once in a list of several ("Java, C#, .NET or Node.js")
    does not count. For a junior, an entry-level developer job in your country that names
-   no stack is kept as a low-score "possible" lead.
+   no stack is kept as a low-score lead, in the "Worth a look" group.
 3. **Location.** In your country; in a country you would move to, unless it is for
    nationals or people already living there; remote only when the text says it is open
    to your country, your region or anywhere. "Remote, US only" and "anywhere in Brazil"
    do not count.
-4. **Years.** A job asking for more than `max_years_experience` is skipped.
+4. **Years.** A job asking for more than `max_years_experience` is skipped. Years are read in
+   English and Arabic.
 
 **Roles** are judged on the title. "Scrum Master" or "Junior QA Engineer" passes;
 "Construction Project Manager", "QC Engineer - Food Production" or a drug company's brand

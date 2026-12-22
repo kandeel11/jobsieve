@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 import requests
 
-from jobsieve import notify, same_job, search_order, store
+from jobsieve import company_list, notify, same_job, search_order, store
 from jobsieve.catalog import load_catalog
 from jobsieve.digest import Digest, quiet_report_kind
 from jobsieve.profile import Profile, ProfileError, Secrets, load_profile, years_warning
@@ -118,6 +118,8 @@ def judge(candidates: List[Job], sieve: Sieve, seen: store.Seen, session: reques
                 # Worth remembering only when judging it cost a request; the rest is free to redo.
                 if fetched:
                     store.remember_rejected(seen, job, result.reason, now_iso)
+            if sieve.profile.company_list and company_list.is_lead(sieve, job, description, result.reason):
+                company_list.remember(seen["companies"], sieve.profile, job, now_iso)
             print(f"  [SKIP] {job['title']} @ {job['company']} ({job['location']}) -> {result.reason}")
             continue
 
@@ -284,16 +286,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
 
     digest = Digest(profile)
+    companies = company_list.due(seen["companies"], meta, sieve, now_local.date())
+    if profile.company_list:
+        print(f"[INFO] {len(company_list.waiting(seen['companies'], sieve))} companies in {profile.home.name} that hire for "
+              f"{profile.stack.label} are waiting to be listed; this message lists {len(companies)}.")
     if args.dry_run:
         preview = args.data_dir / "latest_digest.html"
         preview.parent.mkdir(parents=True, exist_ok=True)
-        preview.write_text(digest.html(outcome.matched, run_time, ctx.health), encoding="utf-8")
+        preview.write_text(digest.html(outcome.matched, run_time, ctx.health, companies), encoding="utf-8")
         print(f"[DRY-RUN] {len(outcome.matched)} jobs would be sent. Preview: {preview}")
         return 0
 
     if outcome.matched:
-        subject = digest.subject(len(outcome.matched), day)
-        sent = notify.send_digest(profile, secrets, digest, outcome.matched, ctx.health, run_time, subject)
+        subject = digest.subject(outcome.matched, day)
+        sent = notify.send_digest(profile, secrets, digest, outcome.matched, ctx.health, run_time, subject, companies)
         write_delivery_summary(sent)
         if not any(sent.values()):
             print("[WARN] Nothing was sent, so these jobs will be tried again next run.")
@@ -305,6 +311,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                   f"so they will not be sent again.")
         for job in outcome.matched:
             store.remember_sent(seen, job, now_utc.isoformat())
+        company_list.mark_shown(companies, meta, now_local.date())
         seen["meta"]["last_email_date"] = today
     else:
         print("[INFO] No new matching jobs this run.")
@@ -318,7 +325,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                                                     profile.daily_report)
         if kind:
             subject, body = digest.quiet_report(kind, ctx.health, outcome.stats, outcome.reasons, run_time, day)
-            if any(notify.send_report(profile, secrets, subject, body).values()):
+            if any(notify.send_report(profile, secrets, digest, subject, body, companies).values()):
+                company_list.mark_shown(companies, meta, now_local.date())
                 seen["meta"]["last_email_date"] = today
                 if kind == "alert":
                     seen["meta"]["last_alert_at"] = now_utc.isoformat()

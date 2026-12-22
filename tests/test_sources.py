@@ -3,7 +3,7 @@
 import datetime
 
 from jobsieve.sieve import REGION_HOME, REGION_RELOCATION, REGION_REMOTE
-from jobsieve.sources import base, company_boards, google_jobs, linkedin, remote_boards, talent
+from jobsieve.sources import base, collect, company_boards, google_jobs, linkedin, remote_boards, talent
 from jobsieve.sources.base import STATUS_FAILED, STATUS_OK, STATUS_PARTIAL, STATUS_SKIPPED, SourceHealth
 from tests.helpers import fixture_json, fixture_text, make_context, make_sieve
 
@@ -346,7 +346,7 @@ def test_company_boards_report_each_source(monkeypatch):
     monkeypatch.setattr(base, "http_get", fake_get)
     monkeypatch.setattr(base, "pause", lambda seconds: None)
     ctx = make_context()
-    jobs = company_boards.scrape(ctx)
+    jobs = [job for _, scrape in company_boards.BOARDS for job in scrape(ctx)]
     assert len({j["id"] for j in jobs}) == len(jobs)
     statuses = {entry["name"]: entry["status"] for entry in ctx.health.entries}
     assert statuses == {"Workable": STATUS_OK, "Greenhouse": STATUS_FAILED, "Ashby": STATUS_PARTIAL,
@@ -445,3 +445,42 @@ def test_google_jobs_without_a_key_is_skipped():
     ctx = make_context()
     assert google_jobs.scrape(ctx) == []
     assert ctx.health.entries[0]["status"] == STATUS_SKIPPED
+
+
+# ------------------------------------------------------------------ one source that breaks
+
+def test_a_source_that_breaks_does_not_cost_you_the_others(monkeypatch, capsys):
+    """A site that changes its answer can break its reader. The run goes on without it, and it
+    is reported by name, with the place in the code and not the error's text."""
+    def breaks(ctx, *args):
+        raise KeyError("https://example.com/?key=not-a-real-secret")
+
+    def works(name):
+        def scrape(ctx, *args):
+            ctx.health.record(name, STATUS_OK, 1)
+            return [base.job(name, f"{name}:1", "1", ".NET Developer", "Acme", "Cairo, Egypt", "https://example.com/1")]
+        return scrape
+
+    monkeypatch.setattr(talent, "scrape", breaks)
+    monkeypatch.setattr(remote_boards, "REMOTE_ONLY", [("Remotive", breaks), ("Himalayas", works("Himalayas"))])
+    monkeypatch.setattr(remote_boards, "scrape_arbeitnow", works("Arbeitnow"))
+    monkeypatch.setattr(company_boards, "BOARDS", [("Workable", breaks), ("Ashby", works("Ashby"))])
+    ctx = make_context()
+    jobs = collect(ctx, session=None, google_skip_reason="skipped this run")
+    assert [job["source"] for job in jobs] == ["Himalayas", "Arbeitnow", "Ashby"]
+    assert [entry["name"] for entry in ctx.health.failures] == ["Talent.com", "Remotive", "Workable"]
+    assert ctx.health.failures[0]["note"].startswith("KeyError in test_sources.py:")
+    assert "not-a-real-secret" not in capsys.readouterr().out
+    assert not ctx.health.all_failed
+
+
+def test_every_source_is_reported_once_and_by_its_own_name(monkeypatch):
+    """Each real reader runs against a site that answers nothing."""
+    monkeypatch.setattr(base, "http_get", lambda url, **kwargs: (None, "HTTP 503"))
+    monkeypatch.setattr(base, "pause", lambda seconds: None)
+    ctx = make_context()
+    assert collect(ctx, session=None) == []
+    names = [entry["name"] for entry in ctx.health.entries]
+    assert names == ["LinkedIn", "Talent.com", "Remotive", "RemoteOK", "WeWorkRemotely", "Himalayas", "Arbeitnow",
+                     "Workable", "Greenhouse", "Ashby", "SmartRecruiters", "Inbox alerts", "Google Jobs"]
+    assert not any("Error in" in entry["note"] for entry in ctx.health.entries)

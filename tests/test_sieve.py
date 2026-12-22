@@ -689,3 +689,79 @@ def test_a_developer_who_also_takes_qa_keeps_a_testing_entry_lead():
     both = make_sieve(also_accept_stacks=["qa"])
     assert both.is_open_entry_role("Junior Software Engineer", QC_ENGINEER_DESC)[0]
     assert both.is_title_acceptable("Junior SDET")[0]
+
+
+# ------------------------------------------------------------------ Arabic listings
+
+# Real listing (Riyadh, LinkedIn, 2026-12-15), refused for the wrong reason: the Arabic "and" is
+# stuck to ASP.NET, and the years are a range.
+ARABIC_BACKEND_DESC = (
+    "المسؤوليات تطوير الخدمات الخلفية باستخدام C# وASP.NET Core. تصميم وتطوير واجهات REST APIs وضمان "
+    "تكاملها مع الأنظمة الأخرى. تصميم وإدارة قواعد البيانات وتحسين أدائها باستخدام PostgreSQL. "
+    "المؤهلات المطلوبة بكالوريوس في علوم الحاسب أو هندسة البرمجيات أو تخصص ذي صلة. "
+    "خبرة عملية من 5 إلى 10 سنوات في تطوير الواجهات الخلفية. إجادة C# وASP.NET Core وEntity Framework "
+    "Core وSQL وPostgreSQL. خبرة في Git وDocker وCI/CD والاختبارات الآلية."
+)
+ARABIC_BACKEND_TITLE = "مطور الواجهات الخلفية Backend Developer"
+
+
+def test_arabic_and_stuck_to_a_technology_does_not_hide_it():
+    sieve = make_sieve()
+    assert set(sieve.stack_families(ARABIC_BACKEND_DESC)) == {"csharp", "aspnet", "efcore"}
+    assert sieve.is_stack_role(ARABIC_BACKEND_TITLE, ARABIC_BACKEND_DESC)[0]
+    assert sieve.mentions_stack("مطور برمجيات", "خبرة في SQL وC# وGit")
+    assert sieve.title_names_stack("مطور ويب وASP.NET")
+    # The same letter hides every stack, not only .NET.
+    python = make_sieve(stack="python", highlight_skills=[])
+    assert python.stack_families("إجادة SQL وPython وGit")
+
+
+def test_arabic_listing_is_refused_for_its_years_not_for_its_stack():
+    result = make_sieve().evaluate(ARABIC_BACKEND_TITLE, "Acme", "Riyadh, Saudi Arabia", ARABIC_BACKEND_DESC)
+    assert not result.accepted
+    assert result.reason == "Asks for 5+ years of experience"
+
+
+def test_the_same_arabic_listing_for_a_junior_passes_with_its_skills():
+    junior = ARABIC_BACKEND_DESC.replace("من 5 إلى 10 سنوات", "من سنة إلى 3 سنوات") + " معرفة بـAngular."
+    result = make_sieve().evaluate(ARABIC_BACKEND_TITLE, "Acme", "Riyadh, Saudi Arabia", junior)
+    assert result.accepted
+    assert result.min_years == 1
+    assert "Angular" in result.skills
+
+
+@pytest.mark.parametrize("text, years", [
+    ("خبرة من 10 إلى 15 سنة", 10),
+    ("خبرة 5-7 سنوات", 5),
+    ("خبرة خمس سنوات", 5),
+    ("خبرة ثلاثة أعوام", 3),
+    ("خبرة ثمانية سنوات", 8),
+    ("خبرة ٥ سنوات", 5),
+    ("الخبرة المطلوبة: 3 - 5 سنوات", 3),
+    ("سنوات الخبرة: 5", 5),
+    ("خبرة في ASP.NET Core لا تقل عن أربع سنوات", 4),
+    ("خبرة سنتين", 2),
+    ("سنة خبرة على الأقل", 1),
+    ("5 سنوات خبرة في C# و 3 سنوات في Angular", 5),
+])
+def test_arabic_years_are_read(text, years):
+    assert extract_min_years_required(text) == years
+
+
+@pytest.mark.parametrize("text", [
+    "خبرة في البرمجة. العمر من 22 إلى 30 سنة",  # an age
+    "لدينا خبرة 8 سنوات في السوق",               # the company's own
+    "خبرة في 4 مشاريع",
+    "خبرة عامة في البرمجة",
+    "خبرة من عام 2020",
+    "لا يشترط خبرة",
+])
+def test_arabic_text_that_asks_for_no_years(text):
+    assert extract_min_years_required(text) is None
+
+
+def test_a_security_role_is_not_an_entry_level_lead():
+    """Sent on 2026-11-19 to a junior .NET developer in Egypt."""
+    ok, reason = make_sieve().is_title_acceptable("Cyber Security I Identity and Access Management Engineer, Cairo, Egypt")
+    assert not ok
+    assert reason == "Different kind of role: 'cyber security'"

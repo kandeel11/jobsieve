@@ -380,12 +380,13 @@ def test_the_profile_turns_it_on_and_leaves_it_off_by_default():
 
 def test_it_is_skipped_unless_the_profile_turns_it_on(monkeypatch):
     for module, name in ((linkedin, "scrape"), (talent, "scrape"), (remote_boards, "scrape_arbeitnow"),
-                         (company_boards, "scrape"), (google_jobs, "scrape")):
+                         (google_jobs, "scrape")):
         monkeypatch.setattr(module, name, lambda *args, **kwargs: [])
     monkeypatch.setattr(remote_boards, "REMOTE_ONLY", [])
+    monkeypatch.setattr(company_boards, "BOARDS", [])
 
     def read(*args, **kwargs):
-        raise AssertionError("the inbox was opened")
+        pytest.fail("the inbox was opened")
     monkeypatch.setattr(inbox_alerts, "read_messages", read)
     ctx = make_context()
     assert collect(ctx, session=None) == []
@@ -395,7 +396,7 @@ def test_it_is_skipped_unless_the_profile_turns_it_on(monkeypatch):
 
 def test_without_the_gmail_secrets_it_says_which_ones_are_missing(monkeypatch):
     def read(*args, **kwargs):
-        raise AssertionError("the inbox was opened")
+        pytest.fail("the inbox was opened")
     monkeypatch.setattr(inbox_alerts, "read_messages", read)
     ctx = _context()
     assert inbox_alerts.scrape(ctx) == []

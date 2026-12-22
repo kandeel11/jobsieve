@@ -1,5 +1,8 @@
 """No test reaches Telegram, Discord or Gmail: each way out is replaced by a refusal, and a
-test that sends, or reads the inbox, puts its own stand-in over it."""
+test that sends, or reads the inbox, puts its own stand-in over it.
+
+pytest.fail and not an exception: the code under test catches exceptions, so that one broken
+channel or source does not stop the others, and would hide the refusal."""
 
 import pytest
 
@@ -10,12 +13,12 @@ from jobsieve.sources import inbox_alerts
 @pytest.fixture(autouse=True)
 def no_real_sending(monkeypatch):
     def refuse(*args, **kwargs):
-        raise AssertionError("a test tried to send for real")
+        pytest.fail("a test tried to send for real")
 
     monkeypatch.setattr(notify.requests, "post", refuse)
     monkeypatch.setattr(mailer.smtplib, "SMTP_SSL", refuse)
 
     def refuse_inbox(*args, **kwargs):
-        raise AssertionError("a test tried to open a real inbox")
+        pytest.fail("a test tried to open a real inbox")
 
     monkeypatch.setattr(inbox_alerts.imaplib, "IMAP4_SSL", refuse_inbox)

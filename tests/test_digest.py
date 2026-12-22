@@ -2,7 +2,7 @@ import datetime
 
 import pytest
 
-from jobsieve.digest import Digest, quiet_report_kind
+from jobsieve.digest import MAYBE, Digest, quiet_report_kind
 from jobsieve.sieve import REGION_HOME, REGION_RELOCATION, REGION_REMOTE
 from jobsieve.sources.base import STATUS_FAILED, STATUS_OK, SourceHealth
 from jobsieve.texts import TEXTS, rejection_group
@@ -39,22 +39,29 @@ def test_digest_html_has_every_job_in_its_group(language):
     digest = Digest(make_profile(email_language=language))
     page = digest.html(JOBS, "2026-11-13 09:20", _health())
     assert f'lang="{language}"' in page
-    positions = [page.index(digest.heading(r) + "</td>") for r in (REGION_HOME, REGION_REMOTE, REGION_RELOCATION)]
+    positions = [page.index(digest.html_text("heading_" + g) + "</td>")
+                 for g in (REGION_HOME, REGION_REMOTE, REGION_RELOCATION, MAYBE)]
     assert positions == sorted(positions)
     for job in JOBS:
         assert job["url"].replace("&", "&amp;") in page
     assert "Beta &lt;Labs&gt;" in page  # escaped
     assert ">LinkedIn</strong> 51" in page
-    assert digest.headline(4) in page
+    assert digest.headline(JOBS) in page
 
 
 def test_headline_counts_in_both_languages():
-    assert Digest(make_profile()).headline(1) == "1 job got through for you"
-    assert Digest(make_profile()).headline(12) == "12 jobs got through for you"
+    sure, maybe = JOBS[0], JOBS[1]
+    english = Digest(make_profile())
+    assert english.headline([sure]) == "1 job got through for you"
+    assert english.headline([sure] * 12) == "12 jobs got through for you"
+    assert english.headline([maybe]) == "1 job worth a look"
+    assert english.headline([maybe] * 2) == "2 jobs worth a look"
     arabic = Digest(make_profile(email_language="ar"))
-    assert arabic.headline(2) == "وظيفتان اجتازتا الفلترة"
-    assert arabic.headline(4) == "4 وظائف اجتازت الفلترة"
-    assert arabic.headline(15) == "15 وظيفة اجتازت الفلترة"
+    assert arabic.headline([sure] * 2) == "وظيفتان اجتازتا الفلترة"
+    assert arabic.headline([sure] * 4) == "4 وظائف اجتازت الفلترة"
+    assert arabic.headline([sure] * 15) == "15 وظيفة اجتازت الفلترة"
+    assert arabic.headline([maybe] * 2) == "وظيفتان قد تناسبانك"
+    assert arabic.headline([maybe] * 3) == "3 وظائف قد تناسبك"
 
 
 def test_your_highlight_skills_come_first_and_are_marked():
@@ -117,8 +124,41 @@ def test_plain_text_lists_jobs_with_links():
     assert "(the ad does not name the stack)" in text
 
 
-def test_subject():
-    assert Digest(make_profile()).subject(4, "13/11") == "🎯 4 new .NET jobs (13/11)"
+def test_the_subject_counts_the_jobs_that_name_no_stack_apart():
+    sure, maybe = JOBS[0], JOBS[1]
+    english = Digest(make_profile())
+    assert english.subject([sure] * 4, "13/11") == "🎯 4 new .NET jobs (13/11)"
+    assert english.subject([sure], "13/11") == "🎯 1 new .NET job (13/11)"
+    assert english.subject(JOBS, "13/11") == "🎯 3 new .NET jobs + 1 worth a look (13/11)"
+    assert english.subject([maybe], "13/11") == "🔎 1 job worth a look (13/11)"
+    arabic = Digest(make_profile(email_language="ar"))
+    assert arabic.subject([sure], "13/11") == "🎯 وظيفة .NET جديدة (13/11)"
+    assert arabic.subject([sure] * 2, "13/11") == "🎯 وظيفتا .NET جديدتان (13/11)"
+    assert arabic.subject(JOBS, "13/11") == "🎯 3 وظائف .NET جديدة + 1 قد تناسبك (13/11)"
+    assert arabic.subject([sure] * 11, "13/11") == "🎯 11 وظيفة .NET جديدة (13/11)"
+    assert arabic.subject([maybe], "13/11") == "🔎 وظيفة واحدة قد تناسبك (13/11)"
+
+
+def test_a_job_that_names_no_stack_is_not_counted_with_your_country():
+    digest = Digest(make_profile())
+    page = digest.html(JOBS, "now", _health())
+    assert page.count("Worth a look") == 2  # its tally cell and its heading
+    assert page.index("Junior .NET Developer") < page.index("C# Developer") < page.index("Backend Engineer, New Grad")
+    text = digest.plain_text("subject", JOBS, _health())
+    assert "4. Backend Engineer, New Grad - Beta <Labs> (Egypt (remote)) [54]" in text
+    # Nothing to tell apart: no empty group.
+    assert "Worth a look" not in digest.html(JOBS[:1], "now", _health())
+
+
+def test_the_stack_name_in_an_arabic_heading_reads_left_to_right():
+    page = Digest(make_profile(email_language="ar")).html(JOBS, "now", _health())
+    assert 'لا يذكر <span dir="ltr" style="unicode-bidi:isolate;">.NET</span>)</td>' in page
+
+
+def test_the_email_uses_no_negative_margin():
+    # Gmail drops them, and the tally then sits 16px off the headline.
+    for language in ("en", "ar"):
+        assert ":-" not in Digest(make_profile(email_language=language)).html(JOBS, "now", _health())
 
 
 # ------------------------------------------------------------------ a run with nothing new

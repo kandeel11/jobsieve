@@ -111,26 +111,32 @@ def _read_all(ctx: Context, name: str, requests_list: List[Tuple[str, str, Parse
     return jobs
 
 
-def scrape(ctx: Context) -> List[Job]:
+def scrape_workable(ctx: Context) -> List[Job]:
     workable = [
         (f"{s.keywords} / {s.country.name}",
          "https://jobs.workable.com/api/v1/jobs?" + urlencode({"query": s.keywords, "location": s.country.name, "day_range": 7}),
          lambda data: parse_workable(data, ctx))
         for s in plan.workable_searches(ctx.profile)
     ]
-    boards = plan.company_boards(ctx.profile)
+    return _read_all(ctx, "Workable", workable)
+
+
+def scrape_greenhouse(ctx: Context) -> List[Job]:
     greenhouse = [
         (board, f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true",
          lambda data, board=board: parse_greenhouse(data, board, ctx))
-        for board in boards["greenhouse"]
+        for board in plan.company_boards(ctx.profile)["greenhouse"]
     ]
+    return _read_all(ctx, "Greenhouse", greenhouse)
+
+
+def scrape_ashby(ctx: Context) -> List[Job]:
     ashby = [
         (board, f"https://api.ashbyhq.com/posting-api/job-board/{board}",
          lambda data, board=board: parse_ashby(data, board, ctx))
-        for board in boards["ashby"]
+        for board in plan.company_boards(ctx.profile)["ashby"]
     ]
-    return (_read_all(ctx, "Workable", workable) + _read_all(ctx, "Greenhouse", greenhouse)
-            + _read_all(ctx, "Ashby", ashby) + scrape_smartrecruiters(ctx))
+    return _read_all(ctx, "Ashby", ashby)
 
 
 # ------------------------------------------------------------------ SmartRecruiters
@@ -213,3 +219,7 @@ def scrape_smartrecruiters(ctx: Context) -> List[Job]:
             base.pause(0.5)
     ctx.health.record_requests("SmartRecruiters", len(jobs), errors, total, unit="pages")
     return jobs
+
+
+BOARDS = [("Workable", scrape_workable), ("Greenhouse", scrape_greenhouse), ("Ashby", scrape_ashby),
+          ("SmartRecruiters", scrape_smartrecruiters)]

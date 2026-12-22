@@ -1,4 +1,5 @@
-"""data/seen_jobs.json: the jobs already sent, their repeats, the ones turned down, and a few dates.
+"""data/seen_jobs.json: the jobs already sent, their repeats, the ones turned down, the
+companies that hire for your stack or role (company_list.py), and a few dates.
 
 The workflow commits this file after every run, so a job is never emailed twice and a job
 that cost a request to judge is not fetched again for a while.
@@ -11,6 +12,10 @@ from typing import Any, Dict
 
 SENT_RETENTION_DAYS = 90
 REJECTED_RETENTION_DAYS = 14
+# A company is remembered this long after its last ad. The cap keeps the file small where there
+# are many (the file is committed after every run).
+COMPANY_RETENTION_DAYS = 120
+MAX_COMPANIES = 300
 
 Seen = Dict[str, Any]
 
@@ -23,7 +28,7 @@ def load(path: Path) -> Seen:
         except (OSError, ValueError) as exc:
             print(f"[WARN] Could not read {path.name} ({exc}), starting fresh.")
             data = {}
-    for key in ("ids", "signatures", "rejected", "meta"):
+    for key in ("ids", "signatures", "rejected", "companies", "meta"):
         if not isinstance(data.get(key), dict):
             data[key] = {}
     return data
@@ -39,6 +44,9 @@ def prune(seen: Seen, now: datetime.datetime) -> Seen:
     seen["ids"] = keep(seen["ids"], SENT_RETENTION_DAYS)
     seen["signatures"] = keep(seen["signatures"], SENT_RETENTION_DAYS)
     seen["rejected"] = keep(seen["rejected"], REJECTED_RETENTION_DAYS)
+    companies = keep(seen["companies"], COMPANY_RETENTION_DAYS)
+    latest = sorted(companies, key=lambda key: companies[key].get("seen_at", ""), reverse=True)[:MAX_COMPANIES]
+    seen["companies"] = {key: entry for key, entry in companies.items() if key in set(latest)}
     return seen
 
 

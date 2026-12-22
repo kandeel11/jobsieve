@@ -6,8 +6,9 @@ an Arabic email are wrapped as left-to-right, or "2 days ago" is drawn as "ago d
 
 import datetime
 import html
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from jobsieve import company_list
 from jobsieve.profile import Profile
 from jobsieve.sieve import REGION_HOME, REGION_ORDER, REGION_RELOCATION, REGION_REMOTE
 from jobsieve.sources.base import SourceHealth
@@ -24,6 +25,9 @@ CAUGHT, CAUGHT_SOFT = "#8c5a7a", "#f4ecf1"
 
 ALERT_COOLDOWN_HOURS = 24
 
+# The group of entry-level jobs that name no stack, shown and counted after the others.
+MAYBE = "maybe"
+
 LEVEL_NAMES = {
     "en": {"junior": "Junior", "mid": "Mid-level", "senior": "Senior"},
     "ar": {"junior": "مبتدئ", "mid": "متوسط", "senior": "خبير"},
@@ -32,6 +36,18 @@ LEVEL_NAMES = {
 
 def _esc(value: Any) -> str:
     return html.escape(str(value or ""))
+
+
+def split_maybe(jobs: List[Job]) -> Tuple[List[Job], List[Job]]:
+    """(the jobs for your stack, the entry-level ones whose ad names no stack), each in its order."""
+    return [j for j in jobs if not j.get("stack_not_named")], [j for j in jobs if j.get("stack_not_named")]
+
+
+def groups(jobs: List[Job]) -> List[Tuple[str, List[Job]]]:
+    """(group, its jobs) for each group that has any, in the order every message shows them."""
+    sure, maybe = split_maybe(jobs)
+    ordered = [(region, [j for j in sure if j["region"] == region]) for region in REGION_ORDER] + [(MAYBE, maybe)]
+    return [(group, group_jobs) for group, group_jobs in ordered if group_jobs]
 
 
 class Digest:
@@ -73,8 +89,15 @@ class Digest:
 
     # ----------------------------------------------------------------- pieces
 
-    def heading(self, region: str, short: bool = False) -> str:
-        return self.text(("short_" if short else "heading_") + region)
+    def heading(self, group: str, short: bool = False) -> str:
+        """`group` is one of the regions, or MAYBE."""
+        return self.text(("short_" if short else "heading_") + group)
+
+    def counted(self, key: str, n: int, **values: Any) -> str:
+        """The form of a sentence that fits the count: key_one, key_two (Arabic), key_few
+        (Arabic, 3 to 10), or the plain key."""
+        form = {1: "_one", 2: "_two"}.get(n, "_few" if 3 <= n <= 10 else "")
+        return self.text(key + form if key + form in self.t else key, n=n, **values)
 
     def years_label(self, job: Job) -> str:
         years = job.get("min_years")
@@ -188,19 +211,65 @@ class Digest:
         body = "".join(f"<tr>{row}</tr>" for row in rows)
         return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="ltr">{body}</table>'
 
+    # ----------------------------------------------------------------- the companies list
+
+    def company_links(self, company: Dict[str, Any]) -> List[Tuple[str, str]]:
+        """(text, address) of the two searches offered for a company."""
+        country = self.profile.home.name
+        return [(self.text("companies_careers"), company_list.careers_search_url(company["name"], country)),
+                (self.text("companies_recruiters"), company_list.recruiter_search_url(company["name"], country))]
+
+    def companies_html(self, companies: Sequence[Dict[str, Any]]) -> str:
+        if not companies:
+            return ""
+        gap = f'<span style="color:{MESH};padding:0 8px;">/</span>'
+        rows = []
+        for i, company in enumerate(companies):
+            links = gap.join(
+                f'<a href="{_esc(url)}" target="_blank" style="color:{INK};font-size:13px;line-height:18px;font-weight:600;">{_esc(text)}</a>'
+                for text, url in self.company_links(company))
+            rows.append(
+                f'<tr><td style="padding:12px 16px;{f"border-top:1px solid {MESH_SOFT};" if i else ""}">'
+                f'<div dir="ltr" style="font-size:15px;line-height:21px;font-weight:600;color:{INK};text-align:left;">{_esc(company["name"])}</div>'
+                f'<div dir="ltr" style="font-size:13px;line-height:19px;text-align:left;"><a href="{_esc(company["url"])}" target="_blank" style="color:{INK_2};">{_esc(company["title"])}</a></div>'
+                f'<div style="margin:6px 0 0 0;">{links}</div></td></tr>')
+        return (
+            self._section_heading(self.html_text("companies_heading"), len(companies))
+            + f'<p style="margin:0 0 12px 0;font-size:13px;line-height:20px;color:{INK_2};">{self.html_text("companies_note")}</p>'
+            + f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;background:{CARD};border:1px solid {MESH_SOFT};border-radius:14px;margin:0 0 12px 0;">{"".join(rows)}</table>')
+
+    def companies_text(self, companies: Sequence[Dict[str, Any]]) -> List[str]:
+        """Lines for a plain-text message."""
+        if not companies:
+            return []
+        lines = [self.text("companies_heading"), self.text("companies_note"), ""]
+        for company in companies:
+            lines += [f"- {company['name']}: {company['title']}", f"  {company['url']}"]
+            lines += [f"  {text}: {url}" for text, url in self.company_links(company)]
+            lines.append("")
+        return lines
+
     # ----------------------------------------------------------------- the digest
 
-    def subject(self, count: int, day: str) -> str:
-        return self.text("subject", n=count, day=day)
+    def subject(self, jobs: List[Job], day: str) -> str:
+        """Counts the jobs for your stack, and the rest apart:
+        "🎯 2 new .NET jobs + 1 worth a look (13/11)"."""
+        sure, maybe = split_maybe(jobs)
+        if not sure:
+            return self.text("subject_maybe", headline=self.headline(jobs), day=day)
+        more = self.text("subject_more", n=len(maybe)) if maybe else ""
+        return self.counted("subject", len(sure), more=more, day=day)
 
-    def headline(self, count: int) -> str:
-        if count == 1:
-            return self.text("headline_one")
-        if count == 2 and "headline_two" in self.t:
-            return self.text("headline_two")
-        if 3 <= count <= 10 and "headline_few" in self.t:
-            return self.text("headline_few", n=count)
-        return self.text("headline", n=count)
+    def headline(self, jobs: List[Job]) -> str:
+        sure, maybe = split_maybe(jobs)
+        return self.counted("headline", len(sure)) if sure or not maybe else self.counted("maybe", len(maybe))
+
+    def _section_heading(self, title: str, count: int) -> str:
+        """`title` is escaped HTML."""
+        return (
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 12px 0;border-bottom:2px solid {INK};">'
+            f'<tr><td style="padding:0 0 8px 0;font-size:18px;line-height:24px;font-weight:700;color:{INK};text-align:{self.start};">{title}</td>'
+            f'<td style="padding:0 0 8px 0;padding-{self.start}:12px;font-size:13px;line-height:24px;color:{INK_2};text-align:{self.end};">{count}</td></tr></table>')
 
     def level_name(self) -> str:
         return LEVEL_NAMES[self.lang][self.profile.level]
@@ -209,28 +278,26 @@ class Digest:
         """Escaped HTML."""
         return self.html_text("profile_line", level=self.level_name())
 
-    def html(self, jobs: List[Job], run_time: str, health: SourceHealth) -> str:
-        counts = {region: sum(1 for j in jobs if j["region"] == region) for region in REGION_ORDER}
-        regions = [r for r in REGION_ORDER if r == REGION_HOME or (r == REGION_REMOTE and self.profile.remote)
-                   or (r == REGION_RELOCATION and self.profile.relocate_to)]
+    def html(self, jobs: List[Job], run_time: str, health: SourceHealth,
+             companies: Sequence[Dict[str, Any]] = ()) -> str:
+        found = dict(groups(jobs))
+        tally = [r for r in REGION_ORDER if r == REGION_HOME or (r == REGION_REMOTE and self.profile.remote)
+                 or (r == REGION_RELOCATION and self.profile.relocate_to)]
+        tally += [MAYBE] if MAYBE in found else []
         t = self.t
 
+        # The first cell lines up with the headline through its own padding: Gmail drops
+        # negative margins.
         tally_cells = "".join(
-            f'<td valign="top" style="padding:12px 16px;{f"border-{self.start}:1px solid #2c4f47;" if i else ""}">'
-            f'<div style="font-size:22px;line-height:26px;font-weight:700;color:{PASS if counts[r] else MESH};">{counts[r]}</div>'
-            f'<div style="font-size:12px;line-height:16px;color:{MESH};">{_esc(self.heading(r, short=True))}</div></td>'
-            for i, r in enumerate(regions))
+            f'<td valign="top" style="padding:12px 16px;{f"border-{self.start}:1px solid #2c4f47;" if i else f"padding-{self.start}:0;"}">'
+            f'<div style="font-size:22px;line-height:26px;font-weight:700;color:{PASS if g in found else MESH};">{len(found.get(g, []))}</div>'
+            f'<div style="font-size:12px;line-height:16px;color:{MESH};">{_esc(self.heading(g, short=True))}</div></td>'
+            for i, g in enumerate(tally))
 
         sections: List[str] = []
-        for region in REGION_ORDER:
-            region_jobs = [j for j in jobs if j["region"] == region]
-            if not region_jobs:
-                continue
-            sections.append(
-                f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 12px 0;border-bottom:2px solid {INK};">'
-                f'<tr><td style="padding:0 0 8px 0;font-size:18px;line-height:24px;font-weight:700;color:{INK};text-align:{self.start};">{_esc(self.heading(region))}</td>'
-                f'<td style="padding:0 0 8px 0;font-size:13px;line-height:24px;color:{INK_2};text-align:{self.end};">{len(region_jobs)}</td></tr></table>')
-            sections.extend(self.job_card(job) for job in region_jobs)
+        for group, group_jobs in found.items():
+            sections.append(self._section_heading(self.html_text("heading_" + group), len(group_jobs)))
+            sections.extend(self.job_card(job) for job in group_jobs)
 
         problems = ""
         if health.problems:
@@ -254,15 +321,16 @@ class Digest:
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;">
     <tr><td style="background:{INK};border-radius:18px;padding:22px 22px 0 22px;text-align:{self.start};">
       <div dir="ltr" style="font-size:14px;line-height:18px;font-weight:600;color:{MESH};text-align:{self.start};">jobsieve</div>
-      <h1 style="margin:14px 0 4px 0;font-size:28px;line-height:34px;font-weight:700;color:{PAPER};">{_esc(self.headline(len(jobs)))}</h1>
+      <h1 style="margin:14px 0 4px 0;font-size:28px;line-height:34px;font-weight:700;color:{PAPER};">{_esc(self.headline(jobs))}</h1>
       <div style="font-size:14px;line-height:20px;color:{MESH};">{self.profile_line()}<br>{self.ltr(_esc(run_time))}</div>
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 0 0;margin-{self.start}:-16px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 0 0;">
         <tr>{tally_cells}</tr>
       </table>
       <div style="height:16px;line-height:16px;font-size:0;">&nbsp;</div>
     </td></tr>
     <tr><td style="padding:0 4px;">
       {"".join(sections)}
+      {self.companies_html(companies)}
       {problems}
     </td></tr>
     <tr><td style="padding:26px 6px 8px 6px;border-top:1px solid {MESH};">
@@ -278,15 +346,13 @@ class Digest:
 </html>
 """
 
-    def plain_text(self, subject: str, jobs: List[Job], health: SourceHealth) -> str:
+    def plain_text(self, subject: str, jobs: List[Job], health: SourceHealth,
+                   companies: Sequence[Dict[str, Any]] = ()) -> str:
         lines = [subject, "=" * 40, ""]
         idx = 0
-        for region in REGION_ORDER:
-            region_jobs = [j for j in jobs if j["region"] == region]
-            if not region_jobs:
-                continue
-            lines += [self.heading(region), ""]
-            for job in region_jobs:
+        for group, group_jobs in groups(jobs):
+            lines += [self.heading(group), ""]
+            for job in group_jobs:
                 idx += 1
                 lines.append(f"{idx}. {job['title']} - {job['company']} ({job['location'] or 'Remote'}) "
                              f"[{job.get('match_score', 0)}]")
@@ -294,6 +360,7 @@ class Digest:
                 lines.append(f"   {self.years_label(job)}{note}")
                 lines.append(f"   {job['url']}")
                 lines.append("")
+        lines += self.companies_text(companies)
         lines.append(f"{self.text('sources')}: {health.as_text()}")
         return "\r\n".join(lines)
 
