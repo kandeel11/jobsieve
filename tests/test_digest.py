@@ -2,7 +2,7 @@ import datetime
 
 import pytest
 
-from jobsieve.digest import MAYBE, Digest, quiet_report_kind
+from jobsieve.digest import MAX_HTML_BYTES, MAYBE, Digest, quiet_report_kind
 from jobsieve.sieve import REGION_HOME, REGION_RELOCATION, REGION_REMOTE
 from jobsieve.sources.base import STATUS_FAILED, STATUS_OK, SourceHealth
 from jobsieve.texts import TEXTS, rejection_group
@@ -47,6 +47,30 @@ def test_digest_html_has_every_job_in_its_group(language):
     assert "Beta &lt;Labs&gt;" in page  # escaped
     assert ">LinkedIn</strong> 51" in page
     assert digest.headline(JOBS) in page
+
+
+def _many(count):
+    """Jobs with a full card's worth of text, scored from `count` down."""
+    return [{**JOBS[0], "title": f"Junior .NET Developer (Team {n})", "url": f"https://example.com/jobs/{n}", "match_score": count - n,
+             "matched_skills": ["Angular", "EF Core", "SQL Server", "Docker", "Azure", "Git"]} for n in range(count)]
+
+
+@pytest.mark.parametrize("language", ["en", "ar"])
+def test_a_long_digest_stays_under_the_size_gmail_shows_whole(language):
+    # Gmail hides the end of a message over 102 KB: 40 cards were 127 KB.
+    digest, jobs = Digest(make_profile(email_language=language)), _many(100)
+    page = digest.html(jobs, "2026-11-13 09:20", _health())
+    assert len(page.encode("utf-8")) <= MAX_HTML_BYTES < 102 * 1024
+    positions = [page.index(f'href="{job["url"]}"') for job in jobs]  # every job is there, best first
+    assert positions == sorted(positions)
+    cards = page.count(digest.text("open_job"))
+    assert 5 < cards < 35  # the best on cards, the rest as lines with their score and years
+    assert f'{jobs[-1]["match_score"]} / {digest.years_label(jobs[-1])}' in page
+
+
+def test_a_usual_digest_has_every_job_on_a_card():
+    digest = Digest(make_profile())
+    assert digest.html(_many(25), "2026-11-13 09:20", _health()).count(digest.text("open_job")) == 25
 
 
 def test_headline_counts_in_both_languages():
