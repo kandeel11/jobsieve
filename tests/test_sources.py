@@ -2,6 +2,7 @@
 
 import datetime
 
+from jobsieve.profile import Secrets
 from jobsieve.sieve import REGION_HOME, REGION_RELOCATION, REGION_REMOTE
 from jobsieve.sources import base, collect, company_boards, google_jobs, linkedin, remote_boards, talent
 from jobsieve.sources.base import STATUS_FAILED, STATUS_OK, STATUS_PARTIAL, STATUS_SKIPPED, SourceHealth
@@ -445,6 +446,27 @@ def test_google_jobs_without_a_key_is_skipped():
     ctx = make_context()
     assert google_jobs.scrape(ctx) == []
     assert ctx.health.entries[0]["status"] == STATUS_SKIPPED
+
+
+def test_google_jobs_asks_for_the_week_on_a_first_run(monkeypatch):
+    # The API takes all, today, 3days, week or month.
+    def asked(hours):
+        params = []
+        monkeypatch.setattr(base, "http_get", lambda url, **kw: params.append(kw["params"]) or (_Resp({"data": {"jobs": []}}), ""))
+        ctx = make_context(lookback_hours=hours)
+        ctx.secrets = Secrets(jsearch_key="not-a-real-key")
+        google_jobs.scrape(ctx)
+        return {p["date_posted"] for p in params}
+    assert asked(24) == {"3days"}
+    assert asked(168) == {"week"}
+
+
+def test_boards_keep_jobs_up_to_a_day_older_than_the_look_back():
+    def days_kept(hours):
+        ctx = make_context(lookback_hours=hours)
+        return (ctx.now - ctx.cutoff) / datetime.timedelta(days=1)
+    assert days_kept(24) == 2
+    assert days_kept(168) == 8  # a first run, not two weeks
 
 
 # ------------------------------------------------------------------ one source that breaks

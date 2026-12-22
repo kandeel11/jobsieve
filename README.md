@@ -114,9 +114,9 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
    | `JSEARCH_RAPIDAPI_KEY` | Google Jobs: your RapidAPI key |
 
 5. **Start it.** Open the **Actions** tab, enable workflows if GitHub asks, pick
-   **jobsieve → Run workflow**. The first message arrives a few minutes later. After that
-   it checks by itself every day, and installs new releases once a week: see
-   [Updates](#updates).
+   **jobsieve → Run workflow**. The first message arrives a few minutes later and covers the
+   last 7 days. After that it checks by itself every day, and installs new releases once a
+   week: see [Updates](#updates).
 
 If you change your Google password, Google revokes every App Password: create a new one
 and update `GMAIL_APP_PASSWORD`.
@@ -299,7 +299,8 @@ cp profile.example.yml profile.yml                # then edit it
 ```
 
 `--dry-run` writes the email to `data/latest_digest.html` so you can open it in a browser.
-Other options: `--lookback-hours 72`, `--recheck` (judge again the jobs turned down
+The first run looks back 7 days, later ones 24 hours; `--lookback-hours 72` sets it yourself.
+Other options: `--recheck` (judge again the jobs turned down
 before), `--skip-google-jobs`. For a real run on your computer, put the secrets in a
 `.env` file, which git ignores:
 

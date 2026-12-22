@@ -137,3 +137,80 @@ def test_a_real_run_needs_the_gmail_secrets(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert run.main(["--profile", str(example), "--data-dir", str(tmp_path)]) == 1
     assert "GMAIL_USER and GMAIL_APP_PASSWORD" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------ how far back a run looks
+
+def _run_offline(tmp_path, monkeypatch, jobs=(), sent=True, args=()):
+    """One real run with no network. Returns its exit code and the hours it looked back."""
+    from pathlib import Path
+    example = Path(__file__).resolve().parent.parent / "profile.example.yml"
+    hours = []
+
+    def fake_collect(ctx, session, google_skip_reason=None):
+        hours.append(ctx.lookback_hours)
+        ctx.health.record("Remotive", base.STATUS_OK, len(jobs))
+        return [dict(job) for job in jobs]
+
+    monkeypatch.setattr(run, "collect", fake_collect)
+    monkeypatch.setattr(base, "pause", lambda seconds: None)
+    monkeypatch.setattr(run.notify, "send_digest", lambda *a, **k: {"email": sent})
+    monkeypatch.setattr(run.notify, "send_report", lambda *a, **k: {"email": sent})
+    monkeypatch.setenv("GMAIL_USER", "me@example.com")
+    monkeypatch.setenv("GMAIL_APP_PASSWORD", "x" * 16)
+    monkeypatch.delenv("JSEARCH_RAPIDAPI_KEY", raising=False)
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.chdir(tmp_path)
+    code = run.main(["--profile", str(example), "--data-dir", str(tmp_path / "data"), *args])
+    return code, hours[0]
+
+
+def test_the_first_run_looks_back_a_week_and_later_ones_a_day(tmp_path, monkeypatch):
+    assert _run_offline(tmp_path, monkeypatch) == (0, 168)
+    assert _run_offline(tmp_path, monkeypatch) == (0, 24)
+
+
+def test_a_first_run_that_could_not_send_is_still_the_first(tmp_path, monkeypatch):
+    # A mistyped App Password: the week's jobs must still arrive once it is corrected.
+    jobs = [_job("remotive:1", "Junior .NET Developer")]
+    assert _run_offline(tmp_path, monkeypatch, jobs, sent=False) == (1, 168)
+    assert _run_offline(tmp_path, monkeypatch, jobs) == (0, 168)
+    assert _run_offline(tmp_path, monkeypatch, jobs) == (0, 24)
+
+
+def test_the_week_is_read_again_while_jobs_are_left_but_not_for_ever(tmp_path, monkeypatch):
+    # Over the budget of one run. The oldest are days old: a day's look-back would lose them.
+    monkeypatch.setattr(run, "MAX_DESCRIPTION_FETCHES", {"Talent.com": 1})
+    monkeypatch.setattr(run, "fetch_description", lambda job, session: DOTNET_DESC)
+    jobs = [_job(f"talent:{n}", f".NET Developer {team}", company=team, source="Talent.com", description=None)
+            for n, team in enumerate(("Alpha", "Bravo"))]
+    assert _run_offline(tmp_path, monkeypatch, jobs) == (0, 168)
+    assert _run_offline(tmp_path, monkeypatch, jobs) == (0, 168)
+    assert _run_offline(tmp_path, monkeypatch, jobs) == (0, 24)
+    sent = json.loads((tmp_path / "data" / "seen_jobs.json").read_text(encoding="utf-8"))["ids"]
+    assert sorted(sent) == ["talent:0", "talent:1"]
+
+
+def test_a_page_that_never_opens_does_not_keep_the_week_open(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "fetch_description", lambda job, session: "")
+    jobs = [_job("talent:1", "Software Engineer", source="Talent.com", description=None)]
+    hours = [_run_offline(tmp_path, monkeypatch, jobs)[1] for _ in range(run.MAX_WEEK_RUNS + 1)]
+    assert hours == [168] * run.MAX_WEEK_RUNS + [24]
+
+
+def test_a_copy_that_was_running_before_does_not_read_the_week():
+    # seen_jobs.json of a copy made from v1.0.0 has search numbers and no count of week runs.
+    assert run.lookback_hours({"linkedin_searches": {}, "talent_searches": {}}) == 24
+    assert run.lookback_hours({}) == 168
+
+
+def test_your_own_look_back_wins(tmp_path, monkeypatch):
+    assert _run_offline(tmp_path, monkeypatch, args=("--lookback-hours", "72")) == (0, 72)
+    assert _run_offline(tmp_path, monkeypatch) == (0, 24)
+
+
+def test_the_workflow_leaves_the_look_back_to_the_program():
+    from pathlib import Path
+    action = Path(__file__).resolve().parent.parent / ".github" / "actions" / "hunt" / "action.yml"
+    assert "python -m jobsieve" in action.read_text(encoding="utf-8")
+    assert "--lookback-hours" not in action.read_text(encoding="utf-8")

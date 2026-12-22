@@ -67,7 +67,7 @@ runs:
         TELEGRAM_CHAT_ID: ${{ inputs.TELEGRAM_CHAT_ID }}
         DISCORD_WEBHOOK_URL: ${{ inputs.DISCORD_WEBHOOK_URL }}
         JSEARCH_RAPIDAPI_KEY: ${{ inputs.JSEARCH_RAPIDAPI_KEY }}
-      run: python -m jobsieve --lookback-hours 24 ${{ inputs.skip_google_jobs == 'true' && '--skip-google-jobs' || '' }}
+      run: python -m jobsieve ${{ inputs.skip_google_jobs == 'true' && '--skip-google-jobs' || '' }}
 
     # Runs even when the step above failed, so jobs already judged are not fetched again.
     - name: Save seen_jobs.json
