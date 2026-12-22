@@ -58,8 +58,12 @@ const I18N = {
     dailyHint: "One short message when nothing new was found.",
     linkedinLabel: "Also search LinkedIn",
     linkedinHint: "Off by default: automated access to LinkedIn is against its User Agreement. Turn it on at your own risk.",
-    inboxLabel: "Also read job alerts from your inbox",
-    inboxHint: "Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor block jobsieve, but they email you job alerts. jobsieve reads those alerts in your Gmail: only mail from these five sites, and nothing is marked as read.",
+    groupSites: "Sites that block jobsieve",
+    sitesHint: "Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor refuse jobsieve's requests. Their jobs can still reach you in these two ways. Use both to get more jobs: step 3 shows how to set up each one.",
+    googleLabel: "Google Jobs",
+    googleHint: "Google lists jobs from these sites and many others. jobsieve reads it once a day, with a free key you make.",
+    inboxLabel: "Job alerts from your inbox",
+    inboxHint: "These sites email job alerts to whoever signs up. jobsieve reads those alerts in your Gmail: only mail from these five sites, and nothing is marked as read.",
     moreTitle: "More options",
     extraLabel: "Extra search terms",
     excludeLabel: "Companies to skip",
@@ -80,7 +84,7 @@ const I18N = {
     a3Button: "Create profile.yml",
     a4Title: "Add your Gmail secrets",
     a4Text: "Turn on 2-Step Verification, then create an App Password. Then add these two secrets to your repository, one at a time.",
-    a4Inbox: "For the job alerts: sign up for them on each site with this Gmail address. The same App Password lets jobsieve read them, so you need these two secrets even if your jobs come on Telegram or Discord.",
+    a4Inbox: "jobsieve also reads your job alerts with these two secrets, so you need them even if your jobs come on Telegram or Discord.",
     a4TwoStep: "2-Step Verification",
     a4AppPw: "App Passwords",
     a4Button: "Add a secret",
@@ -94,7 +98,7 @@ const I18N = {
     footReadme: "Read the README",
     previewNote: "Step 3 puts this file in your repository for you. Download keeps a copy.",
     needs: (items) => `You need a free GitHub account${items.length > 1 ? `, ${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : ` and ${items[0]}`}.`,
-    needItems: { email: "a Gmail address", telegram: "the Telegram app", discord: "a Discord server where you manage a channel" },
+    needItems: { email: "a Gmail address", telegram: "the Telegram app", discord: "a Discord server where you manage a channel", google: "a free RapidAPI account" },
     needsEmailNote: "The emails are sent to that Gmail address.",
     needsInboxNote: "jobsieve reads the job alerts in that Gmail.",
     tgTitle: "Make your Telegram bot",
@@ -119,6 +123,15 @@ const I18N = {
     dc1: "In a server you manage, open the channel's settings, then Integrations, then Webhooks. Create a webhook and copy its URL.",
     dc2: "Whoever has this address can post in that channel, so treat it like a password. It goes only into your repository's secret.",
     secretDc: "the webhook URL you copied",
+    gjTitle: "Add Google Jobs",
+    gj1: "jobsieve reads Google Jobs through JSearch, a service on RapidAPI. Make a free RapidAPI account and choose JSearch's Basic plan: $0, no card, 200 requests a month. jobsieve uses at most 3 a day.",
+    gj2: "Then open JSearch's playground. Your key is in the code example there, as the value of X-RapidAPI-Key. Copy it.",
+    gjPlan: "JSearch's free plan",
+    gjKey: "JSearch's playground",
+    secretGoogle: "your RapidAPI key",
+    alTitle: "Sign up for job alerts",
+    al1: "On each site that covers your country, search for the job you want and turn on its email alert, with the Gmail address you use for jobsieve.",
+    al2: "Search for your stack or role by name. An alert has no description, so jobsieve sends you only the jobs whose title names it.",
     linksWait: "The buttons below open once your repository's name is written above.",
     linksWaitStack: "Pick what you do in step 2 first.",
     secretUser: "your Gmail address",
@@ -232,8 +245,12 @@ const I18N = {
     dailyHint: "رسالة قصيرة واحدة عندما لا يوجد جديد.",
     linkedinLabel: "ابحث في LinkedIn أيضًا",
     linkedinHint: "مغلق في البداية: الوصول الآلي إلى LinkedIn مخالف لاتفاقية المستخدم الخاصة به. فعّله على مسؤوليتك.",
-    inboxLabel: "اقرأ تنبيهات الوظائف من بريدك أيضًا",
-    inboxHint: "تحجب Indeed وBayt وTanqeeb وWuzzuf وGlassdoor أداة jobsieve، لكنها ترسل إليك تنبيهات الوظائف بالبريد. يقرأ jobsieve هذه التنبيهات في Gmail: رسائل هذه المواقع الخمسة فقط، ولا يعلّم أي رسالة كمقروءة.",
+    groupSites: "مواقع تحجب jobsieve",
+    sitesHint: "ترفض Indeed وBayt وTanqeeb وWuzzuf وGlassdoor طلبات jobsieve، لكن وظائفها يمكن أن تصلك بهاتين الطريقتين. استخدمهما معًا لتصلك وظائف أكثر. الخطوة 3 تشرح إعداد كل واحدة.",
+    googleLabel: "Google Jobs",
+    googleHint: "يعرض Google وظائف هذه المواقع ومواقع أخرى كثيرة. يقرؤه jobsieve مرة في اليوم، بمفتاح مجاني تنشئه أنت.",
+    inboxLabel: "تنبيهات الوظائف من بريدك",
+    inboxHint: "ترسل هذه المواقع تنبيهات الوظائف بالبريد لمن يشترك فيها. يقرأ jobsieve هذه التنبيهات في Gmail: رسائل هذه المواقع الخمسة فقط، ولا يعلّم أي رسالة كمقروءة.",
     moreTitle: "خيارات أخرى",
     extraLabel: "كلمات بحث إضافية",
     excludeLabel: "شركات تريد تجاهلها",
@@ -254,7 +271,7 @@ const I18N = {
     a3Button: "أنشئ profile.yml",
     a4Title: "أضف أسرار Gmail",
     a4Text: "فعّل التحقق بخطوتين، ثم أنشئ كلمة مرور تطبيق. بعدها أضف هذين السرّين إلى مستودعك، واحدًا تلو الآخر.",
-    a4Inbox: "لتنبيهات الوظائف: اشترك فيها على كل موقع بعنوان Gmail هذا. كلمة مرور التطبيق نفسها تتيح لـ jobsieve قراءتها، لذا تحتاج هذين السرّين حتى لو كانت وظائفك تصلك على Telegram أو Discord.",
+    a4Inbox: "بهذين السرّين يقرأ jobsieve أيضًا تنبيهات الوظائف، لذا تحتاجهما حتى لو كانت وظائفك تصلك على Telegram أو Discord.",
     a4TwoStep: "التحقق بخطوتين",
     a4AppPw: "كلمات مرور التطبيقات",
     a4Button: "أضف سرًّا",
@@ -268,7 +285,7 @@ const I18N = {
     footReadme: "اقرأ الشرح",
     previewNote: "الخطوة 3 تضع هذا الملف في مستودعك بدلًا منك. التنزيل يحفظ نسخة عندك.",
     needs: (items) => `تحتاج حسابًا مجانيًا على GitHub ${items.map((item) => `و${item}`).join(" ")}.`,
-    needItems: { email: "عنوان Gmail", telegram: "تطبيق Telegram", discord: "خادم Discord تدير فيه قناة" },
+    needItems: { email: "عنوان Gmail", telegram: "تطبيق Telegram", discord: "خادم Discord تدير فيه قناة", google: "حسابًا مجانيًا على RapidAPI" },
     needsEmailNote: "تصلك رسائل البريد على عنوان Gmail هذا.",
     needsInboxNote: "ويقرأ jobsieve تنبيهات الوظائف في Gmail هذا.",
     tgTitle: "اصنع بوت Telegram خاصًّا بك",
@@ -293,6 +310,15 @@ const I18N = {
     dc1: "في خادم تديره، افتح إعدادات القناة، ثم Integrations، ثم Webhooks. أنشئ Webhook وانسخ عنوانه (URL).",
     dc2: "من يملك هذا العنوان يستطيع النشر في تلك القناة، فعامله ككلمة مرور. مكانه الوحيد سرّ في مستودعك.",
     secretDc: "عنوان الـ Webhook الذي نسخته",
+    gjTitle: "أضف Google Jobs",
+    gj1: "يقرأ jobsieve وظائف Google من خلال JSearch، وهي خدمة على RapidAPI. أنشئ حسابًا مجانيًا على RapidAPI واختر خطة Basic من JSearch: مجانية ودون بطاقة، وفيها 200 طلب في الشهر. يستخدم jobsieve ثلاثة طلبات في اليوم على الأكثر.",
+    gj2: "بعدها افتح صفحة التجربة (playground) في JSearch. مفتاحك في مثال الكود هناك، وهو قيمة X-RapidAPI-Key. انسخه.",
+    gjPlan: "خطة JSearch المجانية",
+    gjKey: "صفحة التجربة في JSearch",
+    secretGoogle: "مفتاح RapidAPI الخاص بك",
+    alTitle: "اشترك في تنبيهات الوظائف",
+    al1: "في كل موقع يغطي بلدك، ابحث عن الوظيفة التي تريدها وفعّل تنبيهها بالبريد، بعنوان Gmail الذي تستخدمه مع jobsieve.",
+    al2: "ابحث باسم تقنيتك أو دورك. ليس في التنبيه وصف للوظيفة، لذلك لا يرسل إليك jobsieve إلا الوظائف التي يذكرها عنوانها.",
     linksWait: "تعمل الأزرار التالية بعد كتابة اسم مستودعك بالأعلى.",
     linksWaitStack: "اختر مجال عملك في الخطوة 2 أولًا.",
     secretUser: "عنوان Gmail الخاص بك",
@@ -408,6 +434,7 @@ const state = {
   chats: null, // what Telegram answered: { kind, chats }, or { kind: "asking" }
   daily: true,
   linkedin: false, // off unless chosen: against LinkedIn's terms
+  googleJobs: true, // shows its step; the JSEARCH_RAPIDAPI_KEY secret is what turns it on
   inboxAlerts: false, // off unless chosen: jobsieve then reads the alert emails in your Gmail
   extraTerms: "",
   exclude: "",
@@ -464,7 +491,7 @@ function templateRepo() {
 // The setup sends you to GitHub and Google several times; a phone may drop this tab meanwhile.
 
 const SAVED = ["start", "relocateOn", "cvRead", "stack", "level", "years", "yearsTouched", "home",
-  "remote", "emailLang", "daily", "linkedin", "inboxAlerts", "extraTerms", "exclude", "repo", "found"];
+  "remote", "emailLang", "daily", "linkedin", "googleJobs", "inboxAlerts", "extraTerms", "exclude", "repo", "found"];
 const SAVED_SETS = ["relocate", "skills", "also", "notify"];
 
 function save() {
@@ -489,7 +516,7 @@ function restore() {
   if (radio) radio.checked = true;
   $("years").value = state.years;
   for (const [id, key, prop] of [["remote", "remote", "checked"], ["daily", "daily", "checked"], ["linkedin", "linkedin", "checked"],
-    ["inboxAlerts", "inboxAlerts", "checked"], ["extraTerms", "extraTerms", "value"], ["excludeCompanies", "exclude", "value"],
+    ["googleJobs", "googleJobs", "checked"], ["inboxAlerts", "inboxAlerts", "checked"], ["extraTerms", "extraTerms", "value"], ["excludeCompanies", "exclude", "value"],
     ["repo", "repo", "value"]]) {
     $(id)[prop] = state[key];
   }
@@ -748,7 +775,7 @@ function renderChannelTiles() {
   }));
 }
 
-// Step 3 shows the steps of the chosen channels only.
+// Step 3 shows the steps of the chosen channels and ways to find jobs only.
 function renderChannels() {
   const channels = chosen(state.notify);
   for (const channel of CHANNELS) $(`${channel}Setup`).hidden = !channels.includes(channel);
@@ -756,8 +783,11 @@ function renderChannels() {
   // The job alerts are read with the Gmail secrets, so their step shows whatever the channels.
   $("emailSetup").hidden = !(channels.includes("email") || state.inboxAlerts);
   $("inboxNote").hidden = !state.inboxAlerts;
+  $("googleSetup").hidden = !state.googleJobs;
+  $("alertsSetup").hidden = !state.inboxAlerts;
   const needs = channels.map((c) => t("needItems")[c]);
   if (state.inboxAlerts && !channels.includes("email")) needs.push(t("needItems").email);
+  if (state.googleJobs) needs.push(t("needItems").google);
   $("needs").textContent = t("needs")(needs)
     + (channels.includes("email") ? ` ${t("needsEmailNote")}` : "")
     + (state.inboxAlerts ? ` ${t("needsInboxNote")}` : "");
@@ -894,7 +924,7 @@ function updateLinks(yaml) {
     actionsLink: `https://github.com/${repo}/actions/workflows/jobsieve.yml`,
   };
   const links = Object.entries(targets).map(([id, href]) => [$(id), href]);
-  // One "Add a secret" button under each channel's steps.
+  // One "Add a secret" button under each channel's steps, and one for Google Jobs.
   for (const link of document.querySelectorAll(".secrets-link")) {
     links.push([link, `https://github.com/${repo}/settings/secrets/actions/new`]);
   }
@@ -1242,6 +1272,7 @@ function bindInputs() {
   $("remote").addEventListener("change", (e) => { state.remote = e.target.checked; update(); });
   $("daily").addEventListener("change", (e) => { state.daily = e.target.checked; update(); });
   $("linkedin").addEventListener("change", (e) => { state.linkedin = e.target.checked; update(); });
+  $("googleJobs").addEventListener("change", (e) => { state.googleJobs = e.target.checked; update(); });
   $("inboxAlerts").addEventListener("change", (e) => { state.inboxAlerts = e.target.checked; update(); });
   $("extraTerms").addEventListener("input", (e) => { state.extraTerms = e.target.value; update(); });
   $("excludeCompanies").addEventListener("input", (e) => { state.exclude = e.target.value; update(); });

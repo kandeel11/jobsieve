@@ -370,8 +370,8 @@ input::placeholder { color: #5f766d; }
 .more { border-top: 1.5px solid var(--line); padding-top: 1rem; margin-top: .5rem; }
 .more summary { cursor: pointer; font-weight: 600; margin-bottom: 1rem; }
 
-/* Up to seven lettered steps: every channel chosen adds one. */
-@counter-style abjad { system: fixed; symbols: "أ" "ب" "ج" "د" "هـ" "و" "ز" "ح"; suffix: ""; }
+/* Up to nine lettered steps: every channel and every extra way to find jobs adds one. */
+@counter-style abjad { system: fixed; symbols: "أ" "ب" "ج" "د" "هـ" "و" "ز" "ح" "ط"; suffix: ""; }
 .actions { list-style: none; margin: 0; padding: 0; counter-reset: a; }
 [dir="rtl"] .actions li::before { content: counter(a, abjad); }
 .actions li {

@@ -160,6 +160,25 @@
           </div>
 
           <div class="group">
+            <h4 class="group-title" data-i18n="groupSites">Sites that block jobsieve</h4>
+            <p class="hint" data-i18n="sitesHint">Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor refuse jobsieve's requests. Their jobs can still reach you in these two ways. Use both to get more jobs: step 3 shows how to set up each one.</p>
+            <div class="field switch-field">
+              <label class="switch">
+                <input type="checkbox" id="googleJobs" checked>
+                <span class="track" aria-hidden="true"></span>
+                <span><strong data-i18n="googleLabel">Google Jobs</strong> <span class="hint inline" data-i18n="googleHint">Google lists jobs from these sites and many others. jobsieve reads it once a day, with a free key you make.</span></span>
+              </label>
+            </div>
+            <div class="field switch-field">
+              <label class="switch">
+                <input type="checkbox" id="inboxAlerts">
+                <span class="track" aria-hidden="true"></span>
+                <span><strong data-i18n="inboxLabel">Job alerts from your inbox</strong> <span class="hint inline" data-i18n="inboxHint">These sites email job alerts to whoever signs up. jobsieve reads those alerts in your Gmail: only mail from these five sites, and nothing is marked as read.</span></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="group">
             <h4 class="group-title" data-i18n="groupEmail">How it reaches you</h4>
             <fieldset class="field">
               <legend data-i18n="notifyLabel">Where your jobs are sent</legend>
@@ -203,13 +222,6 @@
                 <input type="checkbox" id="linkedin">
                 <span class="track" aria-hidden="true"></span>
                 <span><strong data-i18n="linkedinLabel">Also search LinkedIn</strong> <span class="hint inline" data-i18n="linkedinHint">Off by default: automated access to LinkedIn is against its User Agreement. Turn it on at your own risk.</span></span>
-              </label>
-            </div>
-            <div class="field switch-field">
-              <label class="switch">
-                <input type="checkbox" id="inboxAlerts">
-                <span class="track" aria-hidden="true"></span>
-                <span><strong data-i18n="inboxLabel">Also read job alerts from your inbox</strong> <span class="hint inline" data-i18n="inboxHint">Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor block jobsieve, but they email you job alerts. jobsieve reads those alerts in your Gmail: only mail from these five sites, and nothing is marked as read.</span></span>
               </label>
             </div>
           </details>
@@ -261,7 +273,7 @@
               <div>
                 <strong data-i18n="a4Title">Add your Gmail secrets</strong>
                 <p data-i18n="a4Text">Turn on 2-Step Verification, then create an App Password. Then add these two secrets to your repository, one at a time.</p>
-                <p id="inboxNote" data-i18n="a4Inbox" hidden>For the job alerts: sign up for them on each site with this Gmail address. The same App Password lets jobsieve read them, so you need these two secrets even if your jobs come on Telegram or Discord.</p>
+                <p id="inboxNote" data-i18n="a4Inbox" hidden>jobsieve also reads your job alerts with these two secrets, so you need them even if your jobs come on Telegram or Discord.</p>
                 <p class="links">
                   <a href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener" data-i18n="a4TwoStep">2-Step Verification</a>
                   <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" data-i18n="a4AppPw">App Passwords</a>
@@ -323,6 +335,38 @@
                 </dl>
               </div>
               <a class="button needs-repo secrets-link" href="#" target="_blank" rel="noopener" aria-describedby="linksWait" data-i18n="a4Button">Add a secret</a>
+            </li>
+            <li id="googleSetup">
+              <div>
+                <strong data-i18n="gjTitle">Add Google Jobs</strong>
+                <p data-i18n="gj1"></p>
+                <p data-i18n="gj2"></p>
+                <p class="links">
+                  <a href="https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch/pricing" target="_blank" rel="noopener" data-i18n="gjPlan">JSearch's free plan</a>
+                  <a href="https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch/playground" target="_blank" rel="noopener" data-i18n="gjKey">JSearch's playground</a>
+                </p>
+                <dl class="secrets">
+                  <div>
+                    <dt><code dir="ltr" translate="no">JSEARCH_RAPIDAPI_KEY</code><button type="button" class="copy-name" data-copy="JSEARCH_RAPIDAPI_KEY"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v11H8z M5 16V5h11"/></svg></button></dt>
+                    <dd data-i18n="secretGoogle"></dd>
+                  </div>
+                </dl>
+              </div>
+              <a class="button needs-repo secrets-link" href="#" target="_blank" rel="noopener" aria-describedby="linksWait" data-i18n="a4Button">Add a secret</a>
+            </li>
+            <li id="alertsSetup" hidden>
+              <div>
+                <strong data-i18n="alTitle">Sign up for job alerts</strong>
+                <p data-i18n="al1"></p>
+                <p data-i18n="al2"></p>
+                <p class="links" translate="no">
+                  <a href="https://www.indeed.com" target="_blank" rel="noopener">Indeed</a>
+                  <a href="https://www.bayt.com" target="_blank" rel="noopener">Bayt</a>
+                  <a href="https://www.tanqeeb.com" target="_blank" rel="noopener">Tanqeeb</a>
+                  <a href="https://wuzzuf.net" target="_blank" rel="noopener">Wuzzuf</a>
+                  <a href="https://www.glassdoor.com" target="_blank" rel="noopener">Glassdoor</a>
+                </p>
+              </div>
             </li>
             <li>
               <div>

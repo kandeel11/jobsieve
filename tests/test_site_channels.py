@@ -115,8 +115,8 @@ def test_the_page_has_steps_and_secret_names_for_every_channel():
         assert f'id="{channel}Setup"' in page
         for name, _ in pairs:
             assert f'data-copy="{name}"' in page
-    # One "Add a secret" button under each channel's steps.
-    assert page.count('class="button needs-repo secrets-link"') == len(notify.REQUIRED)
+    # One "Add a secret" button under each channel's steps, and one for Google Jobs.
+    assert page.count('class="button needs-repo secrets-link"') == len(notify.REQUIRED) + 1
 
 
 def test_the_bot_token_field_is_hidden_and_never_saved():

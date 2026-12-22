@@ -4,7 +4,7 @@ import pytest
 import yaml
 
 from jobsieve.catalog import load_catalog
-from jobsieve.profile import ProfileError, load_profile, parse_profile, years_warning
+from jobsieve.profile import ProfileError, Secrets, load_profile, parse_profile, years_warning
 from tests.helpers import make_profile
 
 CATALOG = load_catalog()
@@ -132,3 +132,16 @@ def test_the_site_warns_at_the_same_years_as_the_hunter():
     app = (Path(__file__).resolve().parent.parent / "site" / "app.js").read_text(encoding="utf-8")
     site = ", ".join(f"{level}: {n}" for level, n in LEVEL_MIN_YEARS.items())
     assert f"const LEVEL_MIN_YEARS = {{ {site} }};" in app
+
+
+@pytest.mark.parametrize("pasted", [
+    "abcdabcdabcdabcd",
+    "abcd abcd abcd abcd",                          # as Google shows it
+    "abcd\u00a0abcd\u00a0abcd\u00a0abcd",           # copied from a page: non-breaking spaces
+    " abcd\u202fabcd\u2009abcd\tabcd\r\n",
+])
+def test_the_app_password_loses_every_kind_of_space(tmp_path, monkeypatch, pasted):
+    monkeypatch.chdir(tmp_path)  # no .env of the developer's own
+    monkeypatch.setenv("GMAIL_USER", "me@example.com")
+    monkeypatch.setenv("GMAIL_APP_PASSWORD", pasted)
+    assert Secrets.from_environment().gmail_app_password == "abcdabcdabcdabcd"

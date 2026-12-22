@@ -40,10 +40,10 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
 - By **email**, on **Telegram** or on **Discord**: pick one or more. The email is the full
   digest; Telegram and Discord get the same jobs as short messages, from a bot or a webhook
   that is yours alone.
-- If you like, the job alerts that Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor email you,
-  read from your inbox and put through the same filter.
+- Jobs from sites that refuse jobsieve's requests (Indeed, Bayt, Tanqeeb, Wuzzuf, Glassdoor):
+  through Google Jobs, and from the job alerts they email you, put through the same filter.
 
-## Set it up (about 10 minutes)
+## Set it up (about 15 minutes)
 
 1. **Create your copy.** Press **Use this template** → **Create a new repository**. Make it
    **private**: the list of jobs you were sent is saved in it.
@@ -64,7 +64,7 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
    2. Create an [App Password](https://myaccount.google.com/apppasswords). Google shows 16
       letters.
    3. Add the secrets `GMAIL_USER` (your Gmail address) and `GMAIL_APP_PASSWORD` (the 16
-      letters, with or without the spaces).
+      letters; spaces between them do no harm).
 
    **Telegram**
    1. In Telegram, open [@BotFather](https://t.me/BotFather) and send `/newbot`. Choose a
@@ -84,19 +84,36 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
    2. Add the secret `DISCORD_WEBHOOK_URL`. Whoever has that address can post in the
       channel, so keep it nowhere else.
 
+4. **Add the sites that block jobsieve.** Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor refuse
+   its requests. There are two ways to their jobs. Neither is required, but use both to get
+   more jobs, above all with LinkedIn off:
+
+   **Google Jobs**, read once a day through
+   [JSearch](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch) on RapidAPI
+   1. Make a free RapidAPI account and choose JSearch's
+      [Basic plan](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch/pricing): $0, no
+      card, 200 requests a month and then it stops. jobsieve uses at most 3 a day.
+   2. Open its [playground](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch/playground).
+      Your key is in the code example, as the value of `X-RapidAPI-Key`.
+   3. Add it as the secret `JSEARCH_RAPIDAPI_KEY`.
+
+   **Job alerts from your inbox**: sign up for them on those sites with your Gmail address, and
+   turn on `inbox_alerts` in your profile. See
+   [Job alerts from your inbox](#job-alerts-from-your-inbox-optional).
+
    All the secrets:
 
    | Secret | Value |
    |---|---|
-   | `GMAIL_USER` | email: your Gmail address |
-   | `GMAIL_APP_PASSWORD` | email: the 16 letters (with or without the spaces) |
+   | `GMAIL_USER` | email and inbox alerts: your Gmail address |
+   | `GMAIL_APP_PASSWORD` | email and inbox alerts: the 16 letters |
    | `RECIPIENT_EMAIL` | email, optional: send it to another address |
    | `TELEGRAM_BOT_TOKEN` | Telegram: the token from @BotFather |
    | `TELEGRAM_CHAT_ID` | Telegram: your chat ID, a number |
    | `DISCORD_WEBHOOK_URL` | Discord: the webhook URL |
-   | `JSEARCH_RAPIDAPI_KEY` | optional: adds Google Jobs, see below |
+   | `JSEARCH_RAPIDAPI_KEY` | Google Jobs: your RapidAPI key |
 
-4. **Start it.** Open the **Actions** tab, enable workflows if GitHub asks, pick
+5. **Start it.** Open the **Actions** tab, enable workflows if GitHub asks, pick
    **jobsieve → Run workflow**. The first message arrives a few minutes later. After that
    it checks by itself every day, and installs new releases once a week: see
    [Updates](#updates).
@@ -138,10 +155,11 @@ script. The scheduled runs in the workflow stay as a backup.
 
 Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor refuse requests from GitHub's servers, but each of
 them emails job alerts to the people who sign up. With `inbox_alerts: true` (on the setup page:
-**More options → Also read job alerts from your inbox**), every run reads those emails in your
-Gmail and puts their jobs through the same filter as the rest.
+**Sites that block jobsieve → Job alerts from your inbox**), every run reads those emails in
+your Gmail and puts their jobs through the same filter as the rest.
 
-1. **Sign up for job alerts** on the sites you use, with the Gmail address of `GMAIL_USER`.
+1. **Sign up for job alerts** on the sites that cover your country, with the Gmail address of
+   `GMAIL_USER`. Search for your stack or role by name: only titles that name it get through.
 2. **Turn it on** in your profile: `inbox_alerts: true`.
 3. **Add the Gmail secrets** `GMAIL_USER` and `GMAIL_APP_PASSWORD` (step 3 above), even if your
    jobs come on Telegram or Discord: the alerts are read with them.
@@ -227,13 +245,13 @@ and whenever you press its button, it installs the
 | Source | Notes |
 |---|---|
 | LinkedIn (off unless `linkedin: true`) | public guest search; read the warning above. LinkedIn refuses some searches in most runs, so jobsieve learns which searches find the jobs it sends and runs those first |
-| Talent.com | one country site per country (Egypt, the Gulf, Europe, US...) |
+| Talent.com | one country site per country (Egypt, the Gulf, Europe, US...). Since 22 December 2026 it has answered jobsieve with a bot check, which jobsieve does not try to pass: your message then says that Talent.com failed |
 | Workable | one search across every company hosted on Workable |
 | Greenhouse, Ashby, SmartRecruiters | company hiring pages listed per country in the catalog, plus your own |
 | Himalayas, Remotive, RemoteOK, WeWorkRemotely | remote jobs |
 | Arbeitnow | mostly Germany |
 | Your inbox (off unless `inbox_alerts: true`) | the job alerts that Indeed, Bayt, Tanqeeb, Wuzzuf and Glassdoor email you, judged on the title alone |
-| Google Jobs (optional) | through [JSearch](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch) on RapidAPI. The free plan is small, so it is read once a day. It brings in boards that block servers (Indeed, Glassdoor, Wuzzuf, Bayt) |
+| Google Jobs (needs `JSEARCH_RAPIDAPI_KEY`) | through [JSearch](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch) on RapidAPI. The free plan is small, so it is read once a day, on the first run. It brings in boards that block servers (Indeed, Glassdoor, Wuzzuf, Bayt) |
 
 Sites that block GitHub's servers are not read directly, and jobsieve does not try to get
 around their blocks. The job alerts they email you can be read from your own inbox instead.

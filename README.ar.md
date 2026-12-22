@@ -39,10 +39,10 @@ DevOps، محلل البيانات، محلل الأعمال، ومصمم UI/UX.
 - **بالبريد** أو على **Telegram** أو على **Discord**: اختر وسيلة أو أكثر. البريد هو
   الرسالة الكاملة، وTelegram وDiscord تصلهما الوظائف نفسها في رسائل قصيرة، من بوت أو
   Webhook لك وحدك.
-- إن أردت، تنبيهات الوظائف التي ترسلها إليك Indeed وBayt وTanqeeb وWuzzuf وGlassdoor،
-  تُقرأ من بريدك وتمر بالفلتر نفسه.
+- وظائف المواقع التي ترفض طلبات jobsieve (Indeed وBayt وTanqeeb وWuzzuf وGlassdoor): من خلال
+  Google Jobs، ومن تنبيهات الوظائف التي ترسلها إليك بالبريد، وتمر بالفلتر نفسه.
 
-## الإعداد (حوالي 10 دقائق)
+## الإعداد (حوالي 15 دقيقة)
 
 1. **أنشئ نسختك.** اضغط **Use this template** ثم **Create a new repository**، واجعل
    المستودع **خاصًا (private)**: فيه قائمة الوظائف التي أُرسلت لك.
@@ -61,7 +61,7 @@ DevOps، محلل البيانات، محلل الأعمال، ومصمم UI/UX.
    2. أنشئ [كلمة مرور تطبيق (App Password)](https://myaccount.google.com/apppasswords).
       سيعرض Google ستة عشر حرفًا.
    3. أضف السرّين `GMAIL_USER` (عنوان Gmail الخاص بك) و`GMAIL_APP_PASSWORD` (الحروف
-      الستة عشر، بالمسافات أو بدونها).
+      الستة عشر، ولا تضرّ المسافات بينها).
 
    **Telegram**
    1. في Telegram افتح [BotFather](https://t.me/BotFather) وأرسل `/newbot`. اختر اسمًا،
@@ -79,19 +79,37 @@ DevOps، محلل البيانات، محلل الأعمال، ومصمم UI/UX.
    2. أضف السر `DISCORD_WEBHOOK_URL`. من يملك هذا العنوان يستطيع النشر في القناة، فلا
       تضعه في أي مكان آخر.
 
+4. **أضف المواقع التي تحجب jobsieve.** ترفض Indeed وBayt وTanqeeb وWuzzuf وGlassdoor طلباته،
+   ولوظائفها طريقتان. ليست أي منهما إلزامية، لكن استخدمهما معًا لتصلك وظائف أكثر، خصوصًا
+   وLinkedIn مغلق:
+
+   **Google Jobs**، يُقرأ مرة في اليوم من خلال
+   [JSearch](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch) على RapidAPI
+   1. أنشئ حسابًا مجانيًا على RapidAPI واختر
+      [خطة Basic](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch/pricing) من JSearch:
+      مجانية ودون بطاقة، وفيها 200 طلب في الشهر ثم تتوقف. يستخدم jobsieve ثلاثة طلبات في
+      اليوم على الأكثر.
+   2. افتح [صفحة التجربة (playground)](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch/playground).
+      مفتاحك في مثال الكود، وهو قيمة `X-RapidAPI-Key`.
+   3. أضفه في السر `JSEARCH_RAPIDAPI_KEY`.
+
+   **تنبيهات الوظائف من بريدك**: اشترك فيها على هذه المواقع بعنوان Gmail الخاص بك، وفعّل
+   `inbox_alerts` في ملفك. راجع
+   [تنبيهات الوظائف من بريدك](#تنبيهات-الوظائف-من-بريدك-اختياري).
+
    كل الأسرار:
 
    | الاسم | القيمة |
    |---|---|
-   | `GMAIL_USER` | البريد: عنوان Gmail الخاص بك |
-   | `GMAIL_APP_PASSWORD` | البريد: الحروف الستة عشر (بالمسافات أو بدونها) |
+   | `GMAIL_USER` | البريد وتنبيهات البريد: عنوان Gmail الخاص بك |
+   | `GMAIL_APP_PASSWORD` | البريد وتنبيهات البريد: الحروف الستة عشر |
    | `RECIPIENT_EMAIL` | البريد، اختياري: الإرسال إلى عنوان آخر |
    | `TELEGRAM_BOT_TOKEN` | Telegram: الرمز الذي أعطاه BotFather |
    | `TELEGRAM_CHAT_ID` | Telegram: رقم محادثتك |
    | `DISCORD_WEBHOOK_URL` | Discord: عنوان الـ Webhook |
-   | `JSEARCH_RAPIDAPI_KEY` | اختياري: يضيف Google Jobs |
+   | `JSEARCH_RAPIDAPI_KEY` | Google Jobs: مفتاح RapidAPI الخاص بك |
 
-4. **شغّله.** افتح تبويب **Actions**، وفعّل الـ workflows إن طلب GitHub ذلك، ثم اختر
+5. **شغّله.** افتح تبويب **Actions**، وفعّل الـ workflows إن طلب GitHub ذلك، ثم اختر
    **jobsieve ← Run workflow**. تصل أول رسالة بعد دقائق، وبعدها يتابع وحده كل يوم، ويثبّت
    الإصدارات الجديدة مرة في الأسبوع: راجع [التحديثات](#التحديثات).
 
@@ -129,10 +147,11 @@ DevOps، محلل البيانات، محلل الأعمال، ومصمم UI/UX.
 
 ترفض Indeed وBayt وTanqeeb وWuzzuf وGlassdoor الطلبات القادمة من خوادم GitHub، لكن كلًّا منها
 يرسل تنبيهات الوظائف بالبريد لمن يشترك فيها. مع `inbox_alerts: true` (في صفحة الإعداد:
-**خيارات أخرى ← اقرأ تنبيهات الوظائف من بريدك أيضًا**) يقرأ كل تشغيل هذه الرسائل في Gmail،
+**مواقع تحجب jobsieve ← تنبيهات الوظائف من بريدك**) يقرأ كل تشغيل هذه الرسائل في Gmail،
 وتمر وظائفها بالفلتر نفسه الذي تمر به باقي الوظائف.
 
-1. **اشترك في تنبيهات الوظائف** على المواقع التي تستخدمها، بعنوان Gmail الموجود في `GMAIL_USER`.
+1. **اشترك في تنبيهات الوظائف** على المواقع التي تغطي بلدك، بعنوان Gmail الموجود في
+   `GMAIL_USER`. ابحث باسم تقنيتك أو دورك: لا تمر إلا العناوين التي تذكره.
 2. **فعّله** في ملفك: `inbox_alerts: true`.
 3. **أضف سرَّي Gmail** `GMAIL_USER` و`GMAIL_APP_PASSWORD` (الخطوة 3 أعلاه)، حتى لو كانت
    وظائفك تصلك على Telegram أو Discord: بهما تُقرأ التنبيهات.
