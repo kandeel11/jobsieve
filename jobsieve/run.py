@@ -222,6 +222,7 @@ def parse_args(argv: Optional[List[str]]) -> argparse.Namespace:
     parser.add_argument("--dry-run", action="store_true",
                         help="Fetch and filter, write data/latest_digest.html, send nothing and change nothing")
     parser.add_argument("--skip-google-jobs", action="store_true", help="Do not read Google Jobs this run")
+    parser.add_argument("--check", action="store_true", help="Only check that profile.yml is valid")
     parser.add_argument("--recheck", action="store_true", help="Judge again jobs turned down on earlier runs")
     return parser.parse_args(argv)
 
@@ -234,6 +235,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     except ProfileError as exc:
         print(f"[ERROR] {exc}")
         return 2
+    if args.check:
+        print(f"{args.profile.name} is valid: {profile.stack.label} in {profile.home.name}")
+        return 0
 
     secrets = Secrets.from_environment()
     missing = notify.missing_secrets(profile, secrets)

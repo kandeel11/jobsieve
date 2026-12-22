@@ -98,7 +98,8 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
 
 4. **Start it.** Open the **Actions** tab, enable workflows if GitHub asks, pick
    **jobsieve → Run workflow**. The first message arrives a few minutes later. After that
-   it checks by itself every day.
+   it checks by itself every day, and installs new releases once a week: see
+   [Updates](#updates).
 
 If you change your Google password, Google revokes every App Password: create a new one
 and update `GMAIL_APP_PASSWORD`.
@@ -192,6 +193,35 @@ Morocco, Tunisia, Algeria, Türkiye, Nigeria, Kenya, South Africa, Pakistan, Ind
 Kingdom, Ireland, Germany, Netherlands, Poland, Spain, Portugal, France, Italy, United
 States, Canada. The codes are in [`catalog/countries.json`](catalog/countries.json).
 
+## Updates
+
+A copy made with **Use this template** has no link to this repository, so a fix made here does
+not reach it by itself. The **Update jobsieve** workflow in your copy brings it: every Monday,
+and whenever you press its button, it installs the
+[latest release](https://github.com/kandeel11/jobsieve/releases).
+
+> [!IMPORTANT]
+> **The weekly update runs new code with your secrets without asking you first.** Your Gmail
+> App Password and your bot's token are given to that code, so you trust whoever can publish a
+> release here.
+>
+> To decide yourself, open `.github/workflows/update.yml` in your copy, delete the line
+> `schedule:` and the `- cron:` line under it, and commit. The button stays: read what a
+> release changed on its page, then press it.
+
+- **Press it yourself:** **Actions → Update jobsieve → Run workflow**.
+- **What it changes:** each update is one commit in your repository, so you can see every line.
+  `profile.yml`, `data/` and the files in `.github/workflows` are left alone. A release that
+  does not accept your `profile.yml` is not installed.
+- **Go back:** press the button and type an older release's name, such as `v1.0.0`. The weekly
+  update then waits for the next release.
+- **If you changed the code:** your edits stay. When a release changes the same lines, nothing
+  is installed and an issue in your repository names the files. To take the release's version
+  of those lines, press the button and tick the box for it.
+- **Workflow files are changed by hand:** GitHub does not let a workflow change the files in
+  `.github/workflows`. When a release has a new version of one, the rest is installed, and an
+  issue in your repository gives you the text to paste.
+
 ## Where the jobs come from
 
 | Source | Notes |
@@ -284,7 +314,7 @@ GitHub Actions is free for public repositories. A private repository gets 2,000 
 minutes a month. A run takes 3 to 5 minutes and there are six a day, so expect 550 to 900
 minutes a month. With exact times on, the scheduled runs that GitHub still starts come on top:
 if that is too much for a private repository, delete the `schedule:` lines in
-`.github/workflows/jobsieve.yml`.
+`.github/workflows/jobsieve.yml`. The weekly update adds a few minutes a month.
 
 ## License
 

@@ -1,0 +1,29 @@
+name: Install the latest release
+description: Brings this copy up to the template's latest release. The work is in jobsieve/update.py.
+
+# A new input must stay optional: the workflow file of an older copy does not pass it.
+inputs:
+  token:
+    description: The workflow's own token, to read the release and to open an issue here
+    default: ${{ github.token }}
+  release:
+    description: Install this release instead of the latest
+    default: ''
+  overwrite:
+    description: "'true' takes the release's version where it clashes with edits made here"
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Install the release
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        RELEASE: ${{ inputs.release }}
+      run: python -m jobsieve.update --release "$RELEASE" ${{ inputs.overwrite == 'true' && '--overwrite' || '' }}

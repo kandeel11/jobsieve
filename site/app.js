@@ -86,6 +86,8 @@ const I18N = {
     a4Button: "Add a secret",
     a5Title: "Run it once",
     a5Text: "On the Actions page press Run workflow. The first message arrives a few minutes later. After that it checks by itself every day.",
+    a5Updates: "Once a week your copy installs jobsieve's latest release by itself, and the new code runs with your secrets.",
+    a5UpdatesLink: "How to decide yourself",
     a5Button: "Open Actions",
     footWarn: "For personal use only. LinkedIn is off unless you turn it on in More options: reading it without an account is against LinkedIn's User Agreement, so you run it at your own risk.",
     footLicense: "Free and open source under the MIT license.",
@@ -258,6 +260,8 @@ const I18N = {
     a4Button: "أضف سرًّا",
     a5Title: "شغّله مرة",
     a5Text: "في صفحة Actions اضغط Run workflow. تصل أول رسالة بعد دقائق، وبعدها يتابع وحده كل يوم.",
+    a5Updates: "مرة في الأسبوع تثبّت نسختك آخر إصدار من jobsieve وحدها، ويعمل الكود الجديد بأسرارك.",
+    a5UpdatesLink: "كيف تقرر بنفسك",
     a5Button: "افتح Actions",
     footWarn: "للاستخدام الشخصي فقط. LinkedIn مغلق ما لم تفعّله من خيارات أخرى: قراءته دون حساب مخالفة لاتفاقية مستخدم LinkedIn، فتشغّله على مسؤوليتك.",
     footLicense: "مجاني ومفتوح المصدر بترخيص MIT.",
@@ -873,6 +877,7 @@ function updateLinks(yaml) {
   $("templateLink").href = `https://github.com/${tpl}/generate`;
   $("repoLink").href = `https://github.com/${tpl}`;
   $("readmeLink").href = `https://github.com/${tpl}#readme`;
+  $("updatesLink").href = `https://github.com/${tpl}${state.ui === "ar" ? "/blob/main/README.ar.md#التحديثات" : "#updates"}`;
 
   const repo = parseRepo(state.repo);
   const error = $("repoError");
