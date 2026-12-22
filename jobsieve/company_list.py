@@ -38,8 +38,8 @@ def company_key(name: str) -> str:
 
 def names_a_real_employer(sieve: Sieve, name: str) -> bool:
     """Not "Confidential", not an agency hiring for someone it does not name, and not the
-    "Company" the sources write when a listing has no name."""
-    return (company_key(name) not in ("", "company") and sieve.is_company_acceptable(name)[0]
+    "Company" or "Remote Company" the sources write when a listing has no name."""
+    return (name.lower() not in ("company", "remote company") and company_key(name) != "" and sieve.is_company_acceptable(name)[0]
             and not _NOT_AN_EMPLOYER.search(name.lower()))
 
 

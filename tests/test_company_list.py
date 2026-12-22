@@ -40,6 +40,7 @@ LOTUS = _ad(".NET Tech Lead", "Lotus", number=3)
     (dict(NILE, company="Confidential"), SENIOR, False),
     (dict(NILE, company="Bright Talent Partners"), SENIOR, False),  # hires for someone else
     (dict(NILE, company="Company"), SENIOR, False),  # written when a listing has no company name
+    (dict(NILE, company="Remote Company"), SENIOR, False),
     (NILE, "Different kind of role: 'erp'", False),
     (NILE, "Nationals only: 'saudi national'", False),
 ])
