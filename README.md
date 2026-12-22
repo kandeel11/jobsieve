@@ -24,7 +24,7 @@ managers, QA, DevOps, data and business analysts, and UI/UX designers.
 
 ## What you get
 
-<img src="docs/email.png" alt="A jobsieve email: four jobs grouped as Egypt, remote and relocation, each with a score, the years asked for and the matching skills" width="320" align="right">
+<img src="docs/email.png" alt="A jobsieve email: jobs grouped as Egypt, remote, relocation and worth a look, each with a score, the years asked for and the matching skills" width="320" align="right">
 
 - One email when there is something new, grouped as **your country**, **remote and open to
   you**, and **countries you would move to**. Each job has a score out of 100, the years of
