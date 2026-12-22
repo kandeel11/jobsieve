@@ -183,6 +183,12 @@ def is_recent(stamp: str, cutoff: datetime.datetime) -> bool:
     return when is None or when >= cutoff
 
 
+def mark_remote(location: str, is_remote: Any) -> str:
+    """"Berlin" -> "Berlin (remote)" when the source says the job is remote. The text of the job
+    often does not repeat it, and the sieve reads it here."""
+    return f"{location} (remote)" if is_remote and location and "remote" not in location.lower() else location
+
+
 def job(source: str, job_id: str, raw_id: str, title: str, company: str, location: str, url: str,
         description: Optional[str] = None, remote_hint: bool = False, posted_date: str = "",
         posted_ago: str = "") -> Job:

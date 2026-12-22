@@ -51,7 +51,8 @@ def parse(items: List[Dict[str, Any]], ctx: Context, assume_country: str = "") -
         raw_id = str(item.get("job_id") or "") or hashlib.md5(title.encode()).hexdigest()[:12]
         jobs.append(base.job(
             normalize_text(item.get("job_publisher") or NAME), f"gjobs:{hashlib.md5(raw_id.encode()).hexdigest()[:14]}",
-            raw_id, title, normalize_text(item.get("employer_name") or "") or "Company", place,
+            raw_id, title, normalize_text(item.get("employer_name") or "") or "Company",
+            base.mark_remote(place, item.get("job_is_remote")),
             item.get("job_apply_link") or item.get("job_google_link") or "",
             description=normalize_text(item.get("job_description") or ""),
             remote_hint=bool(item.get("job_is_remote")) and not place,

@@ -25,8 +25,7 @@ def parse_workable(data: Dict[str, Any], ctx: Context) -> List[Job]:
             continue
         place = item.get("location") or {}
         location = ", ".join(part for part in (place.get("city"), place.get("countryName")) if part)
-        if item.get("workplace") == "remote" and location:
-            location += " (remote)"
+        location = base.mark_remote(location, item.get("workplace") == "remote")
         description = base.html_to_text(" ".join(item.get(key) or "" for key in ("description", "requirementsSection")))
         title = normalize_text(item.get("title", ""))
         # The search is loose: ".net" in the Gulf also returns surgeons and CEOs.
@@ -71,7 +70,8 @@ def parse_ashby(data: Dict[str, Any], board: str, ctx: Context) -> List[Job]:
         # "Cairo Office" names no country: the postal address does.
         address = (item.get("address") or {}).get("postalAddress") or {}
         location = ", ".join(part for part in (address.get("addressLocality"), address.get("addressCountry")) if part)
-        location = location or normalize_text(item.get("location", ""))
+        # Not `isRemote`: it is true for hybrid jobs as well.
+        location = base.mark_remote(location or normalize_text(item.get("location", "")), item.get("workplaceType") == "Remote")
         description = normalize_text(item.get("descriptionPlain") or "") or base.html_to_text(item.get("descriptionHtml", ""))
         if not ctx.worth_reading(title, location, description):
             continue
@@ -146,7 +146,7 @@ def smartrecruiters_location(place: Dict[str, Any], ctx: Context) -> str:
     parts = [part.strip() for part in (place.get("fullLocation") or "").split(",") if part.strip()]
     deduped = [part for i, part in enumerate(parts) if i == 0 or part != parts[i - 1]]
     location = ", ".join(deduped) or (ctx.country_name(place["country"]) if place.get("country") else "")
-    return f"{location} (remote)" if place.get("remote") and location else location
+    return base.mark_remote(location, place.get("remote"))
 
 
 def parse_smartrecruiters_postings(data: Dict[str, Any], company: str, ctx: Context) -> List[Job]:

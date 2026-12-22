@@ -160,9 +160,7 @@ def parse_arbeitnow(data: Dict[str, Any], ctx: Context) -> List[Job]:
         # The feed has every kind of job, warehouse work included.
         if not ctx.sieve.mentions_stack(title, description):
             continue
-        location = normalize_text(item.get("location", ""))
-        if item.get("remote") and location:
-            location += " (remote)"
+        location = base.mark_remote(normalize_text(item.get("location", "")), item.get("remote"))
         jobs.append(base.job(
             "Arbeitnow", f"arbeitnow:{slug}", slug, title, normalize_text(item.get("company_name", "")) or "Company",
             location, item.get("url", ""), description=description,

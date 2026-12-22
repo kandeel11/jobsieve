@@ -216,8 +216,10 @@ _TECH_TITLE = re.compile(
 
 # The job itself is remote. "We make your remote work comfy" or "remote work options" is a benefit.
 _REMOTE_JOB = re.compile(
-    r"\b(?:fully|100 ?%|completely|entirely) remote\b|\bremote(?:ly)?[- ](?:role|position|job|opportunity|first|based)\b"
+    r"\b(?:fully|100 ?%|completely|entirely) remote\b"
+    r"|(?<!not a )\bremote(?:ly)?[- ](?:role|position|job|opportunity|first|based)\b"
     r"|\bwork(?:ing)? (?:fully |entirely )?remotely (?:from|within|across|in)\b")
+_ANYWHERE_FOR_A_WHILE = re.compile(wordlists.ANYWHERE_FOR_A_WHILE)
 _JUNIOR_TITLE = re.compile(r"\b(?:junior|jr|entry|fresh|fresher|graduate|grad|trainee|intern|internship|associate)\b")
 
 # A stack's names written side by side are one mention: "C#, .NET", "C#/.NET", ".NET Core (C#)".
@@ -297,7 +299,7 @@ class Sieve:
         self.open_region_terms = _unique(wordlists.OPEN_ANYWHERE_TERMS + self.home.regions)
         self.restricted_patterns = self._restricted_patterns()
         self.open_remote_patterns = self._open_remote_patterns()
-        self._home_named = self._named_home()
+        self.home_named_patterns = self._home_named_patterns()
         self.local_only_patterns = self._local_only_patterns()
 
     # ----------------------------------------------------------------- patterns per profile
@@ -328,14 +330,14 @@ class Sieve:
         home_alt = _alternation(self._home_words())
         return wordlists.OPEN_ANYWHERE_PATTERNS + [
             rf"open to (?:candidates|applicants) (?:in|from|across) [^.]{{0,60}}(?:{home_alt}|anywhere|worldwide)",
-            rf"(?:based|located|living) in [^.]{{0,40}}(?:{home_alt})",
             rf"remote (?:in|within|across|from) (?:the )?(?:{home_alt})",
         ]
 
-    def _named_home(self) -> "re.Pattern[str]":
+    def _home_named_patterns(self) -> List[str]:
         """Your country, named anywhere in a text. Of the regions only "MENA": "customers across
-        Africa" or "EMEA clients" say nothing about who can apply."""
-        return re.compile(rf"\b(?:{_alternation([self.home.name.lower()] + [r for r in self.home.regions if r == 'mena'])})\b")
+        Africa" or "EMEA clients" say nothing about who can apply, unless people are based there."""
+        named = _alternation([self.home.name.lower()] + [r for r in self.home.regions if r == "mena"])
+        return [rf"(?:based|located|living) in [^.]{{0,40}}(?:{_alternation(self._home_words())})", rf"\b(?:{named})\b"]
 
     def _local_only_patterns(self) -> List[str]:
         places = [t for c in self.profile.relocate_to for t in c.terms if t.isascii()]
@@ -542,7 +544,8 @@ class Sieve:
         """Which group a job belongs to, or None when someone living at home cannot take it.
 
         `remote_hint` is True when the source only lists remote jobs (Remotive, RemoteOK, ...),
-        so an empty location there means "remote", not "unknown".
+        so an empty location there means "remote", not "unknown". The other sources mark a job
+        they know to be remote in its location: "Warsaw, Poland (remote)".
         """
         loc = location.lower()
         text = description.lower()
@@ -578,15 +581,17 @@ class Sieve:
         if bare_remote and remote_hint:
             return REGION_REMOTE, "OK"
 
-        if _first_pattern_hit(text, self.open_remote_patterns):
+        lasting = _ANYWHERE_FOR_A_WHILE.sub(" ", text)
+        if _first_pattern_hit(lasting, self.open_remote_patterns):
+            return REGION_REMOTE, "OK"
+        remote_job = remote_hint or "remote" in loc or _REMOTE_JOB.search(text)
+        if remote_job and _first_pattern_hit(lasting, wordlists.ANYWHERE_IF_REMOTE_PATTERNS):
             return REGION_REMOTE, "OK"
         # Your country named in the text is enough for a remote job, and for a town no country in
         # the catalog knows (a board that writes "Ditzingen" and no country). An office job in
         # another country names yours in a list: "offices in Germany, Romania and France".
-        if self._home_named.search(text):
-            remote_job = remote_hint or "remote" in loc or _REMOTE_JOB.search(text)
-            if remote_job or not self._is_abroad(loc, text):
-                return REGION_REMOTE, "OK"
+        if _first_pattern_hit(text, self.home_named_patterns) and (remote_job or not self._is_abroad(loc, text)):
+            return REGION_REMOTE, "OK"
 
         shown = location or "unknown location"
         return None, f"Listed in '{shown}' and not stated as open to {self.home.name}"

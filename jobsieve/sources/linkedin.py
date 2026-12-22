@@ -92,9 +92,11 @@ def scrape(ctx: Context, session: requests.Session) -> List[Job]:
             log.page_read(key)
             found = parse_search_page(resp.text)
             for item in found:
-                if item["id"] in by_id:
-                    if key not in by_id[item["id"]]["searches"]:
-                        by_id[item["id"]]["searches"].append(key)
+                known = by_id.get(item["id"], item)
+                known["location"] = base.mark_remote(known["location"], search.remote_only)
+                if known is not item:
+                    if key not in known["searches"]:
+                        known["searches"].append(key)
                     continue
                 item["searches"] = [key]
                 by_id[item["id"]] = item

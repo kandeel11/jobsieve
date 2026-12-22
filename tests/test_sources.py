@@ -514,3 +514,31 @@ def test_every_source_is_reported_once_and_by_its_own_name(monkeypatch):
     assert names == ["LinkedIn", "Talent.com", "Remotive", "RemoteOK", "WeWorkRemotely", "Himalayas", "Arbeitnow",
                      "Workable", "Greenhouse", "Ashby", "SmartRecruiters", "Inbox alerts", "Google Jobs"]
     assert not any("Error in" in entry["note"] for entry in ctx.health.entries)
+
+
+# ------------------------------------------------------------------ remote marks
+
+def test_a_job_its_source_calls_remote_says_so_in_its_place():
+    """The text of a remote job often never says that it is remote: the source did."""
+    assert base.mark_remote("Warsaw, Poland", True) == "Warsaw, Poland (remote)"
+    assert base.mark_remote("Warsaw, Poland", False) == "Warsaw, Poland"
+    # Never twice, and an unknown place stays unknown.
+    assert base.mark_remote("Remote, Poland", True) == "Remote, Poland"
+    assert base.mark_remote("", True) == ""
+
+
+def test_ashby_marks_a_remote_job_and_not_a_hybrid_one():
+    """`isRemote` is true for hybrid jobs as well."""
+    data = fixture_json("ashby_board.json")
+    hybrid = [job["location"] for job in company_boards.parse_ashby(data, "thndr", CTX)]
+    assert hybrid and not any("(remote)" in place for place in hybrid)
+    for item in data["jobs"]:
+        item["workplaceType"] = "Remote"
+    remote = [job["location"] for job in company_boards.parse_ashby(data, "thndr", CTX)]
+    assert remote == [f"{place} (remote)" for place in hybrid]
+
+
+def test_google_jobs_marks_a_remote_job():
+    item = {"job_title": ".NET Developer", "job_city": "Warsaw", "job_country": "PL", "job_id": "x", "job_is_remote": True}
+    [job] = google_jobs.parse([item], CTX)
+    assert job["location"].startswith("Warsaw") and job["location"].endswith("(remote)")
