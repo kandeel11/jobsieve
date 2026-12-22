@@ -62,6 +62,23 @@ def make_job_signature(company: str, title: str) -> str:
     return hashlib.sha1(f"{clean_company}|{clean_title}".encode("utf-8")).hexdigest()[:16]
 
 
+_ARABIC_LETTER = "\u0621-\u064a"
+_SCRIPT_CHANGE = re.compile(
+    rf"(?<=[{_ARABIC_LETTER}])(?=[A-Za-z0-9])|(?<=[A-Za-z0-9])(?=[{_ARABIC_LETTER}])"
+)
+
+
+def separate_scripts(text: str) -> str:
+    """Put a space where Arabic letters touch English ones. Arabic writes "and" as a letter
+    stuck to the next word, so "C# وASP.NET Core" hid ASP.NET from every whole-word match."""
+    return _SCRIPT_CHANGE.sub(" ", text or "")
+
+
+def _fold(text: str) -> str:
+    """The form listings are matched in."""
+    return separate_scripts(text).lower()
+
+
 def _has_word(text: str, word: str) -> bool:
     """Whole-word match that also works for terms with punctuation, like 'c++' or 'node.js'."""
     return re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", text) is not None
@@ -105,14 +122,50 @@ _YEARS_PATTERNS = [
     rf"(?:minimum|min\.?|at least|more than)\s+(?:of\s+)?(\d{{1,2}})\s*{_YEARS}",  # at least 3 years
     rf"(\d{{1,2}})\s*{_YEARS}['’]?\s+(?:of\s+)?(?:[a-z#+./-]+\s+){{0,4}}?experience",  # 5 years of solid experience
     rf"experience\s*(?:needed|required|level)?\s*[:\-]?\s*(\d{{1,2}})\s*{_YEARS}",  # experience: 3 years
-    r"خبرة\s+(?:لا تقل عن\s+)?(\d{1,2})\s*(?:سنة|سنوات|سنين)",
-    r"(\d{1,2})\s*(?:سنة|سنوات|سنين)\s+(?:من\s+)?(?:ال)?خبرة",
 ]
+
+# The same in Arabic, where the number may be a word ("خمس سنوات") or part of the word for
+# years ("سنتين"), and a range is written "من 5 إلى 10 سنوات".
+_ARABIC_NUMBERS = {
+    "ثلاث": 3, "أربع": 4, "اربع": 4, "خمس": 5, "ست": 6, "سبع": 7, "ثمان": 8, "ثماني": 8, "تسع": 9, "عشر": 10,
+}
+_ARABIC_ONE_OR_TWO = {"سنة": 1, "سنه": 1, "عام": 1, "سنتين": 2, "سنتان": 2, "عامين": 2, "عامان": 2}
+_AR_COUNT = r"(?:\d{1,2}|(?:" + "|".join(sorted(_ARABIC_NUMBERS, key=len, reverse=True)) + r")[ةه]?)"
+_AR_ONE_OR_TWO = r"(?:" + "|".join(sorted(_ARABIC_ONE_OR_TWO, key=len, reverse=True)) + r")\b(?!\s*\d)"
+_AR_UNIT = r"(?:سنوات|سنين|سنة|سنه|أعوام|اعوام|عام)\b"
+_AR_TO = r"\s*(?:-|–|—|إلى|الى|حتى|أو|او|لـ?)\s*"
+_AR_EXPERIENCE = r"(?:ال)?خبر[ةه]"
+# Up to a sentence's worth of words; the dot of "ASP.NET" does not end the sentence.
+_AR_GAP = r"(?:[^.\d]|\.(?=[a-z])){0,80}?"
+_AR_AMOUNT = rf"(?<!\d)({_AR_COUNT})(?:{_AR_TO}{_AR_COUNT})?\s*\+?\s*{_AR_UNIT}"
+_AR_SHORT_AMOUNT = rf"\b({_AR_ONE_OR_TWO})"
+_YEARS_PATTERNS += [
+    # "5 سنوات خبرة" comes before the open-ended one: in "5 سنوات خبرة في C# و 3 سنوات في Angular"
+    # the word for experience belongs to the 5.
+    rf"{_AR_AMOUNT}\s+(?:من\s+)?{_AR_EXPERIENCE}",                     # 5 سنوات خبرة
+    rf"{_AR_EXPERIENCE}\s+(?:عملية\s+)?(?:من\s+)?{_AR_SHORT_AMOUNT}{_AR_TO}{_AR_COUNT}\s*{_AR_UNIT}",  # خبرة من سنة إلى 3 سنوات
+    rf"{_AR_EXPERIENCE}{_AR_GAP}{_AR_AMOUNT}",                         # خبرة عملية من 5 إلى 10 سنوات
+    rf"سنوات\s+{_AR_EXPERIENCE}[^.\d]{{0,20}}(\d{{1,2}})(?!\d)",       # سنوات الخبرة: 5
+    rf"{_AR_EXPERIENCE}\s+(?:عملية\s+)?(?:لا تقل عن\s+|من\s+)?{_AR_SHORT_AMOUNT}",  # خبرة سنتين
+    rf"{_AR_SHORT_AMOUNT}\s+(?:من\s+)?{_AR_EXPERIENCE}",              # سنتين خبرة
+]
+
+
+def _years_value(token: str) -> int:
+    """The number behind "5", "٥", "خمس", "خمسة" or "سنتين"."""
+    if token.isdigit():
+        return int(token)
+    if token in _ARABIC_ONE_OR_TWO:
+        return _ARABIC_ONE_OR_TWO[token]
+    return _ARABIC_NUMBERS.get(token) or _ARABIC_NUMBERS[token[:-1]]
+
+
 # "Over 20 years of experience in the market" describes the company, not the candidate.
 _COMPANY_BLURB_AFTER = re.compile(
     r"^\W*(?:of\s+)?(?:experience\s+)?(?:in the (?:market|industry|field|business)|of excellence|serving|delivering|of history)"
 )
-_COMPANY_BLURB_BEFORE = re.compile(r"(?:we have|we've|we bring|company with|firm with|has been|our team has)\W*(?:over\W*|more than\W*)?$")
+_COMPANY_BLURB_BEFORE = re.compile(r"(?:we have|we've|we bring|company with|firm with|has been|our team has)\W*(?:over\W*|more than\W*)?$"
+                                   r"|(?:لدينا|نمتلك|تمتلك|نملك|شركة ذات)\W*$")
 
 
 def extract_min_years_required(description: str, junior_title: bool = False) -> Optional[int]:
@@ -130,7 +183,7 @@ def extract_min_years_required(description: str, junior_title: bool = False) -> 
             if any(match.start() < end and start < match.end() for start, end in read):
                 continue
             read.append(match.span())
-            years = int(match.group(1))
+            years = _years_value(match.group(1))
             if years > 10:  # almost always "20 years in the market"
                 continue
             if _COMPANY_BLURB_AFTER.search(lowered[match.end():match.end() + 40]):
@@ -287,7 +340,7 @@ class Sieve:
     # ----------------------------------------------------------------- relevance
 
     def stack_families(self, text: str) -> List[str]:
-        lowered = text.lower()
+        lowered = _fold(text)
         return [name for name, pattern in self._families.items() if pattern.search(lowered)]
 
     def _families_found(self, entry: Stack, text: str) -> int:
@@ -295,7 +348,7 @@ class Sieve:
 
     def title_entry(self, title: str) -> Optional[Stack]:
         """Your stack or role, or one you also accept, when the title names it."""
-        lowered = title.lower()
+        lowered = _fold(title)
         return next((e for e in self._entries if self._families_found(e, lowered)), None)
 
     def title_names_stack(self, title: str) -> bool:
@@ -306,14 +359,14 @@ class Sieve:
         title: "you will work with the project manager" is in half of all developer ads."""
         if self.title_names_stack(title):
             return True
-        lowered = description.lower()
+        lowered = _fold(description)
         return any(self._families_found(e, lowered) for e in self._entries if not e.is_role)
 
     def is_developer_title(self, title: str) -> bool:
         """Names the stack or reads as a developer job: the cheap check before fetching a description."""
         if self.title_names_stack(title):
             return True
-        return not self.stack.is_role and bool(_DEVELOPER_TITLE.search(title.lower()))
+        return not self.stack.is_role and bool(_DEVELOPER_TITLE.search(_fold(title)))
 
     def is_tech_context(self, entry: Stack, title: str, description: str) -> bool:
         """A role's description has to read like a tech job. With no description, the title
@@ -339,9 +392,9 @@ class Sieve:
             return True, "OK"
         if self.stack.is_role:
             return False, f"Title is not a {self.label} job"
-        if not _DEVELOPER_TITLE.search(title.lower()):
+        if not _DEVELOPER_TITLE.search(_fold(title)):
             return False, f"Not a developer title and {self.label} is not in the title"
-        lowered = description.lower()
+        lowered = _fold(description)
         listed = None
         for stack in self._entries:
             if stack.is_role:
@@ -423,7 +476,7 @@ class Sieve:
     # ----------------------------------------------------------------- title and company
 
     def is_title_acceptable(self, title: str) -> Tuple[bool, str]:
-        lowered = f" {title.lower()} "
+        lowered = f" {_fold(title)} "
 
         hit = _first_pattern_hit(lowered, self.foreign_title_patterns)
         if hit:
@@ -553,6 +606,7 @@ class Sieve:
         """Run the four gates. `description_missing` marks a job whose description could not be
         fetched: it is judged on title and location only, and a rejection is not treated as final."""
         final = not description_missing
+        title, description = separate_scripts(title), separate_scripts(description)
 
         ok, reason = self.is_title_acceptable(title)
         if not ok:
