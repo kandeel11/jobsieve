@@ -1,0 +1,33 @@
+name: Something does not work
+description: The setup page, a run, a message or an update
+title: "Problem: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Never paste a password, a bot token or a webhook address. If you are
+        in your own copy of jobsieve, report at https://github.com/kandeel11/jobsieve/issues instead.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - The setup page
+        - A run on GitHub Actions
+        - The email, Telegram or Discord message
+        - An update
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: What the log says
+      description: The lines with [ERROR], [WARN] or [HINT]. GitHub hides your secrets there as ***, but read it before you paste.
+      render: text

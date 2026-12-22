@@ -326,6 +326,13 @@ Ashby or SmartRecruiters; check first that
 `https://boards-api.greenhouse.io/v1/boards/<name>/jobs` (or
 `https://api.ashbyhq.com/posting-api/job-board/<name>`) answers.
 
+## When it gets a job wrong
+
+A job it should not have sent, or a good one it missed:
+[report it here](https://github.com/kandeel11/jobsieve/issues/new/choose), not in your own copy.
+Paste what the ad says: it becomes a test, so the same mistake does not come back. Issues are
+public, so leave your CV and your secrets out.
+
 ## Cost
 
 GitHub Actions is free for public repositories. A private repository gets 2,000 free
