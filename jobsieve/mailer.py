@@ -18,6 +18,23 @@ def pause(seconds: float) -> None:
     time.sleep(seconds)
 
 
+def _refused(exc: smtplib.SMTPAuthenticationError) -> str:
+    return f"Gmail refused the login (SMTP {exc.smtp_code}). Check the GMAIL_USER and GMAIL_APP_PASSWORD secrets."
+
+
+def check_login(secrets: Secrets) -> str:
+    """Why Gmail will not take the login, or "" when it does. A connection that fails says
+    nothing about the password, so it counts as no answer: sending tries again on its own."""
+    try:
+        with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=ssl.create_default_context(), timeout=30) as server:
+            server.login(secrets.gmail_user, secrets.gmail_app_password)
+    except smtplib.SMTPAuthenticationError as exc:
+        return _refused(exc)
+    except (smtplib.SMTPException, OSError) as exc:
+        print(f"[WARN] Could not check the Gmail login: {type(exc).__name__}")
+    return ""
+
+
 def build_message(secrets: Secrets, subject: str, plain_text: str, html_content: Optional[str] = None) -> EmailMessage:
     msg = EmailMessage()
     msg["Subject"] = subject
@@ -51,8 +68,7 @@ def send(secrets: Secrets, subject: str, plain_text: str, html_content: Optional
             print("[OK] Email sent.")
             return True
         except smtplib.SMTPAuthenticationError as exc:
-            print(f"[ERROR] Gmail refused the login (SMTP {exc.smtp_code}). "
-                  "Check the GMAIL_USER and GMAIL_APP_PASSWORD secrets.")
+            print(f"[ERROR] {_refused(exc)}")
             return False
         except (smtplib.SMTPException, OSError) as exc:
             last_error = f"{type(exc).__name__} during {step}: {exc}"
