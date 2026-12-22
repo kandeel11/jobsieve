@@ -486,6 +486,13 @@ class Sieve:
         if hit:
             return False, f"Seniority in title: '{hit}'"
 
+        return self.is_role_acceptable(title)
+
+    def is_role_acceptable(self, title: str) -> Tuple[bool, str]:
+        """The part of the title gate that is not about level: the kind of role, the industry
+        and the stack. A senior job refused for its level may still be one of yours."""
+        lowered = f" {_fold(title)} "
+
         hit = _first_word_hit(lowered, self.excluded_roles)
         if hit:
             return False, f"Different kind of role: '{hit}'"

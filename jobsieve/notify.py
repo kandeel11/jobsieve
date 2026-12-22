@@ -12,7 +12,7 @@ request that fails is reported by its kind, never with its address.
 import html
 import re
 import time
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any, Callable, Dict, List, Sequence, Tuple
 from urllib.parse import urlsplit
 
 import requests
@@ -115,15 +115,28 @@ def _job_block(digest: Digest, job: Job, mark: Any) -> str:
     return "\n".join(lines)
 
 
-def digest_blocks(digest: Digest, jobs: List[Job], health: SourceHealth, mark: Any) -> List[str]:
+def company_blocks(digest: Digest, companies: Sequence[Dict[str, Any]], mark: Any) -> List[str]:
+    """The weekly list of companies (company_list.py), one piece per company."""
+    if not companies:
+        return []
+    blocks = [f"{mark.bold(digest.text('companies_heading'))}\n{mark.plain(digest.text('companies_note'))}"]
+    for company in companies:
+        links = " / ".join(mark.link(text, url) for text, url in digest.company_links(company))
+        blocks.append(f"{mark.bold(company['name'])}\n{mark.link(company['title'], company['url'])}\n{links}")
+    return blocks
+
+
+def digest_blocks(digest: Digest, jobs: List[Job], health: SourceHealth, mark: Any,
+                  companies: Sequence[Dict[str, Any]] = ()) -> List[str]:
     """The digest as pieces that must stay whole: the headline, each job (the first of a group
-    carries the group's heading), and the sources in trouble."""
+    carries the group's heading), the companies when there are some, and the sources in trouble."""
     blocks = [f"{'🎯' if split_maybe(jobs)[0] else '🔎'} {mark.bold(digest.headline(jobs))}\n"
               f"{mark.plain(digest.text('profile_line', level=digest.level_name()))}"]
     for group, group_jobs in groups(jobs):
         for i, job in enumerate(group_jobs):
             heading = f"{mark.bold(digest.heading(group))}\n" if i == 0 else ""
             blocks.append(heading + _job_block(digest, job, mark))
+    blocks += company_blocks(digest, companies, mark)
     if health.problems:
         names = ", ".join(f'{e["name"]} ({e["note"]})' for e in health.problems)
         blocks.append(mark.plain(digest.text("problems", names=names)))
@@ -159,17 +172,20 @@ def pack(blocks: List[str], budget: int) -> List[str]:
     return _fill(pieces, budget, "\n\n")
 
 
-def telegram_digest(digest: Digest, jobs: List[Job], health: SourceHealth) -> List[str]:
-    return pack(digest_blocks(digest, jobs, health, _TelegramText), TELEGRAM_BUDGET)
+def telegram_digest(digest: Digest, jobs: List[Job], health: SourceHealth,
+                    companies: Sequence[Dict[str, Any]] = ()) -> List[str]:
+    return pack(digest_blocks(digest, jobs, health, _TelegramText, companies), TELEGRAM_BUDGET)
 
 
-def discord_digest(digest: Digest, jobs: List[Job], health: SourceHealth) -> List[str]:
-    return pack(digest_blocks(digest, jobs, health, _DiscordText), DISCORD_BUDGET)
+def discord_digest(digest: Digest, jobs: List[Job], health: SourceHealth,
+                   companies: Sequence[Dict[str, Any]] = ()) -> List[str]:
+    return pack(digest_blocks(digest, jobs, health, _DiscordText, companies), DISCORD_BUDGET)
 
 
-def _report(subject: str, body: str, mark: Any, budget: int) -> List[str]:
+def _report(digest: Digest, subject: str, body: str, companies: Sequence[Dict[str, Any]], mark: Any,
+            budget: int) -> List[str]:
     paragraphs = [mark.plain(p) for p in body.replace("\r\n", "\n").split("\n\n") if p.strip()]
-    return pack([mark.bold(subject)] + paragraphs, budget)
+    return pack([mark.bold(subject)] + paragraphs + company_blocks(digest, companies, mark), budget)
 
 
 # --------------------------------------------------------------------------- sending
@@ -298,22 +314,24 @@ def _send_each(profile: Profile, senders: Dict[str, Callable[[], bool]]) -> Dict
 
 
 def send_digest(profile: Profile, secrets: Secrets, digest: Digest, jobs: List[Job], health: SourceHealth,
-                run_time: str, subject: str) -> Dict[str, bool]:
+                run_time: str, subject: str, companies: Sequence[Dict[str, Any]] = ()) -> Dict[str, bool]:
     """The new jobs on every chosen channel. Channel -> whether all of it went out."""
     return _send_each(profile, {
-        EMAIL: lambda: mailer.send(secrets, subject, digest.plain_text(subject, jobs, health),
-                                   digest.html(jobs, run_time, health)),
-        TELEGRAM: lambda: send_telegram(secrets, telegram_digest(digest, jobs, health)),
-        DISCORD: lambda: send_discord(secrets, discord_digest(digest, jobs, health)),
+        EMAIL: lambda: mailer.send(secrets, subject, digest.plain_text(subject, jobs, health, companies),
+                                   digest.html(jobs, run_time, health, companies)),
+        TELEGRAM: lambda: send_telegram(secrets, telegram_digest(digest, jobs, health, companies)),
+        DISCORD: lambda: send_discord(secrets, discord_digest(digest, jobs, health, companies)),
     })
 
 
-def send_report(profile: Profile, secrets: Secrets, subject: str, body: str) -> Dict[str, bool]:
+def send_report(profile: Profile, secrets: Secrets, digest: Digest, subject: str, body: str,
+                companies: Sequence[Dict[str, Any]] = ()) -> Dict[str, bool]:
     """A short plain-text message (the "nothing new" note, a source alert) on every chosen channel."""
+    text = "\r\n".join([body, "", *digest.companies_text(companies)]) if companies else body
     return _send_each(profile, {
-        EMAIL: lambda: mailer.send(secrets, subject, body),
-        TELEGRAM: lambda: send_telegram(secrets, _report(subject, body, _TelegramText, TELEGRAM_BUDGET)),
-        DISCORD: lambda: send_discord(secrets, _report(subject, body, _DiscordText, DISCORD_BUDGET)),
+        EMAIL: lambda: mailer.send(secrets, subject, text),
+        TELEGRAM: lambda: send_telegram(secrets, _report(digest, subject, body, companies, _TelegramText, TELEGRAM_BUDGET)),
+        DISCORD: lambda: send_discord(secrets, _report(digest, subject, body, companies, _DiscordText, DISCORD_BUDGET)),
     })
 
 

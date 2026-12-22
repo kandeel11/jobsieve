@@ -52,6 +52,11 @@ daily_report: true
 # false turns this off.
 quiet_hours: true
 
+# About once a week, end a message with a list of companies in your country that hire for your
+# stack or role. Their ads asked for another level, so you were not sent them, but you can send
+# these companies your CV. It never comes as a message of its own. false turns it off.
+company_list: true
+
 # LinkedIn's public job search, without an account. Off unless you set it to true:
 # automated access to LinkedIn is against the LinkedIn User Agreement, so read the warning
 # in the README first. You run it at your own risk, and LinkedIn may block it.

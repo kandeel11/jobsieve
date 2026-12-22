@@ -268,7 +268,7 @@ def test_one_channel_failing_does_not_stop_the_others(monkeypatch):
     profile = make_profile(notify=["email", "telegram", "discord"])
     monkeypatch.setattr(mailer, "send", lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("bug")))
     calls, _ = _posts(monkeypatch, [_Answer(200, {"ok": True})])
-    sent = notify.send_report(profile, SECRETS, "📭 No new .NET jobs today", "jobsieve ran.\r\n\r\nFetched 10 jobs.")
+    sent = notify.send_report(profile, SECRETS, Digest(profile), "📭 No new .NET jobs today", "jobsieve ran.\r\n\r\nFetched 10 jobs.")
     assert sent == {"email": False, "telegram": True, "discord": True}
     assert notify.summary(sent) == "Email ❌ · Telegram ✅ · Discord ✅" and notify.failed(sent) == ["Email"]
     assert calls[0]["json"]["text"] == "<b>📭 No new .NET jobs today</b>\n\njobsieve ran.\n\nFetched 10 jobs."

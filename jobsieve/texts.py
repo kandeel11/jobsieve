@@ -43,6 +43,11 @@ TEXTS: Dict[str, Dict[str, str]] = {
         "footer": ("The number on each job is a score out of 100. It goes up when {label} is in the title, "
                    "the job fits your level, it is in {home}{skills}."),
         "footer_skills": ", and it mentions {skills}",
+        "companies_heading": "🏢 Companies in {home} with {label} jobs",
+        "companies_note": ("Their ads asked for another level of experience, but they show who hires for {label}. "
+                           "Send them your CV without waiting for an ad that fits you."),
+        "companies_careers": "Find its careers page",
+        "companies_recruiters": "Find its recruiters on LinkedIn",
         "sources": "Sources",
         "sent_by": "Sent by jobsieve, running in your own GitHub repository. Change what you get in profile.yml.",
         "plain_stack_not_named": " (the ad does not name the stack)",
@@ -111,6 +116,11 @@ TEXTS: Dict[str, Dict[str, str]] = {
         "footer": ("الرقم على كل وظيفة درجة من 100، تزيد عندما يكون {label} في العنوان، "
                    "وتناسب الوظيفة مستواك، وتكون في {home}{skills}."),
         "footer_skills": "، وتذكر {skills}",
+        "companies_heading": "🏢 شركات في {home} لديها وظائف {label}",
+        "companies_note": ("طلبت إعلاناتها مستوى خبرة آخر، لكنها تدلّ على من يوظّف في مجال {label}. "
+                           "أرسل إليها سيرتك الذاتية دون أن تنتظر إعلانًا يناسبك."),
+        "companies_careers": "ابحث عن صفحة الوظائف",
+        "companies_recruiters": "ابحث عن مسؤولي التوظيف على LinkedIn",
         "sources": "المصادر",
         "sent_by": "أرسله jobsieve من مستودع GitHub الخاص بك. غيّر ما يصلك من ملف profile.yml.",
         "plain_stack_not_named": " (الإعلان لا يذكر التقنية)",

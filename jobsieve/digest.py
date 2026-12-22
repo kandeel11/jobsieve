@@ -6,8 +6,9 @@ an Arabic email are wrapped as left-to-right, or "2 days ago" is drawn as "ago d
 
 import datetime
 import html
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from jobsieve import company_list
 from jobsieve.profile import Profile
 from jobsieve.sieve import REGION_HOME, REGION_ORDER, REGION_RELOCATION, REGION_REMOTE
 from jobsieve.sources.base import SourceHealth
@@ -210,6 +211,44 @@ class Digest:
         body = "".join(f"<tr>{row}</tr>" for row in rows)
         return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="ltr">{body}</table>'
 
+    # ----------------------------------------------------------------- the companies list
+
+    def company_links(self, company: Dict[str, Any]) -> List[Tuple[str, str]]:
+        """(text, address) of the two searches offered for a company."""
+        country = self.profile.home.name
+        return [(self.text("companies_careers"), company_list.careers_search_url(company["name"], country)),
+                (self.text("companies_recruiters"), company_list.recruiter_search_url(company["name"], country))]
+
+    def companies_html(self, companies: Sequence[Dict[str, Any]]) -> str:
+        if not companies:
+            return ""
+        gap = f'<span style="color:{MESH};padding:0 8px;">/</span>'
+        rows = []
+        for i, company in enumerate(companies):
+            links = gap.join(
+                f'<a href="{_esc(url)}" target="_blank" style="color:{INK};font-size:13px;line-height:18px;font-weight:600;">{_esc(text)}</a>'
+                for text, url in self.company_links(company))
+            rows.append(
+                f'<tr><td style="padding:12px 16px;{f"border-top:1px solid {MESH_SOFT};" if i else ""}">'
+                f'<div dir="ltr" style="font-size:15px;line-height:21px;font-weight:600;color:{INK};text-align:left;">{_esc(company["name"])}</div>'
+                f'<div dir="ltr" style="font-size:13px;line-height:19px;text-align:left;"><a href="{_esc(company["url"])}" target="_blank" style="color:{INK_2};">{_esc(company["title"])}</a></div>'
+                f'<div style="margin:6px 0 0 0;">{links}</div></td></tr>')
+        return (
+            self._section_heading(self.html_text("companies_heading"), len(companies))
+            + f'<p style="margin:0 0 12px 0;font-size:13px;line-height:20px;color:{INK_2};">{self.html_text("companies_note")}</p>'
+            + f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;background:{CARD};border:1px solid {MESH_SOFT};border-radius:14px;margin:0 0 12px 0;">{"".join(rows)}</table>')
+
+    def companies_text(self, companies: Sequence[Dict[str, Any]]) -> List[str]:
+        """Lines for a plain-text message."""
+        if not companies:
+            return []
+        lines = [self.text("companies_heading"), self.text("companies_note"), ""]
+        for company in companies:
+            lines += [f"- {company['name']}: {company['title']}", f"  {company['url']}"]
+            lines += [f"  {text}: {url}" for text, url in self.company_links(company)]
+            lines.append("")
+        return lines
+
     # ----------------------------------------------------------------- the digest
 
     def subject(self, jobs: List[Job], day: str) -> str:
@@ -239,7 +278,8 @@ class Digest:
         """Escaped HTML."""
         return self.html_text("profile_line", level=self.level_name())
 
-    def html(self, jobs: List[Job], run_time: str, health: SourceHealth) -> str:
+    def html(self, jobs: List[Job], run_time: str, health: SourceHealth,
+             companies: Sequence[Dict[str, Any]] = ()) -> str:
         found = dict(groups(jobs))
         tally = [r for r in REGION_ORDER if r == REGION_HOME or (r == REGION_REMOTE and self.profile.remote)
                  or (r == REGION_RELOCATION and self.profile.relocate_to)]
@@ -290,6 +330,7 @@ class Digest:
     </td></tr>
     <tr><td style="padding:0 4px;">
       {"".join(sections)}
+      {self.companies_html(companies)}
       {problems}
     </td></tr>
     <tr><td style="padding:26px 6px 8px 6px;border-top:1px solid {MESH};">
@@ -305,7 +346,8 @@ class Digest:
 </html>
 """
 
-    def plain_text(self, subject: str, jobs: List[Job], health: SourceHealth) -> str:
+    def plain_text(self, subject: str, jobs: List[Job], health: SourceHealth,
+                   companies: Sequence[Dict[str, Any]] = ()) -> str:
         lines = [subject, "=" * 40, ""]
         idx = 0
         for group, group_jobs in groups(jobs):
@@ -318,6 +360,7 @@ class Digest:
                 lines.append(f"   {self.years_label(job)}{note}")
                 lines.append(f"   {job['url']}")
                 lines.append("")
+        lines += self.companies_text(companies)
         lines.append(f"{self.text('sources')}: {health.as_text()}")
         return "\r\n".join(lines)
 
