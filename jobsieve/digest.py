@@ -269,7 +269,7 @@ class Digest:
         return (
             f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 12px 0;border-bottom:2px solid {INK};">'
             f'<tr><td style="padding:0 0 8px 0;font-size:18px;line-height:24px;font-weight:700;color:{INK};text-align:{self.start};">{title}</td>'
-            f'<td style="padding:0 0 8px 0;font-size:13px;line-height:24px;color:{INK_2};text-align:{self.end};">{count}</td></tr></table>')
+            f'<td style="padding:0 0 8px 0;padding-{self.start}:12px;font-size:13px;line-height:24px;color:{INK_2};text-align:{self.end};">{count}</td></tr></table>')
 
     def level_name(self) -> str:
         return LEVEL_NAMES[self.lang][self.profile.level]
