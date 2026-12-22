@@ -44,7 +44,6 @@
     "terms": ["kuwait", "الكويت"],
     "regions": ["emea", "mena", "middle east", "gcc", "gulf", "europe, middle east and africa"],
     "linkedin_remote_region": "Europe, Middle East and Africa",
-    "talent_site": "kw",
     "companies": {"greenhouse": [], "ashby": [], "smartrecruiters": ["deliveryhero"]}
   },
   "BH": {
