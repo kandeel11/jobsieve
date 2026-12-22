@@ -292,7 +292,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     if outcome.matched:
-        subject = digest.subject(len(outcome.matched), day)
+        subject = digest.subject(outcome.matched, day)
         sent = notify.send_digest(profile, secrets, digest, outcome.matched, ctx.health, run_time, subject)
         write_delivery_summary(sent)
         if not any(sent.values()):

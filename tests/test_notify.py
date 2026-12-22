@@ -134,10 +134,18 @@ def test_the_digest_names_each_group_once_and_the_sources_in_trouble():
     assert "Sources with a problem this run: Workable (HTTP 503)" in message
 
 
+def test_a_job_that_names_no_stack_comes_after_the_others_and_is_not_counted_with_them():
+    digest = Digest(make_profile())
+    jobs = [_job(1, stack_not_named=True, match_score=50), _job(2), _job(3, region="remote")]
+    [message] = notify.telegram_digest(digest, jobs, _health())
+    assert message.startswith("🎯 <b>2 jobs got through for you</b>")
+    assert message.index("id=2") < message.index("id=3") < message.index("Worth a look (the ad does not name .NET)</b>") < message.index("id=1")
+
+
 def test_a_job_that_names_no_stack_carries_the_warning_and_arabic_reads_as_arabic():
     digest = Digest(make_profile(email_language="ar"))
     [message] = notify.telegram_digest(digest, [_job(stack_not_named=True, match_score=41)], _health())
-    assert "وظيفة واحدة اجتازت الفلترة" in message
+    assert "وظيفة واحدة قد تناسبك" in message
     assert "<b>41</b> محتملة" in message
     assert "الإعلان لا يذكر .NET بالاسم" in message
 

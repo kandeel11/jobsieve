@@ -18,9 +18,8 @@ from urllib.parse import urlsplit
 import requests
 
 from jobsieve import mailer
-from jobsieve.digest import Digest
+from jobsieve.digest import Digest, groups, split_maybe
 from jobsieve.profile import Profile, Secrets
-from jobsieve.sieve import REGION_ORDER
 from jobsieve.sources.base import SourceHealth
 
 Job = Dict[str, Any]
@@ -119,12 +118,11 @@ def _job_block(digest: Digest, job: Job, mark: Any) -> str:
 def digest_blocks(digest: Digest, jobs: List[Job], health: SourceHealth, mark: Any) -> List[str]:
     """The digest as pieces that must stay whole: the headline, each job (the first of a group
     carries the group's heading), and the sources in trouble."""
-    blocks = [f"🎯 {mark.bold(digest.headline(len(jobs)))}\n"
+    blocks = [f"{'🎯' if split_maybe(jobs)[0] else '🔎'} {mark.bold(digest.headline(jobs))}\n"
               f"{mark.plain(digest.text('profile_line', level=digest.level_name()))}"]
-    for region in REGION_ORDER:
-        region_jobs = [job for job in jobs if job["region"] == region]
-        for i, job in enumerate(region_jobs):
-            heading = f"{mark.bold(digest.heading(region))}\n" if i == 0 else ""
+    for group, group_jobs in groups(jobs):
+        for i, job in enumerate(group_jobs):
+            heading = f"{mark.bold(digest.heading(group))}\n" if i == 0 else ""
             blocks.append(heading + _job_block(digest, job, mark))
     if health.problems:
         names = ", ".join(f'{e["name"]} ({e["note"]})' for e in health.problems)
