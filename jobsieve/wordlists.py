@@ -113,14 +113,28 @@ REPOSTING_AGENCIES = [
 # A location field that says the job has no single country.
 OPEN_ANYWHERE_TERMS = ["worldwide", "anywhere", "global"]
 
-# Remote jobs: phrases that open a job in another country to everyone.
+# Phrases that open a job in another country to everyone, whatever else it says.
 # Deliberately strict: "customers worldwide" must not count.
 OPEN_ANYWHERE_PATTERNS = [
-    # "work from anywhere" counts only when no country follows: "anywhere in Bangladesh" does not.
-    r"work from anywhere(?! in (?!the world))", r"anywhere in the world", r"remote[, ]+worldwide", r"worldwide remote",
+    r"remote[, ]+worldwide(?! teams?\b)", r"worldwide remote",
     r"fully remote[^.]{0,40}(?:worldwide|globally|anywhere)",
+]
+
+# These open it only when the job itself is remote. An office job says them too: "we can help
+# with relocation from anywhere in the world".
+ANYWHERE_IF_REMOTE_PATTERNS = [
+    # "work from anywhere" counts only when no country follows: "anywhere in Bangladesh" does not.
+    r"work from anywhere(?! in (?!the world))", r"anywhere in the world",
     r"(?:hire|hiring|recruit\w*) (?:globally|worldwide|internationally|from anywhere)",
 ]
+
+# A few weeks a year from anywhere is a benefit. Taken out of the text before the patterns above.
+ANYWHERE_FOR_A_WHILE = (
+    r"anywhere(?: in the world)?[\s\W]{1,4}(?:for |up to ){1,2}(?:\w+ ){1,2}(?:days?|weeks?|months?)\b"
+    r"|anywhere(?: in the world)? ?\((?:up to )?\d+ (?:days|weeks|months)\b"
+    r"|\b(?:days?|weeks?|months?)(?:(?: \w+){0,3} (?:to|of))? work(?:ing)? from anywhere\b"
+    r"|\bwork from anywhere\W{0,3} days\b"
+)
 
 # Places a remote job can be limited to. One that is your home or your region does not
 # close a job to you, so the sieve removes those before building its patterns.

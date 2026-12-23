@@ -271,8 +271,8 @@ Four gates, then a score.
    no stack is kept as a low-score lead, in the "Worth a look" group.
 3. **Location.** In your country; in a country you would move to, unless it is for
    nationals or people already living there; remote only when the text says it is open
-   to your country, your region or anywhere. "Remote, US only" and "anywhere in Brazil"
-   do not count.
+   to your country, your region or anywhere. "Remote, US only", "anywhere in Brazil" and
+   an office job with "work from anywhere for 4 weeks a year" do not count.
 4. **Years.** A job asking for more than `max_years_experience` is skipped. Years are read in
    English and Arabic.
 

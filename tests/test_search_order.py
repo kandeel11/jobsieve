@@ -313,3 +313,16 @@ def test_with_linkedin_off_no_linkedin_numbers_are_kept(monkeypatch, tmp_path):
     summary = (tmp_path / "summary.md").read_text(encoding="utf-8")
     assert "Talent.com searches" in summary
     assert "LinkedIn searches" not in summary and "LinkedIn blocks" not in summary
+
+
+def test_a_job_from_a_remote_search_on_linkedin_is_marked_remote(monkeypatch):
+    card = _card("7", ".NET Developer").replace("Cairo, Egypt", "Warsaw, Poland")
+    monkeypatch.setattr(base, "http_get", lambda url, **kwargs: (_Resp(card), ""))
+    monkeypatch.setattr(base, "pause", lambda seconds: None)
+    office = plan.LinkedInSearch("C#", "Poland")
+    remote = plan.LinkedInSearch(".NET", "Worldwide", remote_only=True)
+    for searches, expected in (([office], "Warsaw, Poland"), ([remote], "Warsaw, Poland (remote)"),
+                               ([office, remote], "Warsaw, Poland (remote)"), ([remote, office], "Warsaw, Poland (remote)")):
+        monkeypatch.setattr(plan, "linkedin_searches", lambda profile, found=searches: found)
+        [job] = linkedin.scrape(make_context(), session=None)
+        assert job["location"] == expected

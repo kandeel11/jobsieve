@@ -765,3 +765,44 @@ def test_a_security_role_is_not_an_entry_level_lead():
     ok, reason = make_sieve().is_title_acceptable("Cyber Security I Identity and Access Management Engineer, Cairo, Egypt")
     assert not ok
     assert reason == "Different kind of role: 'cyber security'"
+
+
+# ------------------------------------------------------------------ office jobs abroad
+
+# The wording of real listings on Arbeitnow, 2026-12-22, each an office or hybrid job: working from
+# anywhere is a benefit of a few weeks a year, or a word in passing.
+@pytest.mark.parametrize("location, description", [
+    ("Rotterdam", "Flexible Work: Benefit from our hybrid work environment and the option to work from anywhere "
+                  "for up to 4 weeks per year."),
+    ("Berlin", "Work from anywhere in the world for 30 days per year. A hybrid setup."),
+    ("London", "Work from Anywhere in the world - up to 15 days. Hybrid home/office."),
+    ("London", "Come into the office 1 day per month. Plus 10 days a year to work from anywhere."),
+    ("Amsterdam", "Up to 20 \u201cWork From Anywhere\u201d days annually to explore the world."),
+    ("Paris", "Work from anywhere: Want to spend a month in Italy while working? You can."),
+    ("Berlin", "Experience working with remote, worldwide teams."),
+    ("London", "For certain roles, we can help with relocation from anywhere in the world."),
+    ("Paris", "Our teams are located in Paris, Berlin and Egypt."),
+    ("Paris", "This is not a remote role. Our offices are in Paris and Egypt."),
+])
+def test_an_office_job_abroad_is_not_opened_by_a_benefit(location, description):
+    region, reason = SIEVE.classify_location(location, f"{description} {DOTNET_DESC}")
+    assert region is None and "not stated as open to Egypt" in reason
+
+
+@pytest.mark.parametrize("location, description", [
+    ("Europe", "Work from anywhere: We're a remote-first company, so you can work from where you like."),
+    ("Warsaw, Poland (remote)", "Work from anywhere, with the setup that suits you."),
+    ("Paris", "This is a remote role. We hire globally."),
+    ("Poland (remote)", "Candidates based in the MENA region are welcome."),
+])
+def test_a_remote_job_abroad_open_to_anyone_is_kept(location, description):
+    assert SIEVE.classify_location(location, description)[0] == REGION_REMOTE
+
+
+@pytest.mark.parametrize("benefit", [
+    "Work from anywhere for 4 weeks a year.",
+    "3 week work from anywhere policy.",
+    "Plus 10 days a year to work from anywhere.",
+])
+def test_a_remote_job_abroad_is_not_opened_by_weeks_from_anywhere(benefit):
+    assert SIEVE.classify_location("Germany (remote)", f"Fully remote in Germany. {benefit}")[0] is None
